@@ -11,6 +11,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Language } from "../../src/client/i18n";
+import services from "../../src/shared/services.json";
 import { servicePosition } from "./service-position";
 import DailyEntry from "../../src/client/pages/DailyEntry";
 
@@ -30,7 +31,7 @@ const RequestError = vi.hoisted(
 );
 vi.mock("../../src/client/api", () => ({ api, RequestError }));
 
-const OPENINGS = Array.from({ length: 25 }, (_, i) => ({
+const OPENINGS = Array.from({ length: services.length }, (_, i) => ({
   serviceId: i + 1,
   opening: { service: 0, complaints: 0, field: 0 },
 }));

@@ -41,10 +41,13 @@ import { WARD_MAX, WARD_MIN } from "../../domain/visit";
 import {
   collectedFields,
   collects,
+  childrenOf,
   dailyEntryCollects,
   formShape,
   movesPendingBalance,
+  parentOf,
 } from "../../domain/service-kind";
+import { ENTRY_LIST, displayNumber } from "../../domain/daily-entry-order";
 const COUNT_KEYS = [
   "received",
   "completed",
@@ -97,14 +100,14 @@ function numericFields(serviceId: number): NumericField[] {
       // Received on its own is a payment count: a payment completes nothing, so
       // there is no disposal figure beside it.
       if (!hasQueue) return { key, en: "Number of Payments", hi: "भुगतानों की संख्या" };
-      const [qen, qhi] = QUEUE_LABELS[serviceId]?.[0] ?? ["Received", "प्राप्त"];
+      const [qen, qhi] = QUEUE_LABELS[parentOf(serviceId) ?? serviceId]?.[0] ?? ["Received", "प्राप्त"];
       return { key, en: qen, hi: qhi };
     }
     // Completed beside received is a disposal. Completed alone is a field-work
     // service, which the form never offers (see OFFERED); the plain label is only
     // what a future shape that collects it alone would fall back to.
     if (hasQueue) {
-      const [qen, qhi] = QUEUE_LABELS[serviceId]?.[1] ?? ["Disposed", "निस्तारित"];
+      const [qen, qhi] = QUEUE_LABELS[parentOf(serviceId) ?? serviceId]?.[1] ?? ["Disposed", "निस्तारित"];
       return { key, en: qen, hi: qhi };
     }
     return { key, en: "Work done", hi: "किया गया कार्य" };
@@ -237,26 +240,22 @@ function groupOf(serviceId: number): Group {
     }
   }
 }
-// What the entry form offers: the services the daily entry collects, in master
-// order. The field-work services are reported as visits and are not here; they
-// stay in the service master and keep their shape, so entries already filed
+// What the entry form offers: the clerk's list, one item per service. A service reported in parts is one item
+// (its heading); its parts are chosen from a dropdown on the form. The field-work services are reported as
+// visits and are not here; they stay in the service master and keep their shape, so entries already filed
 // against them stay readable, but the clerk is never offered them.
-const OFFERED = services.filter((s) => dailyEntryCollects(s.id));
+const OFFERED = ENTRY_LIST;
 // The groups that have anything to show, in heading order. Derived from what is
 // offered rather than listed, so the Field work heading goes when its services
 // do, and returns by itself if the rule ever lets one back in.
 const GROUPS = (["counter", "revenue", "fieldwork"] as const).filter((g) =>
   OFFERED.some((s) => groupOf(s.id) === g),
 );
-// The list is grouped, so a service's place in it is not its id. The clerk
-// reads the place (01 to 10, in list order); the id stays what is stored and
-// sent. Display only: nothing keyed on a service id reads this.
-const displayNumber = new Map<number, string>(
-  GROUPS.flatMap((g) => OFFERED.filter((s) => groupOf(s.id) === g)).map((s, i) => [
-    s.id,
-    String(i + 1).padStart(2, "0"),
-  ]),
-);
+// The parts of an item that the form edits: the item itself, or the parts of a heading.
+const editableIds = (itemId: number): readonly number[] => {
+  const parts = childrenOf(itemId).filter(dailyEntryCollects);
+  return parts.length > 0 ? parts : [itemId];
+};
 function yesterdayIST() {
   const d = new Date(`${todayIST()}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
@@ -542,7 +541,10 @@ export default function DailyEntry({
                 <ul className="m-0 grid list-none gap-0.5 p-0">
                   {OFFERED
                     .filter((s) => groupOf(s.id) === group)
-                    .map((s) => (
+                    .map((s) => {
+                  const itemIds = editableIds(s.id);
+                  const filed = data.entries.some((e) => itemIds.includes(e.serviceId));
+                  return (
                   <li key={s.id}>
                     <button
                       key={s.id}
@@ -551,39 +553,34 @@ export default function DailyEntry({
                         "aria-[current=true]:bg-accent aria-[current=true]:font-semibold aria-[current=true]:text-accent-foreground",
                         focusRing,
                       )}
-                      aria-current={selected === s.id ? "true" : undefined}
+                      aria-current={itemIds.includes(selected) ? "true" : undefined}
                       onClick={() => {
                         // React owns selection and the draft guard.
                         switchSelection(() => {
-                          setSelected(s.id);
+                          setSelected(itemIds.includes(selected) ? selected : itemIds[0]);
                           setMessage("");
                           setError("");
                         });
                       }}
                     >
                       <span className={`font-mono text-xs ${leadingHelp} tabular-nums text-muted-foreground`}>
-                        {displayNumber.get(s.id)}
+                        {displayNumber(s.id)}
                       </span>
                       <span className="min-w-0 [overflow-wrap:anywhere]">{lang === "hi" ? s.name : s.en}</span>
                       <span
                         role="img"
                         className={cn(
                           `text-center text-base ${leadingBody}`,
-                          data.entries.some((e) => e.serviceId === s.id)
-                            ? "text-success"
-                            : "text-muted-foreground",
+                          filed ? "text-success" : "text-muted-foreground",
                         )}
-                        aria-label={
-                          data.entries.some((e) => e.serviceId === s.id)
-                            ? "Submitted"
-                            : "Not submitted"
-                        }
+                        aria-label={filed ? "Submitted" : "Not submitted"}
                       >
-                        {data.entries.some((e) => e.serviceId === s.id) ? "✓" : "•"}
+                        {filed ? "✓" : "•"}
                       </span>
                     </button>
                   </li>
-                    ))}
+                  );
+                    })}
                 </ul>
                 </div>
               </li>
@@ -596,7 +593,7 @@ export default function DailyEntry({
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-border pb-4">
             <div className="min-w-0">
               <div className={eyebrow}>
-                {t("SERVICE", "सेवा")} {displayNumber.get(formServiceId)} ·{" "}
+                {t("SERVICE", "सेवा")} {displayNumber(formServiceId)} ·{" "}
                 {service.category}
               </div>
               <h2 className={`text-[17px] font-semibold ${leadingHeading} text-foreground`}>
@@ -622,6 +619,30 @@ export default function DailyEntry({
               <span className="text-muted-foreground">{t("Opening pending", "प्रारंभिक लंबित")}</span>
               <strong className="font-mono font-semibold tabular-nums">{opening.service}</strong>
             </div>
+          )}
+          {parentOf(formServiceId) !== undefined && (
+            <Field className="sm:max-w-[24rem]">
+              {t("Correction for which service", "किस सेवा के लिए सुधार")}
+              <Select
+                value={selected}
+                onChange={(e) =>
+                  switchSelection(() => {
+                    setSelected(Number(e.target.value));
+                    setMessage("");
+                    setError("");
+                  })
+                }
+              >
+                {editableIds(parentOf(formServiceId)!).map((id) => (
+                  <option key={id} value={id}>
+                    {lang === "hi"
+                      ? services.find((x) => x.id === id)!.name
+                      : services.find((x) => x.id === id)!.en}
+                    {data.entries.some((e) => e.serviceId === id) ? " ✓" : ""}
+                  </option>
+                ))}
+              </Select>
+            </Field>
           )}
           {mode === "backdate" && (
             <Field className="sm:max-w-[15rem]">

@@ -103,9 +103,9 @@ describe("the scan itself", () => {
 // and the initial selection.
 describe("the entry form derives what it offers", () => {
   const src = readFileSync("src/client/pages/DailyEntry.tsx", "utf8");
-  it("builds OFFERED from dailyEntryCollects and nothing else", () => {
+  it("builds OFFERED from the clerk's list and nothing else", () => {
     const line = src.split("\n").find((l) => l.startsWith("const OFFERED"));
     expect(line, "OFFERED not found").toBeDefined();
-    expect(line).toBe("const OFFERED = services.filter((s) => dailyEntryCollects(s.id));");
+    expect(line).toBe("const OFFERED = ENTRY_LIST;");
   });
 });

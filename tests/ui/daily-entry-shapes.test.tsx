@@ -6,6 +6,7 @@ import { Language } from "../../src/client/i18n";
 import { servicePosition } from "./service-position";
 import DailyEntry from "../../src/client/pages/DailyEntry";
 import { todayIST } from "../../src/domain/ledger";
+import { childrenOf, parentOf } from "../../src/domain/service-kind";
 import type { EntryView } from "../../src/shared/types";
 
 const api = vi.hoisted(() => vi.fn());
@@ -57,7 +58,15 @@ async function renderFor(id: number, entries: EntryView[] = [], openings: Openin
   );
   await screen.findByText(lang === "hi" ? /दैनिक सेवा/ : /daily service entry/i);
   if (id !== 1) {
-    await user.click(screen.getByRole("button", { name: new RegExp(`^${servicePosition(id)}(?!\\d)`) }));
+    // A part has no item of its own: open its heading's item, then choose the part from the dropdown.
+    const heading = parentOf(id);
+    const item = heading === undefined ? servicePosition(id) : servicePosition(heading);
+    await user.click(screen.getByRole("button", { name: new RegExp(`^${item}(?!\\d)`) }));
+    if (heading !== undefined)
+      await user.selectOptions(
+        screen.getByRole("combobox", { name: lang === "hi" ? "किस सेवा के लिए सुधार" : "Correction for which service" }),
+        String(id),
+      );
   }
   if (lang === "en") await screen.findByText(new RegExp(`SERVICE ${servicePosition(id)}\\b`));
   return user;
@@ -425,7 +434,7 @@ describe("a service that collects a queue and money together", () => {
   const closing = () =>
     document.querySelector("[data-closing] strong")!.textContent;
 
-  it.each([1, 3, 4, 7])("service %i asks for both counts and the amount", async (id) => {
+  it.each([1, 3, 4, ...childrenOf(7)])("service %i asks for both counts and the amount", async (id) => {
     await renderFor(id);
     expect(labels()).toEqual([
       "Ward",
@@ -471,13 +480,13 @@ describe("a service that collects a queue and money together", () => {
   it("moves the closing pending exactly as the equivalent counter entry does", async () => {
     // Opening 10, 5 in, 3 out: 12 on a plain counter service, so 12 here.
     const closes: string[] = [];
-    for (const id of [11, 1, 3, 4, 7]) {
+    for (const id of [11, 1, 3, 4, ...childrenOf(7)]) {
       const user = await renderFor(id, [], [withOpening(id, 10)]);
       await user.type(screen.getByLabelText(/^(applications )?received\b/i), "5");
       await user.type(screen.getByLabelText(/^(applications )?disposed\b/i), "3");
       closes.push(closing()!);
     }
-    expect(closes).toEqual(["12", "12", "12", "12", "12"]);
+    expect(closes).toEqual(Array(4 + childrenOf(7).length).fill("12"));
   });
 
   it("does not let money move the balance", async () => {
@@ -598,7 +607,7 @@ describe("the labels the client asked for", () => {
     "Number of grievances resolved through Smart Ranchi",
   ];
 
-  it.each([1, 3, 4, 7])("service %i says applications received and disposed, and keeps its amount", async (id) => {
+  it.each([1, 3, 4, ...childrenOf(7)])("service %i says applications received and disposed, and keeps its amount", async (id) => {
     await renderFor(id);
     expect(labels()).toEqual([
       "Ward",

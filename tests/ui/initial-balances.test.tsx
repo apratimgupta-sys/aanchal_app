@@ -166,5 +166,10 @@ describe("InitialBalances", () => {
 });
 
 it("translates the server's setup message for the current service count", () => {
-  expect(runtimeText(`Confirm nonnegative opening balances for all ${services.length} services`, "hi")).toContain(String(services.length));
+  const english = `Confirm nonnegative opening balances for all ${services.length} services`;
+  const hindi = runtimeText(english, "hi");
+  // The English fallback also contains the count, so the translation has to be shown to exist.
+  expect(hindi).not.toBe(english);
+  expect(hindi).toContain("सेवाओं");
+  expect(hindi).toContain(String(services.length));
 });
