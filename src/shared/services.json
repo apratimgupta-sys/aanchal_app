@@ -226,8 +226,8 @@
   },
   {
     "id": 26,
-    "name": "डेटा सुधार: होल्डिंग (SAF)",
-    "en": "Data Correction: Holding (SAF)",
+    "name": "होल्डिंग आवेदन (SAF)",
+    "en": "Holding Application (SAF)",
     "category": "Property",
     "unit": "Cases / ₹",
     "evidence": "Register / MIS entry / supporting document",
@@ -236,8 +236,8 @@
   },
   {
     "id": 27,
-    "name": "डेटा सुधार: व्यापार लाइसेंस",
-    "en": "Data Correction: Trade Licence",
+    "name": "नगर निगम व्यापार लाइसेंस आवेदन",
+    "en": "Municipal Trade Licence Application",
     "category": "Property",
     "unit": "Cases / ₹",
     "evidence": "Register / MIS entry / supporting document",
@@ -246,8 +246,8 @@
   },
   {
     "id": 28,
-    "name": "डेटा सुधार: जल संयोजन",
-    "en": "Data Correction: Water Connection",
+    "name": "जल संयोजन आवेदन",
+    "en": "Water Connection Application",
     "category": "Property",
     "unit": "Cases / ₹",
     "evidence": "Register / MIS entry / supporting document",
@@ -256,8 +256,8 @@
   },
   {
     "id": 29,
-    "name": "डेटा सुधार: जन्म एवं मृत्यु निबंधन",
-    "en": "Data Correction: Birth and Death Registration",
+    "name": "जन्म एवं मृत्यु निबंधन",
+    "en": "Birth and Death Registration",
     "category": "Property",
     "unit": "Cases / ₹",
     "evidence": "Register / MIS entry / supporting document",

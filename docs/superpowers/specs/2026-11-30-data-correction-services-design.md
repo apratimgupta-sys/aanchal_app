@@ -70,10 +70,10 @@ Anti-goals (would make this a failure even if it works)
 
 - `src/shared/services.json` gains four entries, ids 26 to 29, appended after 25, each with unit `Cases / ₹` (which derives the queue-and-money shape), category `Property`, and a new field `"parent": 7`. Service 7 keeps its entry and is the heading.
 - Names (English / Hindi). The Hindi is proposed and needs the office's reading before release:
-  - 26: Data Correction: Holding (SAF) / डेटा सुधार: होल्डिंग (SAF)
-  - 27: Data Correction: Trade Licence / डेटा सुधार: व्यापार लाइसेंस
-  - 28: Data Correction: Water Connection / डेटा सुधार: जल संयोजन
-  - 29: Data Correction: Birth and Death Registration / डेटा सुधार: जन्म एवं मृत्यु निबंधन
+  - 26: Holding Application (SAF) / होल्डिंग आवेदन (SAF)
+  - 27: Municipal Trade Licence Application / नगर निगम व्यापार लाइसेंस आवेदन
+  - 28: Water Connection Application / जल संयोजन आवेदन
+  - 29: Birth and Death Registration / जन्म एवं मृत्यु निबंधन
 - Derived from the data, never listed in code: a service is a **heading** when another service names it as `parent`. A heading is not collected by the daily entry. `dailyEntryCollects(id)` becomes: not field work, not withdrawn, not a heading. The children are collected.
 - Backend `MonitoringRules`: `ServiceCount` 25 to 29; `CounterRevenueServices` gains 26 to 29; a new `GroupHeadings = {7}` set, excluded in `DailyEntryCollects`; `DailyEntryServiceCount` becomes 13 by itself. The provisioner's `ServiceNames` array gains the four names, in id order. The golden file gains the four shapes, four names, and a `groupHeadings` entry, in both repos. A test on each side asserts the two agree.
 - Service 7 stays valid everywhere (old rows remain readable until they are deleted), but filing against it is refused with the same kind of 422 the daily entry already gives for a service it does not collect.
@@ -84,7 +84,7 @@ Anti-goals (would make this a failure even if it works)
 - Opening it shows the usual form for the picked service with a dropdown above the figures, labelled "Correction for which service" / "किस सेवा के लिए सुधार". Its four options carry a tick when that service already has an entry for the day. The first option is selected when the card opens.
 - Changing the dropdown goes through the same unsaved-draft guard as switching services in the list does, so a half-typed entry is never silently lost.
 - The form below the dropdown is the existing one: received, disposed, amount, the same labels ("Applications received" and "Applications disposed", which service 7 has today, carried to the four by their parent), the same validation, the same one-submission-per-service-per-day correction flow.
-- Hindi and English headings name the picked service, for example "Data Correction: Water Connection".
+- Hindi and English headings name the picked service, for example "Water Connection Application".
 
 ### 6.3 Opening balances and the setup screen
 

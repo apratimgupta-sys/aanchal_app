@@ -727,7 +727,7 @@ test.describe("the daily form shapes against a real backend", () => {
     await office.reload();
     await expect(office.getByRole("heading", { name: "Daily service entry" })).toBeVisible();
     await office.getByRole("button", { name: /^04(?!\d)/ }).click();
-    await selectField(office, "Correction for which service").selectOption({ label: "Data Correction: Water Connection" });
+    await selectField(office, "Correction for which service").selectOption({ label: "Water Connection Application" });
     await expect(office.locator(".entry-panel .eyebrow")).toHaveText(/^SERVICE 04\.3 ·/);
 
     await selectField(office, "Ward").selectOption("Ward 11");
