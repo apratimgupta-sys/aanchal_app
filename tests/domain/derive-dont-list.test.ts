@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 // The ids below are the oracle the source is held against, not something any
 // production file may copy.
 const FIELD_WORK = [8, 9, 10, 13, 14, 15, 16, 17];
-const COLLECTED_ONLY = [11, 12, 18, 19, 20, 21, 22, 23, 24, 25]; // the 17 minus 1..7, which are too common as small numbers to mean anything alone
+const COLLECTED_ONLY = [11, 12, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]; // the 17 minus 1..7, plus the four parts of data correction, which are too common as small numbers to mean anything alone
 const THRESHOLD = 3;
 
 // What this can and cannot see. It reads every .ts/.tsx under src (comments

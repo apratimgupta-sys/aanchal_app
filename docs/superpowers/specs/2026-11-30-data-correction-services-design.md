@@ -104,11 +104,11 @@ Anti-goals (would make this a failure even if it works)
 - Entries already filed for service 7 cannot be placed on any of the four. They are **not deleted**: the database deliberately refuses to delete or change audit and correction records (the code and a database rule both enforce it), and every entry is stored through them. Deleting would mean switching that protection off.
 - They do not need to be deleted. Every total, pending balance and chart counts only the services the daily entry collects, and once service 7 is a heading it is not one of them. The old entries therefore add nothing to any figure, and the four lines start from zero.
 - Two consequences, both accepted: an old service 7 entry can no longer be corrected (it is refused like any entry for a service the daily entry does not collect), and a figure pinned explicitly to service 7 through the API would still show the old numbers. No screen offers that.
-- The opening balance row for service 7 stays. It is unread once 7 is a heading.
+- The opening balance row for service 7 stays. The dashboard's service lists and totals do not read it, but an unpinned dashboard call still adds service 7's closing complaints and field balances, and the entries list endpoint (`/dashboard/entries`) unpinned still lists the old service-7 entries. No screen shows either.
 
 ## 7. Order of release
 
-1. Backend first. 2. Frontend next, soon after, so no clerk is left on a form that still offers service 7 (a filing against it is refused once the backend is live). The frontend's setup screen sends 29 balances and a backend still expecting 25 would refuse it, so the two are never run in the other order. The service list endpoint reads a catalog table that the provisioner fills; nothing in the frontend reads it and entries do not depend on it, but re-running the provisioner adds the four names there.
+1. Backend first. 2. Frontend next, soon after, so no clerk is left on a form that still offers service 7 (a filing against it is refused once the backend is live). An office not yet set up cannot save its setup until both sides are live, whichever goes first: an old frontend sends 25 balances, which the new backend refuses (the message names 29 services), and a new frontend sends 29, which an old backend refuses. Backend first keeps that window short. The service list endpoint reads a catalog table that the provisioner fills; nothing in the frontend reads it and entries do not depend on it, but re-running the provisioner adds the four names there.
 
 ## 8. Risks and what must be tested
 

@@ -365,19 +365,31 @@ each one on its own: **Holding (SAF)** (26), **Trade Licence** (27), **Water Con
   master as the heading and is never reported against.
 - The opening-balances screen asks for 29 figures. Offices already set up have rows for 1 to 25 only; the
   server reads any service without a row as an opening of zero, so nothing needs re-entering.
-- **Reports expected per day: 13** (it was 10). The dashboard's filing count reads out of 13, and the
-  service-wise table, the Collection filter and the trend filter list the four parts and not the heading.
+- **Reports expected per day: 13** (it was 10). The server's expected-reports count is 13 per day; no
+  screen shows it. The service-wise table, the Collection filter and the trend filter list the four parts and not the heading.
 - The dashboard numbers the parts 04.1 to 04.4, as the clerk's form does.
 - **Entries filed against service 7 before this release are left in place.** They count in no figure,
   on any screen, and can no longer be corrected: the old history cannot be split across the four.
+- On release every Anchal's pending total drops by service 7's old closing balance, and past periods
+  read lower for the same reason: the old service-7 entries count in no figure.
+- Backdating an entry into a day that had an old service-7 entry shows the Data Correction card as not
+  filed.
+- The opening balance row for service 7 stays but is unread. An unpinned dashboard call still adds
+  service 7's closing complaints and field balances, and the entries list endpoint (`/dashboard/entries`)
+  unpinned still lists the old service-7 entries; no screen shows either.
+- A new office's setup screen still lists "Data Correction Application Reporting" with inputs. A number
+  typed there is ignored, and the four parts are at the bottom of the list.
 
 ### Release order
 
-**Backend first, the frontend soon after.** The backend must be live before the frontend, because the
-setup screen now sends 29 balances and a backend that still expects 25 refuses it. Once the backend is
-live a filing against service 7 is refused, so the frontend should follow quickly: until it does, a clerk
-on the old form is offered a service that can no longer be filed. Re-run the provisioner to add the four
-names to the service catalog table; nothing in the frontend reads it and entries do not depend on it.
+**Backend first, the frontend soon after.** An office that is not yet set up cannot save its setup
+until both sides are live, whichever goes first: an old frontend sends 25 balances, which the new
+backend refuses (the message names 29 services), and a new frontend sends 29, which an old backend
+refuses. Backend first keeps that window short and leaves offices already set up unaffected. Once the
+backend is live a filing against service 7 is refused, so the frontend should follow quickly: until it
+does, a clerk on the old form is offered a service that can no longer be filed. Re-run the provisioner
+to add the four names to the service catalog table; nothing in the frontend reads it and entries do not
+depend on it.
 
 ### Still to confirm with RMC
 
@@ -385,16 +397,26 @@ The four Hindi names were written from the English and need the office's reading
 
 ### Adding another service to the dropdown later
 
-Four things in each repo, kept in step:
+Frontend and backend, kept in step.
 
-1. `src/shared/services.json` (frontend): one entry for the new service, with `"parent": 7`, the next
-   free id, and its English and Hindi names.
-2. The backend's `CounterRevenueServices` in `MonitoringRules.cs`: its id.
-3. The provisioner's `ServiceNames` array (in id order) and the `serviceNames` of the golden file
-   (`shape-twin.fixture.json`), which is edited in the backend copy and copied byte for byte into the
-   frontend in the same change.
-4. The service count bumped (`ServiceCount` in the backend, and the count the setup screen and its tests
-   expect). The expected reports per day follows by itself (13 becomes 14).
+Frontend:
+
+1. `src/shared/services.json`: one entry for the new service, with `"parent": 7`, the next free id,
+   unit "Cases / ₹", and its English and Hindi names.
+2. `src/client/i18n.tsx`: the setup message key and its Hindi (the count appears in the "all N
+   services" sentence).
+3. The tests that hardcode the counts (the setup screen, the service list and the shape-twin tests).
+
+Backend:
+
+4. `CounterRevenueServices` in `MonitoringRules.cs`: the id.
+5. `ServiceCount` in the same file.
+6. The provisioner's `ServiceNames` array, in id order.
+7. The golden file `shape-twin.fixture.json`: its `shapes` entry and its `serviceNames`. Edit it in the
+   backend copy and copy it byte for byte to `tests/domain/shape-twin.fixture.json` in the frontend
+   repo in the same change.
+
+The expected reports per day follows by itself (13 becomes 14).
 
 ---
 
@@ -442,7 +464,7 @@ A test now fails if the constant and the English message disagree. Nothing can c
 - Hindi names for nine of the twenty-five services, which currently hold English text in the Hindi field
 
 **The `monitoring_reports.IsZeroActivity` column can now disagree with an entry that says "nothing to report".**
-An office can mark a service as nothing-to-report while that entry still carries a figure from when the form collected more fields. The report-level column is computed strictly, so it records `false` next to an entry whose flag says otherwise. Nothing reads the column today, and `false` is the conservative value — the day did carry a figure. But whoever first builds ward-level or zero-activity reporting will find the column before they find any of this, and will reasonably read it as the office's own statement. It is not a substitute for the per-entry flag.
+The server accepts a nothing-to-report flag on an entry, and the audit view shows it, but the entry form has no control for it today, so no clerk can set it from the screen. An entry carrying that flag can still carry a figure from when the form collected more fields. The report-level column is computed strictly, so it records `false` next to an entry whose flag says otherwise. Nothing reads the column today, and `false` is the conservative value — the day did carry a figure. But whoever first builds ward-level or zero-activity reporting will find the column before they find any of this, and will reasonably read it as the office's own statement. It is not a substitute for the per-entry flag.
 
 **Correcting a seeded entry in demo or staging silently rewrites its ward.**
 Ward is now picked from a list of 53. A seeded entry holding free text — `24`, or `Ward 11 — Konka` — shows a blank picker when opened for correction, and the clerk must choose a ward before saving. That is not a dead end, and no production entry exists so no real record is affected. But it means a correction in staging changes a field the clerk did not intend to touch. Reseed staging with canonical `Ward N` values before using it for training.
