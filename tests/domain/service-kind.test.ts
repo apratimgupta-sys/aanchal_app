@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import services from "../../src/shared/services.json";
-import { childrenOf, isHeading, listedOnEntry, parentOf, collectedFields, collects, formShape, dailyEntryCollects, reportedAsVisit, movesPendingBalance, serviceKind, KNOWN_UNITS } from "../../src/domain/service-kind";
+import { childrenOf, dashboardName, isHeading, listedOnEntry, parentOf, collectedFields, collects, formShape, dailyEntryCollects, reportedAsVisit, movesPendingBalance, serviceKind, KNOWN_UNITS } from "../../src/domain/service-kind";
 
 describe("what kind of work a service is", () => {
   it("reports exactly the eight field-work services as visits", () => {
@@ -225,5 +225,20 @@ describe("what the dropdown over a heading's parts is labelled", () => {
     const label = (id: number) => (services.find((s) => s.id === id) as { partLabel: { en: string; hi: string } }).partLabel;
     expect(label(7)).toEqual({ en: "Correction for which service", hi: "किस सेवा के लिए सुधार" });
     expect(label(24)).toEqual({ en: "Licence for", hi: "किसके लिए लाइसेंस" });
+  });
+});
+
+describe("how the dashboard names a part", () => {
+  it("puts the heading's group name in front of a part, and leaves other services as they are", () => {
+    expect(dashboardName(26, "en")).toBe("Data Correction Application: Holding Application (SAF)");
+    expect(dashboardName(28, "en")).toBe("Data Correction Application: Water Connection Application");
+    expect(dashboardName(30, "en")).toBe("Lodge/Hostel/Banquet Hall Licence: Lodge Licence");
+    expect(dashboardName(26, "hi")).toBe("डेटा सुधार आवेदन: होल्डिंग आवेदन (SAF)");
+    expect(dashboardName(1, "en")).toBe("New Holding Application Reporting (SAF)");
+  });
+
+  it("gives every heading a group name", () => {
+    for (const heading of services.map((s) => s.id).filter(isHeading))
+      expect(dashboardName(childrenOf(heading)[0], "en").startsWith(`${(services.find((s) => s.id === heading) as { groupName?: { en: string } }).groupName!.en}: `)).toBe(true);
   });
 });

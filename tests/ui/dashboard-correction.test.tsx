@@ -6,14 +6,14 @@ import ServiceSection from "../../src/client/pages/dashboard/ServiceSection";
 import TrendSection from "../../src/client/pages/dashboard/TrendSection";
 import services from "../../src/shared/services.json";
 import { dayRow, renderWithin, route, serviceRow } from "./dashboard-harness";
-import { DASHBOARD_IDS, LICENCE_PART_IDS, PART_IDS, servicePosition } from "./service-position";
+import { DASHBOARD_IDS, LICENCE_PART_IDS, PART_IDS, dashboardNameOf, servicePosition } from "./service-position";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("../../src/client/api", () => ({ api }));
 
 const HEADING = 7;
 const LICENCE_HEADING = 24;
-const nameOf = (id: number, lang: "en" | "hi") => { const s = services.find((x) => x.id === id)!; return lang === "hi" ? s.name : s.en; };
+const nameOf = (id: number, lang: "en" | "hi") => { const s = services.find((x) => x.id === id)!; return dashboardNameOf(id, lang, lang === "hi" ? s.name : s.en); };
 const table = () => screen.getByRole("table");
 const bodyRows = () => Array.from(table().querySelectorAll("tbody tr"));
 const cells = (row: Element) => Array.from(row.querySelectorAll("td")).map((td) => td.textContent!.trim());

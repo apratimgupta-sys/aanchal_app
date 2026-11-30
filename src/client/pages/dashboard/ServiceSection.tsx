@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { Table, Td, Th, cardTable, cardTableWrap, cardTitle, leadingHelp, useScrollRegion } from "../../ui";
 import { Language, useText } from "../../i18n";
-import { collects, movesPendingBalance } from "../../../domain/service-kind";
+import { collects, dashboardName, movesPendingBalance } from "../../../domain/service-kind";
 import { DAILY_SERVICES, displayNumber } from "../../../domain/daily-entry-order";
 import { formatCount } from "../../../domain/visit-cards";
 import type { PeriodValue } from "../../../domain/period";
@@ -100,7 +100,7 @@ export default function ServiceSection() {
               <tr role="row" key={service.id}>
                 <Td label={hNo} className="font-mono tabular-nums">{displayNumber(service.id)}</Td>
                 <Td label={hService} className={cardTitle}>
-                  {lang === "hi" ? service.name : service.en}
+                  {dashboardName(service.id, lang)}
                   {!queued && (
                     <span className={`block text-xs ${leadingHelp} text-muted-foreground`}>
                       {t(`${formatCount(row.received)} payments`, `${formatCount(row.received)} भुगतान`)}

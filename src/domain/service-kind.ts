@@ -68,6 +68,23 @@ export const partLabelOf = (headingId: number): PartLabel => {
   return label;
 };
 
+// How a service is named where it stands alone, on the dashboard: a part carries its heading's group name in
+// front ("Data Correction Application: Holding Application (SAF)"), so a row reads on its own and cannot be
+// mistaken for the plain service of the same name. The group name is data on the heading (`groupName`).
+const GROUP_NAME = new Map<number, PartLabel>(
+  services.flatMap((s) => ("groupName" in s ? [[s.id, s.groupName as PartLabel] as [number, PartLabel]] : [])),
+);
+export function dashboardName(serviceId: number, lang: "en" | "hi"): string {
+  const own = services.find((s) => s.id === serviceId);
+  if (own === undefined) return String(serviceId);
+  const name = lang === "hi" ? own.name : own.en;
+  const heading = parentOf(serviceId);
+  if (heading === undefined) return name;
+  const group = GROUP_NAME.get(heading);
+  if (group === undefined) throw new Error(`Service ${heading} has no group name`);
+  return `${lang === "hi" ? group.hi : group.en}: ${name}`;
+}
+
 // An id or unit we do not recognise falls back to counter work, which keeps
 // the stricter rules rather than quietly dropping them.
 export function serviceKind(serviceId: number): ServiceKind {

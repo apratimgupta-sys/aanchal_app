@@ -8,7 +8,7 @@ import { addDays } from "../../src/domain/period";
 import { movesPendingBalance } from "../../src/domain/service-kind";
 import services from "../../src/shared/services.json";
 import { dayRow, paths, renderWithin, route } from "./dashboard-harness";
-import { DASHBOARD_IDS, servicePosition } from "./service-position";
+import { DASHBOARD_IDS, dashboardNameOf, servicePosition } from "./service-position";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("../../src/client/api", () => ({ api }));
@@ -42,7 +42,7 @@ describe("the received and disposed section", () => {
     expect(queues).toHaveLength(12);
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
       "All 12 with applications",
-      ...queues.map((id) => `${servicePosition(id)} · ${services.find((s) => s.id === id)!.en}`),
+      ...queues.map((id) => `${servicePosition(id)} · ${dashboardNameOf(id, "en", services.find((s) => s.id === id)!.en)}`),
     ]);
 
     const user = userEvent.setup();

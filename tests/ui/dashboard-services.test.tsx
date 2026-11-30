@@ -7,13 +7,13 @@ import { todayIST } from "../../src/domain/ledger";
 import { addDays } from "../../src/domain/period";
 import services from "../../src/shared/services.json";
 import { paths, renderWithin, route, serviceRow } from "./dashboard-harness";
-import { DASHBOARD_IDS, servicePosition } from "./service-position";
+import { DASHBOARD_IDS, dashboardNameOf, servicePosition } from "./service-position";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("../../src/client/api", () => ({ api }));
 
 const today = todayIST();
-const name = (id: number, lang: "en" | "hi" = "en") => { const s = services.find((x) => x.id === id)!; return lang === "hi" ? s.name : s.en; };
+const name = (id: number, lang: "en" | "hi" = "en") => { const s = services.find((x) => x.id === id)!; return dashboardNameOf(id, lang, lang === "hi" ? s.name : s.en); };
 const table = () => screen.getByRole("table");
 const head = () => Array.from(table().querySelectorAll("thead th")).map((th) => th.textContent!.trim());
 const cells = (row: Element) => Array.from(row.querySelectorAll("td")).map((td) => td.textContent!.trim());

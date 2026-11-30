@@ -48,3 +48,17 @@ export const PART_LABEL: Record<number, { en: string; hi: string }> = {
 };
 // The heading each part is reached through.
 export const PART_HEADING: Record<number, number> = { 26: 7, 27: 7, 28: 7, 29: 7, 30: 24, 31: 24, 32: 24 };
+
+// How the dashboard names a service. A part carries its group's name in front, written out here by hand (not
+// derived from the service master) so the group wording is pinned independently of the code that builds it.
+const GROUP_NAME: Record<number, { en: string; hi: string }> = {
+  26: { en: "Data Correction Application", hi: "डेटा सुधार आवेदन" },
+  27: { en: "Data Correction Application", hi: "डेटा सुधार आवेदन" },
+  28: { en: "Data Correction Application", hi: "डेटा सुधार आवेदन" },
+  29: { en: "Data Correction Application", hi: "डेटा सुधार आवेदन" },
+  30: { en: "Lodge/Hostel/Banquet Hall Licence", hi: "लॉज/हॉस्टल/बैंक्वेट हॉल लाइसेंस" },
+  31: { en: "Lodge/Hostel/Banquet Hall Licence", hi: "लॉज/हॉस्टल/बैंक्वेट हॉल लाइसेंस" },
+  32: { en: "Lodge/Hostel/Banquet Hall Licence", hi: "लॉज/हॉस्टल/बैंक्वेट हॉल लाइसेंस" },
+};
+export const dashboardNameOf = (id: number, lang: "en" | "hi", plain: string): string =>
+  GROUP_NAME[id] ? `${GROUP_NAME[id][lang]}: ${plain}` : plain;

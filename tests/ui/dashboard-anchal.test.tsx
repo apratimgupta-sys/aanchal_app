@@ -7,7 +7,7 @@ import { todayIST } from "../../src/domain/ledger";
 import { addDays } from "../../src/domain/period";
 import services from "../../src/shared/services.json";
 import { anchalRow, paths, renderWithin, route } from "./dashboard-harness";
-import { DASHBOARD_IDS, servicePosition } from "./service-position";
+import { DASHBOARD_IDS, dashboardNameOf, servicePosition } from "./service-position";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("../../src/client/api", () => ({ api }));
@@ -77,7 +77,7 @@ describe("the Anchal-wise performance section", () => {
     route(api, { anchals: [anchalRow()] });
     await shown();
     const select = screen.getByLabelText("Service") as HTMLSelectElement;
-    const name = (id: number) => services.find((s) => s.id === id)!.en;
+    const name = (id: number) => dashboardNameOf(id, "en", services.find((s) => s.id === id)!.en);
 
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
       "All 15 services",
@@ -223,7 +223,7 @@ describe("the Anchal-wise performance section", () => {
     route(api, { anchals: [anchalRow()] });
     await shown("hi");
     const select = screen.getByLabelText("सेवा") as HTMLSelectElement;
-    const name = (id: number) => services.find((s) => s.id === id)!.name;
+    const name = (id: number) => dashboardNameOf(id, "hi", services.find((s) => s.id === id)!.name);
 
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
       "सभी 15 सेवाएँ",

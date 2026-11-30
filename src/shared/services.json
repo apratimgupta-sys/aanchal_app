@@ -61,7 +61,8 @@
     "unit": "Cases / ₹",
     "evidence": "Register / MIS entry / supporting document",
     "sla": "As per notified service standard / local work schedule",
-    "partLabel": { "en": "Correction for which service", "hi": "किस सेवा के लिए सुधार" }
+    "partLabel": { "en": "Correction for which service", "hi": "किस सेवा के लिए सुधार" },
+    "groupName": { "en": "Data Correction Application", "hi": "डेटा सुधार आवेदन" }
   },
   {
     "id": 8,
@@ -215,7 +216,8 @@
     "unit": "Applications / Licences",
     "evidence": "Application register + issued licence",
     "sla": "As per notified service standard / local work schedule",
-    "partLabel": { "en": "Licence for", "hi": "किसके लिए लाइसेंस" }
+    "partLabel": { "en": "Licence for", "hi": "किसके लिए लाइसेंस" },
+    "groupName": { "en": "Lodge/Hostel/Banquet Hall Licence", "hi": "लॉज/हॉस्टल/बैंक्वेट हॉल लाइसेंस" }
   },
   {
     "id": 25,

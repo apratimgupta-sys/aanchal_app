@@ -3,6 +3,7 @@ import { useContext } from "react";
 import { Language, useText } from "../../i18n";
 import { ANCHAL_MAX, ANCHAL_MIN } from "../../../domain/visit";
 import { DAILY_SERVICES, displayNumber } from "../../../domain/daily-entry-order";
+import { dashboardName } from "../../../domain/service-kind";
 
 export function AnchalFilter({
   id,
@@ -53,7 +54,7 @@ export function ServiceFilter({
         <option value="">{allLabel}</option>
         {services.map((s) => (
           <option key={s.id} value={s.id}>
-            {`${displayNumber(s.id)} · ${lang === "hi" ? s.name : s.en}`}
+            {`${displayNumber(s.id)} · ${dashboardName(s.id, lang)}`}
           </option>
         ))}
       </select>
