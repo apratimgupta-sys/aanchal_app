@@ -384,7 +384,7 @@ each one on its own: **Holding (SAF)** (26), **Trade Licence** (27), **Water Con
 
 **Backend first, the frontend soon after.** An office that is not yet set up cannot save its setup
 until both sides are live, whichever goes first: an old frontend sends 25 balances, which the new
-backend refuses (the message named 29 services), and a new frontend sent 29, which an old backend
+backend refuses (the message names 32 services), and a new frontend sends 32, which an old backend
 refuses. Backend first keeps that window short and leaves offices already set up unaffected. Once the
 backend is live a filing against service 7 is refused, so the frontend should follow quickly: until it
 does, a clerk on the old form is offered a service that can no longer be filed. Re-run the provisioner
@@ -430,8 +430,8 @@ received, disposed and pending balance. They take the plain counter shape: recei
 
 - The service list still shows one card, at its old place (07). It shows a tick when at least one of the
   three has been filed for the day.
-- Opening it shows the usual form with a dropdown above the figures, "Licence for", offering Lodge, Hostel
-  and Banquet Hall. Each option carries a tick once it has an entry for the day. Changing the dropdown with
+- Opening it shows the usual form with a dropdown above the figures, "Licence for", offering Lodge Licence,
+  Hostel Licence and Banquet Hall Licence. Each option carries a tick once it has an entry for the day. Changing the dropdown with
   a half-typed entry asks first.
 - A part the clerk does not file is not filed, and a zero is recorded only by entering 0 and submitting.
 - Each of the three keeps its own pending balance. Offices already set up have no opening row for them and
@@ -464,8 +464,13 @@ three names and the new name of 24 to the service catalog table; nothing in the 
 The Hindi names (the new name of 24, the three parts, and the "किसके लिए लाइसेंस" label) were written from
 the English and need the office's reading before go-live.
 
-This was a repeat of the heading and parts arrangement, and the steps under "Adding another service to the
-dropdown later" above are the whole of it, plus a `partLabel` on the heading.
+This was a repeat of the heading and parts arrangement. The steps under "Adding another service to the
+dropdown later" above cover adding a part. Making a *new heading* adds three more things: the heading's id
+in the backend's `GroupHeadings` and in the golden file's `groupHeadings`, a `partLabel` on the heading's
+entry in `services.json`, and the heading's own renamed name in all three name tables (`services.json`, the
+provisioner's `ServiceNames` and the golden file's `serviceNames`). A part takes the shape its unit gives it:
+the Data Correction parts take an amount ("Cases / ₹", listed in `CounterRevenueServices`), the licence
+parts do not ("Applications / Licences", nothing to list).
 
 ---
 

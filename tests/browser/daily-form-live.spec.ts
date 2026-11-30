@@ -47,7 +47,7 @@ const evidenceDir = process.env.RMC_EVIDENCE_DIR ?? "/home/claude/live";
 //   1  counter, the plain case — a non-zero opening pending the register must show
 //  26  counter, the pre-cutover correction case (the first part of Data Correction)
 //  12  counter, though its monitoring kind is grievance; must still move
-// 30  counter, the "nothing to report" case — must not move (the first part of the licence reporting)
+//  30  counter, the "nothing to report" case — must not move (the first part of the licence reporting)
 //   2  revenue    — non-zero on purpose: it must still be frozen
 //   5  revenue    — a second one, so collection is proved to accumulate
 //   8  field work — non-zero on purpose. Opening balances still cover all 32
