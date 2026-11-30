@@ -51,14 +51,14 @@ describe("the where-the-visits-were section", () => {
     expect(ward(24).querySelector(".sr-only")!.textContent).toBe("Ward 24, 3 visits");
   });
 
-  it("prints a visited ward's count under its number, and nothing for an unvisited one", async () => {
+  it("shows only the ward number on a tile; the visit count is read out, not printed", async () => {
     renderWithin(<WardSection />);
     await waitFor(() => expect(ward(24).className).toContain("bg-ward-3"));
 
-    expect(ward(24).querySelector("[data-ward-count]")!.textContent).toBe("3");
-    expect(ward(3).querySelector("[data-ward-count]")!.textContent).toBe("1");
-    expect(ward(1).querySelector("[data-ward-count]")).toBeNull();
-    expect(ward(24).querySelector("[data-ward-count]")!.getAttribute("aria-hidden")).toBe("true");
+    expect(ward(24).querySelector("[data-ward-count]")).toBeNull();
+    expect(ward(24).querySelector("[data-ward-number]")!.textContent).toBe("24");
+    expect(ward(24).querySelector(".sr-only")!.textContent).toBe("Ward 24, 3 visits");
+    expect(ward(1).querySelector(".sr-only")!.textContent).toBe("Ward 1, no visits");
   });
 
   it("has a key for the four steps", async () => {
