@@ -282,7 +282,7 @@ hidden service can be brought back by deleting its id from three places together
 Entries already filed for these services are kept in the database but cannot be corrected through
 the portal.
 
-**Known gap:** the opening-balances screen asks for every service in the master (29 since the Data Correction release). A balance entered there
+**Known gap:** the opening-balances screen asks for every service in the master (32 since the licence reporting release, 29 at the Data Correction one). A balance entered there
 for a hidden service is ignored by the dashboard, and if that service is later un-hidden the balance
 will be as old as the day it was typed.
 
@@ -360,12 +360,12 @@ each one on its own: **Holding (SAF)** (26), **Trade Licence** (27), **Water Con
 
 ### What changes in the product
 
-- The service master now holds **29** services, because each of the four parts is a service in its own
+- The service master held **29** services at this release (32 now; see the licence reporting section below), because each of the four parts is a service in its own
   right (its own id, its own pending balance, its own row on the dashboard). Service 7 stays in the
   master as the heading and is never reported against.
-- The opening-balances screen asks for 29 figures. Offices already set up have rows for 1 to 25 only; the
+- The opening-balances screen asked for 29 figures (32 now). Offices already set up have rows for 1 to 25 only; the
   server reads any service without a row as an opening of zero, so nothing needs re-entering.
-- **Reports expected per day: 13** (it was 10). The server's expected-reports count is 13 per day; no
+- **Reports expected per day: 13** at this release (it was 10; 15 now, after the licence reporting change below). The server's expected-reports count is 15 per day; no
   screen shows it. The service-wise table, the Collection filter and the trend filter list the four parts and not the heading.
 - The dashboard numbers the parts 04.1 to 04.4, as the clerk's form does.
 - **Entries filed against service 7 before this release are left in place.** They count in no figure,
@@ -384,7 +384,7 @@ each one on its own: **Holding (SAF)** (26), **Trade Licence** (27), **Water Con
 
 **Backend first, the frontend soon after.** An office that is not yet set up cannot save its setup
 until both sides are live, whichever goes first: an old frontend sends 25 balances, which the new
-backend refuses (the message names 29 services), and a new frontend sends 29, which an old backend
+backend refuses (the message named 29 services), and a new frontend sent 29, which an old backend
 refuses. Backend first keeps that window short and leaves offices already set up unaffected. Once the
 backend is live a filing against service 7 is refused, so the frontend should follow quickly: until it
 does, a clerk on the old form is offered a service that can no longer be filed. Re-run the provisioner
@@ -402,7 +402,8 @@ Frontend and backend, kept in step.
 Frontend:
 
 1. `src/shared/services.json`: one entry for the new service, with `"parent": 7`, the next free id,
-   unit "Cases / ₹", and its English and Hindi names.
+   unit "Cases / ₹", and its English and Hindi names. A new *heading* also carries `"partLabel"` (what the
+   dropdown over its parts is called, English and Hindi); the form reads it, so no code changes.
 2. `src/client/i18n.tsx`: the setup message key and its Hindi (the count appears in the "all N
    services" sentence).
 3. The tests that hardcode the counts (the setup screen, the service list and the shape-twin tests).
@@ -416,7 +417,55 @@ Backend:
    backend copy and copy it byte for byte to `tests/domain/shape-twin.fixture.json` in the frontend
    repo in the same change.
 
-The expected reports per day follows by itself (13 becomes 14).
+The expected reports per day follows by itself (one more).
+
+## Lodge, Hostel and Banquet Hall Licence reported in three parts
+
+"Lodge/Hostel/Banquet Hall Licence" (service 24) is now "Lodge/Hostel/Banquet Hall Licence Reporting" and
+is a heading over three services, the same arrangement as Data Correction: **Lodge Licence** (30),
+**Hostel Licence** (31) and **Banquet Hall Licence** (32). Each is filed once per day with its own
+received, disposed and pending balance. They take the plain counter shape: received and disposed, no amount.
+
+### What changes for clerks
+
+- The service list still shows one card, at its old place (07). It shows a tick when at least one of the
+  three has been filed for the day.
+- Opening it shows the usual form with a dropdown above the figures, "Licence for", offering Lodge, Hostel
+  and Banquet Hall. Each option carries a tick once it has an entry for the day. Changing the dropdown with
+  a half-typed entry asks first.
+- A part the clerk does not file is not filed, and a zero is recorded only by entering 0 and submitting.
+- Each of the three keeps its own pending balance. Offices already set up have no opening row for them and
+  read an opening of zero; nothing needs re-entering.
+
+### What changes in the product
+
+- The service master now holds **32** services, and the setup screen and its message ask for 32 figures.
+- **Reports expected per day: 15** (it was 13). Service 24 leaves the count and 30 to 32 join it. No screen
+  shows the figure.
+- The dashboard numbers the parts 07.1 to 07.3 and lists them, not the heading, in the service-wise table and
+  in the trend filter. The Collection filter is unchanged, because the parts take no amount.
+- **Entries filed against service 24 before this release are left in place.** They count in no figure, on any
+  screen, and can no longer be corrected: the old history cannot be split across the three. Past periods read
+  lower by service 24's old balances, and every Anchal's pending total drops by service 24's old closing
+  balance on release. Backdating into a day that had an old service-24 entry shows the card as not filed.
+- A filing against service 24 itself is refused with "This service is not reported on the daily entry".
+- The setup screen still lists the heading with an input; a number typed there is ignored.
+
+### Release order
+
+Backend first, the frontend soon after, for the same reason as before: an office not yet set up cannot save
+its setup until both sides are live, because the setup size changed from 29 to 32 and each side refuses the
+other's count. Once the backend is live a filing against service 24 is refused, so a clerk on the old form is
+offered a service that can no longer be filed until the frontend follows. Re-run the provisioner to add the
+three names and the new name of 24 to the service catalog table; nothing in the frontend reads it.
+
+### Still to confirm with RMC
+
+The Hindi names (the new name of 24, the three parts, and the "किसके लिए लाइसेंस" label) were written from
+the English and need the office's reading before go-live.
+
+This was a repeat of the heading and parts arrangement, and the steps under "Adding another service to the
+dropdown later" above are the whole of it, plus a `partLabel` on the heading.
 
 ---
 
