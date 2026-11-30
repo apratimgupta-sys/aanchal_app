@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { balanceSchema } from "../../src/client/pages/InitialBalances";
 import { todayIST } from "../../src/domain/ledger";
+import services from "../../src/shared/services.json";
 
 const balances = (service = 0) =>
-  Array.from({ length: 25 }, (_, i) => ({
+  Array.from({ length: services.length }, (_, i) => ({
     serviceId: i + 1,
     opening: { service: i === 0 ? service : 0, complaints: 0, field: 0 },
   }));

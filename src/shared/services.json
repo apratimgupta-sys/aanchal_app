@@ -223,5 +223,45 @@
     "unit": "Bookings",
     "evidence": "Booking register + receipt",
     "sla": "As per notified service standard / local work schedule"
+  },
+  {
+    "id": 26,
+    "name": "डेटा सुधार: होल्डिंग (SAF)",
+    "en": "Data Correction: Holding (SAF)",
+    "category": "Property",
+    "unit": "Cases / ₹",
+    "evidence": "Register / MIS entry / supporting document",
+    "sla": "As per notified service standard / local work schedule",
+    "parent": 7
+  },
+  {
+    "id": 27,
+    "name": "डेटा सुधार: व्यापार लाइसेंस",
+    "en": "Data Correction: Trade Licence",
+    "category": "Property",
+    "unit": "Cases / ₹",
+    "evidence": "Register / MIS entry / supporting document",
+    "sla": "As per notified service standard / local work schedule",
+    "parent": 7
+  },
+  {
+    "id": 28,
+    "name": "डेटा सुधार: जल संयोजन",
+    "en": "Data Correction: Water Connection",
+    "category": "Property",
+    "unit": "Cases / ₹",
+    "evidence": "Register / MIS entry / supporting document",
+    "sla": "As per notified service standard / local work schedule",
+    "parent": 7
+  },
+  {
+    "id": 29,
+    "name": "डेटा सुधार: जन्म एवं मृत्यु निबंधन",
+    "en": "Data Correction: Birth and Death Registration",
+    "category": "Property",
+    "unit": "Cases / ₹",
+    "evidence": "Register / MIS entry / supporting document",
+    "sla": "As per notified service standard / local work schedule",
+    "parent": 7
   }
 ]

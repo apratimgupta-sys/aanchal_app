@@ -1,3 +1,4 @@
+import services from "../shared/services.json";
 import { collects, movesPendingBalance } from "./service-kind";
 import { isCanonicalWard, WARD_MESSAGE } from "./entry-rules";
 import type {
@@ -47,7 +48,7 @@ export function validateEntry(e: EntryInput, today: string): ApiError | null {
       errors[k] = "Enter a nonnegative whole number within the allowed limit";
   if (!validDate(e.serviceDate) || e.serviceDate > today)
     errors.serviceDate = "Enter a valid date through today";
-  if (!Number.isInteger(e.serviceId) || e.serviceId < 1 || e.serviceId > 25)
+  if (!Number.isInteger(e.serviceId) || e.serviceId < 1 || e.serviceId > services.length)
     errors.serviceId = "Select a service";
   if (!isCanonicalWard(e.ward)) errors.ward = WARD_MESSAGE;
   if (typeof e.remarks !== "string" || e.remarks.length > 2000)

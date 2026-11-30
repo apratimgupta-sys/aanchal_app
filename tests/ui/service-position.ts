@@ -15,6 +15,8 @@ const POSITION: Record<number, number> = {
 };
 
 export const servicePosition = (serviceId: number): string => {
+  const part = PART_POSITION[serviceId];
+  if (part !== undefined) return part;
   const position = POSITION[serviceId];
   if (position === undefined) throw new Error(`service ${serviceId} is not on the daily entry`);
   return String(position).padStart(2, "0");
@@ -27,3 +29,8 @@ export const OFFERED_IDS: readonly number[] = [1, 3, 4, 7, 11, 12, 24, 2, 5, 6];
 export const FIELD_WORK_IDS: readonly number[] = [8, 9, 10, 13, 14, 15, 16, 17];
 // Hidden from the daily entry (18-23) or removed from it (25), by the client's decision.
 export const WITHDRAWN_IDS: readonly number[] = [18, 19, 20, 21, 22, 23, 25];
+// The four parts of data correction, as numbered under their heading and listed on the dashboard.
+export const PART_IDS: readonly number[] = [26, 27, 28, 29];
+const PART_POSITION: Record<number, string> = { 26: "04.1", 27: "04.2", 28: "04.3", 29: "04.4" };
+// The dashboard's list, top to bottom: the clerk's list with the heading replaced by its four parts.
+export const DASHBOARD_IDS: readonly number[] = [1, 3, 4, 26, 27, 28, 29, 11, 12, 24, 2, 5, 6];

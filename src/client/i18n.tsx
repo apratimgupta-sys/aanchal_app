@@ -94,8 +94,8 @@ const runtimeHindi: Record<string, string> = {
     "अनुरोध पूरा नहीं हुआ। कृपया पुनः प्रयास करें।",
   "Configure opening balances before reporting":
     "रिपोर्टिंग से पहले प्रारंभिक शेष दर्ज करें",
-  "Confirm nonnegative opening balances for all 25 services":
-    "सभी 25 सेवाओं के गैर-ऋणात्मक प्रारंभिक शेष की पुष्टि करें",
+  "Confirm nonnegative opening balances for all 29 services":
+    "सभी 29 सेवाओं के गैर-ऋणात्मक प्रारंभिक शेष की पुष्टि करें",
   "Enter a valid reporting start date through today":
     "आज तक की वैध रिपोर्टिंग प्रारंभ तिथि दर्ज करें",
   "Start date cannot exclude existing reports":

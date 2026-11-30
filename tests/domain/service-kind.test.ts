@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import services from "../../src/shared/services.json";
-import { collectedFields, collects, formShape, dailyEntryCollects, reportedAsVisit, movesPendingBalance, serviceKind, KNOWN_UNITS } from "../../src/domain/service-kind";
+import { childrenOf, isHeading, listedOnEntry, parentOf, collectedFields, collects, formShape, dailyEntryCollects, reportedAsVisit, movesPendingBalance, serviceKind, KNOWN_UNITS } from "../../src/domain/service-kind";
 
 describe("what kind of work a service is", () => {
   it("reports exactly the eight field-work services as visits", () => {
@@ -26,9 +26,9 @@ describe("what kind of work a service is", () => {
     expect(found).toEqual([12]);
   });
 
-  it("finds the four that collect a queue and money together", () => {
+  it("finds the eight that collect a queue and money together", () => {
     const found = services.map((s) => s.id).filter((id) => serviceKind(id) === "counterRevenue");
-    expect(found).toEqual([1, 3, 4, 7]);
+    expect(found).toEqual([1, 3, 4, 7, 26, 27, 28, 29]);
   });
 
   it("leaves nine as counter work", () => {
@@ -52,14 +52,14 @@ describe("what kind of work a service is", () => {
     expect(movesPendingBalance(12)).toBe(true);
   });
 
-  it("gives counter 10, counterRevenue 4, revenue 3, fieldwork 8", () => {
+  it("gives counter 10, counterRevenue 8, revenue 3, fieldwork 8", () => {
     const n = (s: string) => services.filter((x) => formShape(x.id) === s).length;
-    expect([n("counter"), n("counterRevenue"), n("revenue"), n("fieldwork")]).toEqual([10, 4, 3, 8]);
+    expect([n("counter"), n("counterRevenue"), n("revenue"), n("fieldwork")]).toEqual([10, 8, 3, 8]);
   });
 
   it("moves the balance for the counter shapes, counterRevenue included", () => {
     expect(services.map((s) => s.id).filter(movesPendingBalance)).toEqual(
-      [1, 3, 4, 7, 11, 12, 18, 19, 20, 21, 22, 23, 24, 25]);
+      [1, 3, 4, 7, 11, 12, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]);
   });
 
   // The two numbers each shape asks for. A cross-field rule applies only where
@@ -80,8 +80,8 @@ describe("what kind of work a service is", () => {
       expect(collects(id, "slaWithinTime", "completed")).toBe(false);
   });
 
-  // The fourth shape: a queue and money together. Ids 1, 3, 4 and 7.
-  it.each([1, 3, 4, 7])("puts service %i on the counterRevenue shape", (id) => {
+  // The fourth shape: a queue and money together. Ids 1, 3, 4, 7 and the four parts of 7.
+  it.each([1, 3, 4, 7, 26, 27, 28, 29])("puts service %i on the counterRevenue shape", (id) => {
     expect(formShape(id)).toBe("counterRevenue");
     expect(collectedFields(id)).toEqual(["received", "completed", "amountPaise"]);
     expect(movesPendingBalance(id)).toBe(true);
@@ -102,9 +102,9 @@ describe("what kind of work a service is", () => {
 // or removed by decision. The expected sets are written out here on purpose: they are the oracle the derivation is
 // held against, not something the derivation may be copied from.
 describe("which services the daily entry collects", () => {
-  it("collects the ten left on the daily entry", () => {
+  it("collects the thirteen left on the daily entry, the heading not among them", () => {
     const found = services.map((s) => s.id).filter(dailyEntryCollects);
-    expect(found).toEqual([1, 2, 3, 4, 5, 6, 7, 11, 12, 24]);
+    expect(found).toEqual([1, 2, 3, 4, 5, 6, 11, 12, 24, 26, 27, 28, 29]);
   });
 
   it("does not collect the six hidden services or the removed one", () => {
@@ -139,5 +139,36 @@ describe("which services the daily entry collects", () => {
     expect(body, "dailyEntryCollects not found").toBeDefined();
     expect(body).toContain("formShape(");
     expect(body).not.toMatch(/\d/);
+  });
+});
+
+describe("the Data Correction heading and its four parts", () => {
+  it("makes 7 the one heading, with 26 to 29 as its parts, in order", () => {
+    expect(services.map((s) => s.id).filter(isHeading)).toEqual([7]);
+    expect(childrenOf(7)).toEqual([26, 27, 28, 29]);
+    for (const id of [26, 27, 28, 29]) expect(parentOf(id)).toBe(7);
+    expect(parentOf(7)).toBeUndefined();
+    expect(parentOf(1)).toBeUndefined();
+  });
+
+  it("does not collect the heading and collects each part", () => {
+    expect(dailyEntryCollects(7)).toBe(false);
+    for (const id of [26, 27, 28, 29]) expect(dailyEntryCollects(id)).toBe(true);
+  });
+
+  it("gives each part the queue and money shape", () => {
+    for (const id of [26, 27, 28, 29]) {
+      expect(formShape(id)).toBe("counterRevenue");
+      expect(collectedFields(id)).toEqual(["received", "completed", "amountPaise"]);
+      expect(movesPendingBalance(id)).toBe(true);
+    }
+  });
+
+  it("lists the heading on the clerk's list and none of its parts", () => {
+    expect(listedOnEntry(7)).toBe(true);
+    for (const id of [26, 27, 28, 29]) expect(listedOnEntry(id)).toBe(false);
+    expect(listedOnEntry(1)).toBe(true);
+    expect(listedOnEntry(8)).toBe(false);
+    expect(listedOnEntry(18)).toBe(false);
   });
 });

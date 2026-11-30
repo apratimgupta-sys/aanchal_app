@@ -10,7 +10,7 @@ import {
   twinNotice,
 } from "./backend-twin";
 import { fieldsFor } from "../../src/domain/field-visit-fields";
-import { collectedFields, formShape, movesPendingBalance } from "../../src/domain/service-kind";
+import { collectedFields, formShape, isHeading, movesPendingBalance } from "../../src/domain/service-kind";
 import fixture from "./shape-twin.fixture.json";
 import services from "../../src/shared/services.json";
 import withdrawn from "../../src/shared/daily-entry-withdrawn.json";
@@ -33,8 +33,8 @@ describe("the shape tables against the golden twin table", () => {
     expect(withdrawn).toEqual(fixture.dailyEntryWithdrawn);
   });
 
-  it("covers the four counterRevenue ids", () => {
-    expect(entries.filter(([, e]) => e.shape === "counterRevenue").map(([id]) => Number(id)).sort()).toEqual([1, 3, 4, 7]);
+  it("covers the eight counterRevenue ids", () => {
+    expect(entries.filter(([, e]) => e.shape === "counterRevenue").map(([id]) => Number(id)).sort((a, b) => a - b)).toEqual([1, 3, 4, 7, 26, 27, 28, 29]);
   });
 
   it.each(entries)("service %s matches in shape, collected fields and order, and balance", (id, e) => {
@@ -52,7 +52,11 @@ describe("the shape tables against the golden twin table", () => {
   it("holds every service name exactly as services.json does, and no other", () => {
     const fromJson = Object.fromEntries(services.map((s) => [String(s.id), s.name]));
     expect(fromJson).toEqual(fixture.serviceNames);
-    expect(services).toHaveLength(25);
+    expect(services).toHaveLength(29);
+  });
+
+  it("derives the same headings as the golden file lists", () => {
+    expect(services.map((s) => s.id).filter(isHeading)).toEqual(fixture.groupHeadings);
   });
 
   // The per-service field definitions are the third hand-kept twin: the backend

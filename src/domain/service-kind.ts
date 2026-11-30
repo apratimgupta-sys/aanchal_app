@@ -45,6 +45,17 @@ const KIND_BY_ID = new Map<number, ServiceKind>(
   services.map((s) => [s.id, KIND_BY_UNIT[s.unit] ?? "counter"]),
 );
 
+// A service that is reported in parts names its parts in the service master: each part carries
+// `parent`, the id of the heading. The heading is not reported itself. TWIN: MonitoringRules.GroupHeadings in
+// the backend repo and "groupHeadings" in shape-twin.fixture.json.
+const PARENT = new Map<number, number>(
+  services.flatMap((s) => ("parent" in s ? [[s.id, s.parent as number] as [number, number]] : [])),
+);
+export const parentOf = (serviceId: number): number | undefined => PARENT.get(serviceId);
+export const childrenOf = (serviceId: number): readonly number[] =>
+  services.filter((s) => PARENT.get(s.id) === serviceId).map((s) => s.id);
+export const isHeading = (serviceId: number): boolean => childrenOf(serviceId).length > 0;
+
 // An id or unit we do not recognise falls back to counter work, which keeps
 // the stricter rules rather than quietly dropping them.
 export function serviceKind(serviceId: number): ServiceKind {
@@ -90,13 +101,19 @@ const WITHDRAWN: ReadonlySet<number> = new Set<number>([...withdrawn.hidden, ...
 
 // Whether the daily entry collects this service at all. The field-work services
 // are reported by field officers as visits (derived from the shape, never from
-// a list of ids), and the withdrawn services above are off the entry by
-// decision. Mirrors MonitoringRules.DailyEntryCollects on the server. Every
+// a list of ids), the withdrawn services above are off the entry by
+// decision, and a heading is not reported itself: its parts are reported instead. Mirrors MonitoringRules.DailyEntryCollects on the server. Every
 // service stays in the master and keeps its shape, so entries already filed
 // stay readable; this narrows what the entry form offers and nothing else.
 export function dailyEntryCollects(serviceId: number): boolean {
-  return formShape(serviceId) !== "fieldwork" && !WITHDRAWN.has(serviceId);
+  return formShape(serviceId) !== "fieldwork" && !WITHDRAWN.has(serviceId) && !isHeading(serviceId);
 }
+
+// Whether the clerk's list shows this service as an item: every service the daily entry collects that is not
+// a part, and every heading whose parts it collects. A part is reached through its heading's dropdown.
+export const listedOnEntry = (serviceId: number): boolean =>
+  (dailyEntryCollects(serviceId) && parentOf(serviceId) === undefined) ||
+  (isHeading(serviceId) && childrenOf(serviceId).some(dailyEntryCollects));
 
 // Whether a service is reported as a field visit. The mirror image of the
 // daily entry: field work is filed by officers as visits and nothing else is.

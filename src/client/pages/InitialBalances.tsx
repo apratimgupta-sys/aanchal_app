@@ -32,7 +32,7 @@ export const balanceSchema = z.object({
       complaints: balanceNumber,
       field: balanceNumber,
     }),
-  })).length(25),
+  })).length(services.length),
 });
 type BalanceForm = z.infer<typeof balanceSchema>;
 export default function InitialBalances({ onSaved }: { onSaved: () => void }) {
@@ -82,8 +82,8 @@ export default function InitialBalances({ onSaved }: { onSaved: () => void }) {
         </h1>
         <p className={`max-w-3xl text-[13.5px] ${leadingBody} text-muted-foreground`}>
           {t(
-            "Confirm pending service work, complaints and field tasks for all 25 services before the reporting start date. These balances carry forward automatically.",
-            "रिपोर्टिंग प्रारंभ तिथि से पहले सभी 25 सेवाओं के लंबित कार्य, शिकायतें और क्षेत्रीय कार्य की पुष्टि करें। ये शेष स्वतः आगे बढ़ेंगे।",
+            `Confirm pending service work, complaints and field tasks for all ${services.length} services before the reporting start date. These balances carry forward automatically.`,
+            `रिपोर्टिंग प्रारंभ तिथि से पहले सभी ${services.length} सेवाओं के लंबित कार्य, शिकायतें और क्षेत्रीय कार्य की पुष्टि करें। ये शेष स्वतः आगे बढ़ेंगे।`,
           )}
         </p>
       </header>
