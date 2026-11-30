@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 
 describe("InitialBalances", () => {
-  it("has 29 services with three figure inputs each, labelled for assistive tech", () => {
+  it("has 32 services with three figure inputs each, labelled for assistive tech", () => {
     renderBalances();
     expect(screen.getByRole("heading", { name: "Set opening balances" })).toBeTruthy();
     for (const s of services) {
@@ -52,7 +52,7 @@ describe("InitialBalances", () => {
         expect(input.max).toBe("1000000000");
       }
     }
-    expect(screen.getAllByRole("spinbutton")).toHaveLength(87);
+    expect(screen.getAllByRole("spinbutton")).toHaveLength(96);
   });
 
   it("does not let the first, permanent save happen until the clerk confirms", async () => {
@@ -87,7 +87,7 @@ describe("InitialBalances", () => {
     expect(body.reason).toBeNull();
     expect(body.startDate).toBe(date.value);
     expect(typeof body.requestId).toBe("string");
-    expect(body.balances).toHaveLength(29);
+    expect(body.balances).toHaveLength(32);
     expect(body.balances[2]).toEqual({ serviceId: 3, opening: { service: 12, complaints: 0, field: 0 } });
     expect(body.balances[24]).toEqual({ serviceId: 25, opening: { service: 0, complaints: 0, field: 1234567 } });
     expect(body.balances[0]).toEqual({ serviceId: 1, opening: { service: 0, complaints: 0, field: 0 } });

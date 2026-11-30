@@ -21,7 +21,7 @@ const bodyRows = () => Array.from(table().querySelectorAll("tbody tr"));
 const rowOf = (id: number) => bodyRows()[DASHBOARD_IDS.indexOf(id)];
 const totalRow = () => table().querySelector("tfoot tr")!;
 
-// One of each kind carries figures; the other ten are at zero.
+// One of each kind carries figures; the other twelve are at zero.
 const figures = DASHBOARD_IDS.map((id) =>
   id === 1 ? serviceRow(1, { received: 64, completed: 52, pending: 412, disposalPct: 81.25, amountPaise: 12800000 })
   : id === 11 ? serviceRow(11, { received: 121, completed: 118, pending: 206, disposalPct: 97.52 })
@@ -37,7 +37,7 @@ beforeEach(() => { api.mockReset(); route(api, { services: figures }); });
 afterEach(() => cleanup());
 
 describe("the service-wise progress section", () => {
-  it("lists the thirteen daily services in the entry form's order, numbered as the form numbers them", async () => {
+  it("lists the fifteen daily services in the entry form's order, numbered as the form numbers them", async () => {
     await shown();
 
     expect(screen.getByRole("heading", { level: 2, name: "Service-wise progress" })).toBeTruthy();
@@ -104,11 +104,11 @@ describe("the service-wise progress section", () => {
     expect(cells(totalRow())[1]).toBe("कुल");
   });
 
-  it("stays standing with all thirteen rows at zero when the server sends nothing", async () => {
+  it("stays standing with all fifteen rows at zero when the server sends nothing", async () => {
     route(api, { services: [] });
     renderWithin(<ServiceSection />);
 
-    await waitFor(() => expect(bodyRows().length).toBe(13));
+    await waitFor(() => expect(bodyRows().length).toBe(15));
     expect(cells(rowOf(1)).slice(2)).toEqual(["0", "0", "—", "0", "₹0.00"]);
   });
 

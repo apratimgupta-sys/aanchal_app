@@ -56,6 +56,18 @@ export const childrenOf = (serviceId: number): readonly number[] =>
   services.filter((s) => PARENT.get(s.id) === serviceId).map((s) => s.id);
 export const isHeading = (serviceId: number): boolean => childrenOf(serviceId).length > 0;
 
+// What the dropdown over a heading's parts is labelled, in both languages. It is data on the heading in the
+// service master (`partLabel`), so a new heading brings its own wording and the form spells none out.
+export type PartLabel = { en: string; hi: string };
+const PART_LABEL = new Map<number, PartLabel>(
+  services.flatMap((s) => ("partLabel" in s ? [[s.id, s.partLabel as PartLabel] as [number, PartLabel]] : [])),
+);
+export const partLabelOf = (headingId: number): PartLabel => {
+  const label = PART_LABEL.get(headingId);
+  if (label === undefined) throw new Error(`Service ${headingId} has no part label`);
+  return label;
+};
+
 // An id or unit we do not recognise falls back to counter work, which keeps
 // the stricter rules rather than quietly dropping them.
 export function serviceKind(serviceId: number): ServiceKind {

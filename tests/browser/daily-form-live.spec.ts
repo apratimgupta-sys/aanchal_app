@@ -29,7 +29,7 @@
 // applies the migrations and re-provisions the seven accounts; it writes no
 // opening balances, because that screen is what this spec walks.
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
-import { DASHBOARD_IDS, FIELD_WORK_IDS, OFFERED_IDS, servicePosition } from "../ui/service-position";
+import { DASHBOARD_IDS, FIELD_WORK_IDS, OFFERED_IDS, PART_HEADING, PART_LABEL, servicePosition } from "../ui/service-position";
 
 const live = process.env.RMC_LIVE_BACKEND === "1";
 const officeUser = process.env.RMC_OFFICER_USERNAME ?? "anchal1";
@@ -47,33 +47,33 @@ const evidenceDir = process.env.RMC_EVIDENCE_DIR ?? "/home/claude/live";
 //   1  counter, the plain case — a non-zero opening pending the register must show
 //  26  counter, the pre-cutover correction case (the first part of Data Correction)
 //  12  counter, though its monitoring kind is grievance; must still move
-//  24  counter, the "nothing to report" case — must not move
+// 30  counter, the "nothing to report" case — must not move (the first part of the licence reporting)
 //   2  revenue    — non-zero on purpose: it must still be frozen
 //   5  revenue    — a second one, so collection is proved to accumulate
-//   8  field work — non-zero on purpose. Opening balances still cover all 29
+//   8  field work — non-zero on purpose. Opening balances still cover all 32
 //      services, so the grid must still take one; it is a field-work service no
 //      form reports against now, and the dashboard's pending total (32 below)
 //      must not pick it up. Nothing is filed against it.
 // Every other service opens at zero so the dashboard arithmetic below is exact.
-const OPENING: Record<number, number> = { 1: 7, 2: 11, 5: 9, 26: 3, 8: 13, 12: 5, 24: 4 };
+const OPENING: Record<number, number> = { 1: 7, 2: 11, 5: 9, 26: 3, 8: 13, 12: 5, 30: 4 };
 
 // The figures filed, and the totals they must produce on the dashboard. The
 // three tile figures are kept mutually distinct so a tile reading the wrong
 // total cannot pass by accident.
 const FILED = {
-  counterPending: 32, // 12 (s1) + 7 (s26) + 9 (s12) + 4 (s24)
+  counterPending: 32, // 12 (s1) + 7 (s26) + 9 (s12) + 4 (s30)
   counterReceived: 23, // 9 + 8 + 6 + 0
   counterCompleted: 10, // 4 + 4 + 2 + 0
   // 125050 (s2) + 30025 (s5) + 15000 (s6, after its correction) + 25075 (s1,
   // a queue service that also takes a fee: collection spans it too)
   collection: "₹1,951.50",
   collectionPaise: 195150,
-  // s1 s2 s5 s6 s12 s24, s26 and s28 (Data Correction, two of its four parts; s28 is
-  // filed at zero, so it adds a report and no figure). The daily entry collects 13
-  // services, so an office that filed all of them reads 13 / 13 and one that filed
-  // these reads 8 / 13.
+  // s1 s2 s5 s6 s12 s30, s26 and s28 (s26 and s28 are two of the four parts of Data
+  // Correction, s30 the first part of the licence reporting; s28 and s30 are filed at
+  // zero, so they add a report and no figure). The daily entry collects 15 services, so
+  // an office that filed all of them reads 15 / 15 and one that filed these reads 8 / 15.
   entries: 8,
-  expected: 13,
+  expected: 15,
 };
 
 type ApiResponse<T> = { status: number; body: T };
@@ -200,13 +200,14 @@ async function signIn(page: Page, username: string, password: string) {
 // The service register is grouped by shape (group wrappers are <li> too), so a
 // service is found by its accessible name, which starts with its two-digit place
 // in the list. That place is not the service id (see tests/ui/service-position.ts).
-// A part of Data Correction (26 to 29) has no item of its own: its heading's item is
-// opened (the place before the dot, "04") and the part is chosen in the dropdown.
+// A part (26 to 29 of Data Correction, 30 to 32 of the licence reporting) has no item of its own:
+// its heading's item is opened (the place before the dot, "04" or "07") and the part is chosen in
+// the dropdown, whose label the heading carries.
 async function selectService(page: Page, id: number) {
   const place = servicePosition(id);
   const [item, part] = place.split(".");
   await page.getByRole("button", { name: new RegExp(`^${item}(?!\\d)`) }).click();
-  if (part !== undefined) await selectField(page, "Correction for which service").selectOption(String(id));
+  if (part !== undefined) await selectField(page, PART_LABEL[PART_HEADING[id]].en).selectOption(String(id));
   await expect(page.locator(".entry-panel .eyebrow")).toHaveText(
     new RegExp(`^SERVICE ${place.replace(".", "\\.")} ·`),
   );
@@ -323,7 +324,7 @@ test.describe("the daily form shapes against a real backend", () => {
       `${officeUser} has already completed its one-time opening balances, which cannot be re-entered. Point RMC_OFFICER_USERNAME at an office that has not.`,
     ).toBeVisible();
 
-    // All 29 services must carry a figure. The grid starts every cell at 0, so
+    // All 32 services must carry a figure. The grid starts every cell at 0, so
     // only the planned non-zero openings are typed.
     for (const [id, service] of Object.entries(OPENING))
       await office.getByLabel(`${id} service`, { exact: true }).fill(String(service));
@@ -339,7 +340,7 @@ test.describe("the daily form shapes against a real backend", () => {
       "/office/setup",
     );
     expect(stored.status).toBe(200);
-    expect(stored.body.balances).toHaveLength(29);
+    expect(stored.body.balances).toHaveLength(32);
     for (const [id, service] of Object.entries(OPENING))
       expect(
         stored.body.balances.find((b) => b.serviceId === Number(id))?.opening.service,
@@ -352,7 +353,7 @@ test.describe("the daily form shapes against a real backend", () => {
       requestId: "lockcheck-" + Date.now(),
       expectedVersion: null,
       startDate: today,
-      balances: Array.from({ length: 29 }, (_, i) => ({
+      balances: Array.from({ length: 32 }, (_, i) => ({
         serviceId: i + 1,
         opening: { service: 99, complaints: 0, field: 0 },
       })),
@@ -506,9 +507,11 @@ test.describe("the daily form shapes against a real backend", () => {
       expect(stored.body.entries.some((e) => e.serviceId === serviceId), `service ${serviceId} stored`).toBe(false);
 
     // A service withdrawn from the daily entry by decision is refused the same
-    // way: 20 is hidden, 25 is removed. Each is refused on the service alone,
-    // with the message that names the service and not field work.
-    for (const serviceId of [20, 25]) {
+    // way: 20 is hidden, 25 is removed, and 24 is the heading of the licence
+    // reporting, which is reported through its three parts and not itself. Each
+    // is refused on the service alone, with the message that names the service
+    // and not field work.
+    for (const serviceId of [20, 25, 24]) {
       const withdrawn = await callApi<{ fieldErrors?: Record<string, string> }>(
         office,
         "/office/entries",
@@ -543,7 +546,7 @@ test.describe("the daily form shapes against a real backend", () => {
   });
 
   test("nothing to report is a flag, and the server refuses it beside a figure", async () => {
-    await selectService(office, 24);
+    await selectService(office, 30);
     await expect(office.locator("[data-opening] strong")).toHaveText("4");
 
     await selectField(office, "Ward").selectOption("Ward 11");
@@ -551,7 +554,7 @@ test.describe("the daily form shapes against a real backend", () => {
     await numberField(office, "Disposed").fill("0");
     await submitEntry(office);
 
-    const entry = await storedEntry(office, 24, today);
+    const entry = await storedEntry(office, 30, today);
     expect(entry.nothingToReport, "typed zeros are not the flag").toBe(false);
     expect(entry.received).toBe(0);
     expect(entry.completed).toBe(0);
@@ -775,14 +778,14 @@ test.describe("the daily form shapes against a real backend", () => {
       "Disposal %",
       "Collected (₹)",
     ]);
-    // The filter offers the 13 the entry collects (the four parts of Data Correction, not
-    // their heading), and none of the eight.
+    // The filter offers the 15 the entry collects (the parts of Data Correction and of the
+    // licence reporting, not their headings), and none of the eight.
     const offered = await anchalCard
       .getByLabel("Service", { exact: true })
       .locator("option")
       .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean).map(Number));
     expect(offered).toEqual([...DASHBOARD_IDS].sort((a, b) => a - b));
-    await expect(anchalCard.getByRole("option", { name: "All 13 services" })).toHaveCount(1);
+    await expect(anchalCard.getByRole("option", { name: "All 15 services" })).toHaveCount(1);
 
     const rows = await callApi<{ rows: Record<string, unknown>[] }>(
       commissioner,
@@ -790,9 +793,9 @@ test.describe("the daily form shapes against a real backend", () => {
     );
     expect(rows.status).toBe(200);
     const row = rows.body.rows[0];
-    // The eight it filed, out of the thirteen due; field work is in neither number.
+    // The eight it filed, out of the fifteen due; field work is in neither number.
     expect(row.submitted, "filed count over the collected services").toBe(FILED.entries);
-    expect(row.expected, "the denominator is the thirteen the entry collects").toBe(FILED.expected);
+    expect(row.expected, "the denominator is the fifteen the entry collects").toBe(FILED.expected);
 
     // The tiles and the filing count are gone from the page, not zeroed.
     for (const gone of ["Within SLA", "Complaints pending", "Field tasks pending", "Total pending", "Total collection"])

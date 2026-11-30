@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 // The ids below are the oracle the source is held against, not something any
 // production file may copy.
 const FIELD_WORK = [8, 9, 10, 13, 14, 15, 16, 17];
-const COLLECTED_ONLY = [11, 12, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]; // the 17 minus 1..7, plus the four parts of data correction, which are too common as small numbers to mean anything alone
+const COLLECTED_ONLY = [11, 12, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]; // the 17 minus 1..7, plus the four parts of data correction and the three of the licence reporting, which are too common as small numbers to mean anything alone
 const THRESHOLD = 3;
 
 // What this can and cannot see. It reads every .ts/.tsx under src (comments
@@ -81,6 +81,7 @@ describe("the scan itself", () => {
     ["split over lines", `const x = [\n  8,\n  9,\n  10,\n];`],
     ["as a chain of comparisons", `const f = (id: number) => id === 8 || id === 9 || id === 10 || id === 13;`],
     ["as the seventeen formerly collected", `const OFFERED = [1, 2, 3, 4, 5, 6, 7, 11, 12, 18, 19, 20, 21, 22, 23, 24, 25];`],
+    ["as the three parts of the licence reporting", `const PARTS = [30, 31, 32];`],
     ["as a string", `const x = "8,9,10,13".split(",");`],
   ];
   it.each(caught)("reports a list %s", (_name, source) => {

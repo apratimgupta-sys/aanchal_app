@@ -15,7 +15,10 @@ const POSITION: Record<number, number> = {
 };
 
 // A part's place under its heading.
-const PART_POSITION: Record<number, string> = { 26: "04.1", 27: "04.2", 28: "04.3", 29: "04.4" };
+const PART_POSITION: Record<number, string> = {
+  26: "04.1", 27: "04.2", 28: "04.3", 29: "04.4",
+  30: "07.1", 31: "07.2", 32: "07.3",
+};
 
 export const servicePosition = (serviceId: number): string => {
   const part = PART_POSITION[serviceId];
@@ -34,5 +37,14 @@ export const FIELD_WORK_IDS: readonly number[] = [8, 9, 10, 13, 14, 15, 16, 17];
 export const WITHDRAWN_IDS: readonly number[] = [18, 19, 20, 21, 22, 23, 25];
 // The four parts of data correction, as numbered under their heading and listed on the dashboard.
 export const PART_IDS: readonly number[] = [26, 27, 28, 29];
-// The dashboard's list, top to bottom: the clerk's list with the heading replaced by its four parts.
-export const DASHBOARD_IDS: readonly number[] = [1, 3, 4, 26, 27, 28, 29, 11, 12, 24, 2, 5, 6];
+// The three parts of the lodge, hostel and banquet hall licence, numbered under 07.
+export const LICENCE_PART_IDS: readonly number[] = [30, 31, 32];
+// The dashboard's list, top to bottom: the clerk's list with each heading replaced by its parts.
+export const DASHBOARD_IDS: readonly number[] = [1, 3, 4, 26, 27, 28, 29, 11, 12, 30, 31, 32, 2, 5, 6];
+// What the dropdown over a heading's parts is labelled, by heading. Written out by hand like the rest of this table.
+export const PART_LABEL: Record<number, { en: string; hi: string }> = {
+  7: { en: "Correction for which service", hi: "किस सेवा के लिए सुधार" },
+  24: { en: "Licence for", hi: "किसके लिए लाइसेंस" },
+};
+// The heading each part is reached through.
+export const PART_HEADING: Record<number, number> = { 26: 7, 27: 7, 28: 7, 29: 7, 30: 24, 31: 24, 32: 24 };

@@ -77,10 +77,10 @@ describe("ledger", () => {
   // of 4 must not refuse a correction that lowers completed to 1.
   it("accepts a lowered completed figure beside a stored within-SLA figure", () =>
     expect(validateEntry({ ...entry, completed: 1 }, "2026-10-03")).toBeNull());
-  // The service master holds 29 services; the last is id 29, the fourth part of data correction.
-  it("accepts service 29 and refuses 30", () => {
-    expect(validateEntry({ ...entry, serviceId: 29 }, "2026-10-03")?.fieldErrors?.serviceId).toBeUndefined();
-    expect(validateEntry({ ...entry, serviceId: 30 }, "2026-10-03")?.fieldErrors?.serviceId).toBe("Select a service");
+  // The service master holds 32 services; the last is id 32, the third part of the licence reporting.
+  it("accepts service 32 and refuses 33", () => {
+    expect(validateEntry({ ...entry, serviceId: 32 }, "2026-10-03")?.fieldErrors?.serviceId).toBeUndefined();
+    expect(validateEntry({ ...entry, serviceId: 33 }, "2026-10-03")?.fieldErrors?.serviceId).toBe("Select a service");
   });
   it("accepts a completed entry that carries no average disposal days", () =>
     expect(

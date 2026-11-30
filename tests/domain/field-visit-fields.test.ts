@@ -35,7 +35,7 @@ describe("fieldsFor", () => {
 
   it("returns nothing for a service outside the eight, whatever its id", () => {
     const outside = services.map((s) => s.id).filter((id) => !(id in KEYS));
-    expect(outside).toHaveLength(21);
+    expect(outside).toHaveLength(24);
     for (const id of outside) expect(fieldsFor(id)).toEqual([]);
   });
 

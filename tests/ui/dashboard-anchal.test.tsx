@@ -73,14 +73,14 @@ describe("the Anchal-wise performance section", () => {
     await waitFor(() => expect(lastPath()).toBe(`/dashboard?from=${today.slice(0, 8)}01&to=${today}`));
   });
 
-  it("offers the thirteen daily services in the entry form's order and numbering, and pins to the one chosen", async () => {
+  it("offers the fifteen daily services in the entry form's order and numbering, and pins to the one chosen", async () => {
     route(api, { anchals: [anchalRow()] });
     await shown();
     const select = screen.getByLabelText("Service") as HTMLSelectElement;
     const name = (id: number) => services.find((s) => s.id === id)!.en;
 
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "All 13 services",
+      "All 15 services",
       ...DASHBOARD_IDS.map((id) => `${servicePosition(id)} · ${name(id)}`),
     ]);
 
@@ -214,7 +214,7 @@ describe("the Anchal-wise performance section", () => {
     await user.selectOptions(screen.getByLabelText("Service"), "11");
     await waitFor(() => expect(lastPath()).toContain("serviceId=11"));
 
-    await user.selectOptions(screen.getByLabelText("Service"), "All 13 services");
+    await user.selectOptions(screen.getByLabelText("Service"), "All 15 services");
 
     await waitFor(() => expect(lastPath()).toBe(`/dashboard?from=${today}&to=${today}`));
   });
@@ -226,7 +226,7 @@ describe("the Anchal-wise performance section", () => {
     const name = (id: number) => services.find((s) => s.id === id)!.name;
 
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "सभी 13 सेवाएँ",
+      "सभी 15 सेवाएँ",
       ...DASHBOARD_IDS.map((id) => `${servicePosition(id)} · ${name(id)}`),
     ]);
   });

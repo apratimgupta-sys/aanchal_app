@@ -179,3 +179,79 @@ describe("data correction on the daily entry", () => {
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual(PARTS.map((id) => nameOf(id, "hi")));
   });
 });
+
+
+// The licence reporting is the same pattern under a second heading: one card, a dropdown over three parts, each filed
+// on its own with received and disposed and no amount.
+const LICENCE_HEADING = 24;
+const LICENCE_PARTS = childrenOf(LICENCE_HEADING);
+const LICENCE_LABEL_EN = "Licence for";
+const LICENCE_LABEL_HI = "किसके लिए लाइसेंस";
+const licenceItem = () => screen.getByRole("button", { name: new RegExp(`^${servicePosition(LICENCE_HEADING)}(?!\\d)`) });
+const licenceDropdown = (lang: "en" | "hi" = "en") =>
+  screen.getByRole("combobox", { name: lang === "hi" ? LICENCE_LABEL_HI : LICENCE_LABEL_EN }) as HTMLSelectElement;
+
+describe("the licence reporting on the daily entry", () => {
+  it("opening it shows the dropdown with the three parts in order and the first selected", async () => {
+    const user = await renderForm();
+    expect(screen.queryByRole("combobox", { name: LICENCE_LABEL_EN })).toBeNull();
+    await user.click(licenceItem());
+    const select = licenceDropdown();
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(LICENCE_PARTS.map((id) => nameOf(id)));
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(["Lodge Licence", "Hostel Licence", "Banquet Hall Licence"]);
+    expect(select.value).toBe(String(LICENCE_PARTS[0]));
+    expect(eyebrow()).toMatch(/SERVICE 07\.1\b/);
+    expect(licenceItem().getAttribute("aria-current")).toBe("true");
+    // The heading's own dropdown is not the Data Correction one.
+    expect(screen.queryByRole("combobox", { name: LABEL_EN })).toBeNull();
+  });
+
+  it("filing a chosen part posts that part's id with received and disposed and no amount", async () => {
+    const user = await renderForm();
+    await user.click(licenceItem());
+    await user.selectOptions(licenceDropdown(), String(LICENCE_PARTS[2]));
+    expect(eyebrow()).toMatch(/SERVICE 07\.3\b/);
+    expect(screen.getByRole("heading", { name: nameOf(LICENCE_PARTS[2]) })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: /^amount collected/i })).toBeNull();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Ward" }), "Ward 4");
+    await user.type(number("Received"), "4");
+    await user.type(number("Disposed"), "2");
+    await user.click(screen.getByRole("button", { name: /submit entry/i }));
+    await waitFor(() => expect(api.mock.calls.some((c) => c[1] === "POST")).toBe(true));
+    const post = api.mock.calls.find((c) => c[1] === "POST")!;
+    expect(post[2].input.serviceId).toBe(LICENCE_PARTS[2]);
+    expect(post[2].input.received).toBe(4);
+    expect(post[2].input.completed).toBe(2);
+  });
+
+  it("changing the dropdown with an unsaved draft asks first, and keeping the draft keeps the selection", async () => {
+    const user = await renderForm();
+    await user.click(licenceItem());
+    await user.type(number("Received"), "5");
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await user.selectOptions(licenceDropdown(), String(LICENCE_PARTS[1]));
+    expect(confirm).toHaveBeenCalledWith("Discard unsaved changes?");
+    expect(licenceDropdown().value).toBe(String(LICENCE_PARTS[0]));
+    expect(number("Received").value).toBe("5");
+
+    confirm.mockReturnValue(true);
+    await user.selectOptions(licenceDropdown(), String(LICENCE_PARTS[1]));
+    expect(licenceDropdown().value).toBe(String(LICENCE_PARTS[1]));
+    expect(number("Received").value).toBe("");
+  });
+
+  it("an old entry for the heading itself does not tick the card or the dropdown", async () => {
+    const user = await renderForm([entryFor(LICENCE_HEADING)]);
+    expect(licenceItem().querySelector('[role="img"]')!.getAttribute("aria-label")).toBe("Not submitted");
+    await user.click(licenceItem());
+    for (const o of Array.from(licenceDropdown().options)) expect(o.textContent!.endsWith("✓")).toBe(false);
+  });
+
+  it("in Hindi the dropdown is labelled किसके लिए लाइसेंस and the options are the Hindi names", async () => {
+    const user = await renderForm([], "hi");
+    await user.click(licenceItem());
+    const select = licenceDropdown("hi");
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(LICENCE_PARTS.map((id) => nameOf(id, "hi")));
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(["लॉज लाइसेंस", "हॉस्टल लाइसेंस", "बैंक्वेट हॉल लाइसेंस"]);
+  });
+});

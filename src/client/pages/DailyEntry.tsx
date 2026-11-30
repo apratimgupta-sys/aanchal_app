@@ -46,6 +46,7 @@ import {
   formShape,
   movesPendingBalance,
   parentOf,
+  partLabelOf,
 } from "../../domain/service-kind";
 import { ENTRY_LIST, displayNumber } from "../../domain/daily-entry-order";
 const COUNT_KEYS = [
@@ -622,7 +623,7 @@ export default function DailyEntry({
           )}
           {parentOf(formServiceId) !== undefined && (
             <Field className="sm:max-w-[24rem]">
-              {t("Correction for which service", "किस सेवा के लिए सुधार")}
+              {t(partLabelOf(parentOf(formServiceId)!).en, partLabelOf(parentOf(formServiceId)!).hi)}
               <Select
                 value={selected}
                 onChange={(e) =>

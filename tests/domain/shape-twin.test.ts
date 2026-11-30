@@ -52,7 +52,7 @@ describe("the shape tables against the golden twin table", () => {
   it("holds every service name exactly as services.json does, and no other", () => {
     const fromJson = Object.fromEntries(services.map((s) => [String(s.id), s.name]));
     expect(fromJson).toEqual(fixture.serviceNames);
-    expect(services).toHaveLength(29);
+    expect(services).toHaveLength(32);
   });
 
   it("derives the same headings as the golden file lists", () => {

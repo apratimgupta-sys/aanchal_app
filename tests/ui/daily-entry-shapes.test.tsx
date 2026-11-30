@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Language } from "../../src/client/i18n";
-import { servicePosition } from "./service-position";
+import { PART_LABEL, servicePosition } from "./service-position";
 import DailyEntry from "../../src/client/pages/DailyEntry";
 import { todayIST } from "../../src/domain/ledger";
 import { childrenOf, parentOf } from "../../src/domain/service-kind";
@@ -64,7 +64,7 @@ async function renderFor(id: number, entries: EntryView[] = [], openings: Openin
     await user.click(screen.getByRole("button", { name: new RegExp(`^${item}(?!\\d)`) }));
     if (heading !== undefined)
       await user.selectOptions(
-        screen.getByRole("combobox", { name: lang === "hi" ? "किस सेवा के लिए सुधार" : "Correction for which service" }),
+        screen.getByRole("combobox", { name: PART_LABEL[heading][lang] }),
         String(id),
       );
   }
@@ -629,8 +629,8 @@ describe("the labels the client asked for", () => {
     expect(labels()).toEqual(["Ward", "Received", "Disposed", "Remarks"]);
   });
 
-  it("service 24 keeps Received and Disposed", async () => {
-    for (const id of [24]) {
+  it("the three licence parts keep Received and Disposed, with no amount, under their dropdown", async () => {
+    for (const id of [30, 31, 32]) {
       await renderFor(id);
       expect(labels(), `service ${id}`).toEqual(["Ward", "Received", "Disposed", "Remarks"]);
     }

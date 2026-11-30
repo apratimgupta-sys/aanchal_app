@@ -39,9 +39,9 @@ describe("the received and disposed section", () => {
     const queues = DASHBOARD_IDS.filter(movesPendingBalance);
     const select = screen.getByLabelText("Service") as HTMLSelectElement;
 
-    expect(queues).toHaveLength(10);
+    expect(queues).toHaveLength(12);
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "All 10 with applications",
+      "All 12 with applications",
       ...queues.map((id) => `${servicePosition(id)} · ${services.find((s) => s.id === id)!.en}`),
     ]);
 
@@ -65,6 +65,6 @@ describe("the received and disposed section", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "प्राप्त और निस्तारित" })).toBeTruthy();
     expect(document.querySelector("[data-legend]")!.textContent).toMatch(/प्राप्त.*निस्तारित/);
-    expect((screen.getByLabelText("सेवा") as HTMLSelectElement).options[0].textContent).toBe("आवेदन वाली सभी 10 सेवाएँ");
+    expect((screen.getByLabelText("सेवा") as HTMLSelectElement).options[0].textContent).toBe("आवेदन वाली सभी 12 सेवाएँ");
   });
 });

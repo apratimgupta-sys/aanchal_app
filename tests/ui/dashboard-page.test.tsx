@@ -94,7 +94,7 @@ describe("the Commissioner's dashboard page", () => {
     const before = { days: paths(api, "/dashboard/days").length, visits: paths(api, "/field-visits/summary").length, services: paths(api, "/dashboard/services").length };
 
     const anchalCard = screen.getByRole("heading", { level: 2, name: "Anchal-wise performance" }).closest("section")!;
-    const service = Array.from(anchalCard.querySelectorAll("select")).find((s) => s.options[0].textContent === "All 13 services")!;
+    const service = Array.from(anchalCard.querySelectorAll("select")).find((s) => s.options[0].textContent === "All 15 services")!;
     await userEvent.setup().selectOptions(service, "11");
     await waitFor(() => expect(paths(api, "/dashboard?").at(-1)).toContain("serviceId=11"));
 

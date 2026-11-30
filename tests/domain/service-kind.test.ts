@@ -31,9 +31,9 @@ describe("what kind of work a service is", () => {
     expect(found).toEqual([1, 3, 4, 7, 26, 27, 28, 29]);
   });
 
-  it("leaves nine as counter work", () => {
+  it("leaves twelve as counter work", () => {
     const found = services.map((s) => s.id).filter((id) => serviceKind(id) === "counter");
-    expect(found).toHaveLength(9);
+    expect(found).toHaveLength(12);
   });
 
   // If someone edits a unit string in services.json, the service silently
@@ -52,14 +52,14 @@ describe("what kind of work a service is", () => {
     expect(movesPendingBalance(12)).toBe(true);
   });
 
-  it("gives counter 10, counterRevenue 8, revenue 3, fieldwork 8", () => {
+  it("gives counter 13, counterRevenue 8, revenue 3, fieldwork 8", () => {
     const n = (s: string) => services.filter((x) => formShape(x.id) === s).length;
-    expect([n("counter"), n("counterRevenue"), n("revenue"), n("fieldwork")]).toEqual([10, 8, 3, 8]);
+    expect([n("counter"), n("counterRevenue"), n("revenue"), n("fieldwork")]).toEqual([13, 8, 3, 8]);
   });
 
   it("moves the balance for the counter shapes, counterRevenue included", () => {
     expect(services.map((s) => s.id).filter(movesPendingBalance)).toEqual(
-      [1, 3, 4, 7, 11, 12, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]);
+      [1, 3, 4, 7, 11, 12, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);
   });
 
   // The two numbers each shape asks for. A cross-field rule applies only where
@@ -102,9 +102,9 @@ describe("what kind of work a service is", () => {
 // or removed by decision. The expected sets are written out here on purpose: they are the oracle the derivation is
 // held against, not something the derivation may be copied from.
 describe("which services the daily entry collects", () => {
-  it("collects the thirteen left on the daily entry, the heading not among them", () => {
+  it("collects the fifteen left on the daily entry, neither heading among them", () => {
     const found = services.map((s) => s.id).filter(dailyEntryCollects);
-    expect(found).toEqual([1, 2, 3, 4, 5, 6, 11, 12, 24, 26, 27, 28, 29]);
+    expect(found).toEqual([1, 2, 3, 4, 5, 6, 11, 12, 26, 27, 28, 29, 30, 31, 32]);
   });
 
   it("does not collect the six hidden services or the removed one", () => {
@@ -144,7 +144,7 @@ describe("which services the daily entry collects", () => {
 
 describe("the Data Correction heading and its four parts", () => {
   it("makes 7 the one heading, with 26 to 29 as its parts, in order", () => {
-    expect(services.map((s) => s.id).filter(isHeading)).toEqual([7]);
+    expect(services.map((s) => s.id).filter(isHeading)).toEqual([7, 24]);
     expect(childrenOf(7)).toEqual([26, 27, 28, 29]);
     for (const id of [26, 27, 28, 29]) expect(parentOf(id)).toBe(7);
     expect(parentOf(7)).toBeUndefined();
@@ -170,5 +170,60 @@ describe("the Data Correction heading and its four parts", () => {
     expect(listedOnEntry(1)).toBe(true);
     expect(listedOnEntry(8)).toBe(false);
     expect(listedOnEntry(18)).toBe(false);
+  });
+});
+
+describe("the Lodge, Hostel and Banquet Hall Licence heading and its three parts", () => {
+  it("makes 24 the second heading, with 30 to 32 as its parts, in order", () => {
+    expect(childrenOf(24)).toEqual([30, 31, 32]);
+    for (const id of [30, 31, 32]) expect(parentOf(id)).toBe(24);
+    expect(parentOf(24)).toBeUndefined();
+  });
+
+  it("does not collect the heading and collects each part", () => {
+    expect(dailyEntryCollects(24)).toBe(false);
+    for (const id of [30, 31, 32]) expect(dailyEntryCollects(id)).toBe(true);
+  });
+
+  it("gives each part the counter shape: received and disposed, no amount", () => {
+    for (const id of [30, 31, 32]) {
+      expect(formShape(id)).toBe("counter");
+      expect(collectedFields(id)).toEqual(["received", "completed"]);
+      expect(movesPendingBalance(id)).toBe(true);
+    }
+  });
+
+  it("lists the heading on the clerk's list and none of its parts", () => {
+    expect(listedOnEntry(24)).toBe(true);
+    for (const id of [30, 31, 32]) expect(listedOnEntry(id)).toBe(false);
+  });
+
+  it("names the heading and the parts as the client asked, in both languages", () => {
+    const named = (id: number) => services.find((s) => s.id === id)!;
+    expect(named(24).en).toBe("Lodge/Hostel/Banquet Hall Licence Reporting");
+    expect(named(24).name).toBe("लॉज/हॉस्टल/बैंक्वेट हॉल लाइसेंस की रिपोर्टिंग");
+    expect([30, 31, 32].map((id) => named(id).en)).toEqual(["Lodge Licence", "Hostel Licence", "Banquet Hall Licence"]);
+    expect([30, 31, 32].map((id) => named(id).name)).toEqual(["लॉज लाइसेंस", "हॉस्टल लाइसेंस", "बैंक्वेट हॉल लाइसेंस"]);
+  });
+});
+
+// The dropdown's label is read from the heading, so a heading without one would render an unlabelled control.
+describe("what the dropdown over a heading's parts is labelled", () => {
+  const headings = services.filter((s) => isHeading(s.id));
+
+  it("gives every heading a label in English and Hindi, and no part one", () => {
+    expect(headings.length).toBeGreaterThan(0);
+    for (const h of headings) {
+      const label = (h as { partLabel?: { en: string; hi: string } }).partLabel;
+      expect(label?.en, `heading ${h.id}`).toMatch(/\S/);
+      expect(label?.hi, `heading ${h.id}`).toMatch(/\S/);
+    }
+    for (const s of services.filter((x) => !isHeading(x.id))) expect(s, `service ${s.id}`).not.toHaveProperty("partLabel");
+  });
+
+  it("words the two labels as the client asked", () => {
+    const label = (id: number) => (services.find((s) => s.id === id) as { partLabel: { en: string; hi: string } }).partLabel;
+    expect(label(7)).toEqual({ en: "Correction for which service", hi: "किस सेवा के लिए सुधार" });
+    expect(label(24)).toEqual({ en: "Licence for", hi: "किसके लिए लाइसेंस" });
   });
 });

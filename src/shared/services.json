@@ -60,7 +60,8 @@
     "category": "Property",
     "unit": "Cases / ₹",
     "evidence": "Register / MIS entry / supporting document",
-    "sla": "As per notified service standard / local work schedule"
+    "sla": "As per notified service standard / local work schedule",
+    "partLabel": { "en": "Correction for which service", "hi": "किस सेवा के लिए सुधार" }
   },
   {
     "id": 8,
@@ -208,12 +209,13 @@
   },
   {
     "id": 24,
-    "name": "Lodge/Hostel/Banquet Hall Licence",
-    "en": "Lodge/Hostel/Banquet Hall licence",
+    "name": "लॉज/हॉस्टल/बैंक्वेट हॉल लाइसेंस की रिपोर्टिंग",
+    "en": "Lodge/Hostel/Banquet Hall Licence Reporting",
     "category": "Licence",
     "unit": "Applications / Licences",
     "evidence": "Application register + issued licence",
-    "sla": "As per notified service standard / local work schedule"
+    "sla": "As per notified service standard / local work schedule",
+    "partLabel": { "en": "Licence for", "hi": "किसके लिए लाइसेंस" }
   },
   {
     "id": 25,
@@ -263,5 +265,35 @@
     "evidence": "Register / MIS entry / supporting document",
     "sla": "As per notified service standard / local work schedule",
     "parent": 7
+  },
+  {
+    "id": 30,
+    "name": "लॉज लाइसेंस",
+    "en": "Lodge Licence",
+    "category": "Licence",
+    "unit": "Applications / Licences",
+    "evidence": "Application register + issued licence",
+    "sla": "As per notified service standard / local work schedule",
+    "parent": 24
+  },
+  {
+    "id": 31,
+    "name": "हॉस्टल लाइसेंस",
+    "en": "Hostel Licence",
+    "category": "Licence",
+    "unit": "Applications / Licences",
+    "evidence": "Application register + issued licence",
+    "sla": "As per notified service standard / local work schedule",
+    "parent": 24
+  },
+  {
+    "id": 32,
+    "name": "बैंक्वेट हॉल लाइसेंस",
+    "en": "Banquet Hall Licence",
+    "category": "Licence",
+    "unit": "Applications / Licences",
+    "evidence": "Application register + issued licence",
+    "sla": "As per notified service standard / local work schedule",
+    "parent": 24
   }
 ]
