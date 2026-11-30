@@ -282,7 +282,7 @@ hidden service can be brought back by deleting its id from three places together
 Entries already filed for these services are kept in the database but cannot be corrected through
 the portal.
 
-**Known gap:** the opening-balances screen still asks for all 25 services. A balance entered there
+**Known gap:** the opening-balances screen asks for every service in the master (29 since the Data Correction release). A balance entered there
 for a hidden service is ignored by the dashboard, and if that service is later un-hidden the balance
 will be as old as the day it was typed.
 
@@ -292,7 +292,7 @@ figure today, so nothing displays wrongly. The balances were left ungated becaus
 separate a withdrawn service from the eight field-work services, whose field balances the server is right
 to keep. If a complaints-pending or field-pending figure is ever put back on a screen, it needs its own
 rule rather than this one. It only arises if someone typed such a balance on the opening-balances
-screen, which still lists all 25 services.
+screen, which lists every service in the master.
 
 The field visit form and the register's filter now offer only the eight field-work services, and the
 server refuses a new visit for anything else; visits already filed for other services stay listed.
@@ -338,6 +338,65 @@ counts as one route for Fogging, one job for Street lighting and one site for Wa
 and all the new Hindi.
 
 A visit's details are optional, so a visit card says how many of its visits gave no figure.
+
+## Data Correction reported by service
+
+"Data Correction Application Reporting" (service 7) used to be one line per Anchal per day, with no way
+to say which service the correction was for. It is now a heading over four services, and clerks report
+each one on its own: **Holding (SAF)** (26), **Trade Licence** (27), **Water Connection** (28) and
+**Birth and Death Registration** (29).
+
+### What changes for clerks
+
+- The service list still shows one "Data Correction" card, at its old place (04). It shows a tick when
+  at least one of the four has been filed for the day.
+- Opening it shows the usual form with a dropdown above the figures, "Correction for which service".
+  Each option carries a tick once that service has an entry for the day.
+- One filing per service per day, and the usual correction flow for a mistake. Changing the dropdown
+  with a half-typed entry asks first, as switching services in the list does.
+- A service the clerk does not file is **not filed**: nothing is stored, and it counts as not reported.
+  It is not a zero. A zero is recorded by entering 0 in the required figures and submitting.
+- Each of the four keeps its own pending balance, starting from zero.
+
+### What changes in the product
+
+- The service master now holds **29** services, because each of the four parts is a service in its own
+  right (its own id, its own pending balance, its own row on the dashboard). Service 7 stays in the
+  master as the heading and is never reported against.
+- The opening-balances screen asks for 29 figures. Offices already set up have rows for 1 to 25 only; the
+  server reads any service without a row as an opening of zero, so nothing needs re-entering.
+- **Reports expected per day: 13** (it was 10). The dashboard's filing count reads out of 13, and the
+  service-wise table, the Collection filter and the trend filter list the four parts and not the heading.
+- The dashboard numbers the parts 04.1 to 04.4, as the clerk's form does.
+- **Entries filed against service 7 before this release are left in place.** They count in no figure,
+  on any screen, and can no longer be corrected: the old history cannot be split across the four.
+
+### Release order
+
+**Backend first, the frontend soon after.** The backend must be live before the frontend, because the
+setup screen now sends 29 balances and a backend that still expects 25 refuses it. Once the backend is
+live a filing against service 7 is refused, so the frontend should follow quickly: until it does, a clerk
+on the old form is offered a service that can no longer be filed. Re-run the provisioner to add the four
+names to the service catalog table; nothing in the frontend reads it and entries do not depend on it.
+
+### Still to confirm with RMC
+
+The four Hindi names were written from the English and need the office's reading before go-live.
+
+### Adding another service to the dropdown later
+
+Four things in each repo, kept in step:
+
+1. `src/shared/services.json` (frontend): one entry for the new service, with `"parent": 7`, the next
+   free id, and its English and Hindi names.
+2. The backend's `CounterRevenueServices` in `MonitoringRules.cs`: its id.
+3. The provisioner's `ServiceNames` array (in id order) and the `serviceNames` of the golden file
+   (`shape-twin.fixture.json`), which is edited in the backend copy and copied byte for byte into the
+   frontend in the same change.
+4. The service count bumped (`ServiceCount` in the backend, and the count the setup screen and its tests
+   expect). The expected reports per day follows by itself (13 becomes 14).
+
+---
 
 ## Known gaps that are not checks
 

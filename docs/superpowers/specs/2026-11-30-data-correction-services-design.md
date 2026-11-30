@@ -1,6 +1,8 @@
 # Data Correction reported by service — design
 
-Status: for approval. Frontend repo `CommissionerDashboard` (branch `ui-rebuild`) and backend repo `backend-anchal` (branch `role-manager`).
+Status: built.
+
+Frontend repo `CommissionerDashboard` (branch `ui-rebuild`) and backend repo `backend-anchal` (branch `role-manager`).
 
 ## 1. Intent
 
@@ -31,7 +33,7 @@ Goals
 - The clerk opens Data Correction, picks one of four services, enters received, disposed and amount for it, and submits. One submission per service per day.
 - Each of the four keeps its own pending balance, starting from zero.
 - The Commissioner's dashboard shows the four apart wherever it lists services.
-- A service the clerk does not fill in is "not filed", not zero. A zero is recorded only through the existing "Nothing to report" tick.
+- A service the clerk does not fill in is "not filed", not zero. A zero is recorded by entering 0 in the required figures and submitting.
 
 Non-goals
 - No sub-types for any other service.
@@ -81,7 +83,7 @@ Anti-goals (would make this a failure even if it works)
 - The service list on the left shows one "Data Correction" item, at its present place (04), not five. It shows a tick when at least one of the four has been filed for the day.
 - Opening it shows the usual form for the picked service with a dropdown above the figures, labelled "Correction for which service" / "किस सेवा के लिए सुधार". Its four options carry a tick when that service already has an entry for the day. The first option is selected when the card opens.
 - Changing the dropdown goes through the same unsaved-draft guard as switching services in the list does, so a half-typed entry is never silently lost.
-- The form below the dropdown is the existing one: received, disposed, amount, the "Nothing to report" tick, the same labels ("Applications received" and "Applications disposed", which service 7 has today, carried to the four by their parent), the same validation, the same one-submission-per-service-per-day correction flow.
+- The form below the dropdown is the existing one: received, disposed, amount, the same labels ("Applications received" and "Applications disposed", which service 7 has today, carried to the four by their parent), the same validation, the same one-submission-per-service-per-day correction flow.
 - Hindi and English headings name the picked service, for example "Data Correction: Water Connection".
 
 ### 6.3 Opening balances and the setup screen
