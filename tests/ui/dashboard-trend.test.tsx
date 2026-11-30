@@ -8,7 +8,7 @@ import { addDays } from "../../src/domain/period";
 import { movesPendingBalance } from "../../src/domain/service-kind";
 import services from "../../src/shared/services.json";
 import { dayRow, paths, renderWithin, route } from "./dashboard-harness";
-import { OFFERED_IDS, servicePosition } from "./service-position";
+import { DASHBOARD_IDS, servicePosition } from "./service-position";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("../../src/client/api", () => ({ api }));
@@ -36,12 +36,12 @@ describe("the received and disposed section", () => {
   it("offers only the services that take applications, and narrows by service and by Anchal", async () => {
     renderWithin(<TrendSection />);
     await waitFor(() => expect(lines()).toBe(2));
-    const queues = OFFERED_IDS.filter(movesPendingBalance);
+    const queues = DASHBOARD_IDS.filter(movesPendingBalance);
     const select = screen.getByLabelText("Service") as HTMLSelectElement;
 
-    expect(queues).toHaveLength(7);
+    expect(queues).toHaveLength(10);
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "All 7 with applications",
+      "All 10 with applications",
       ...queues.map((id) => `${servicePosition(id)} · ${services.find((s) => s.id === id)!.en}`),
     ]);
 
@@ -65,6 +65,6 @@ describe("the received and disposed section", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "प्राप्त और निस्तारित" })).toBeTruthy();
     expect(document.querySelector("[data-legend]")!.textContent).toMatch(/प्राप्त.*निस्तारित/);
-    expect((screen.getByLabelText("सेवा") as HTMLSelectElement).options[0].textContent).toBe("आवेदन वाली सभी 7 सेवाएँ");
+    expect((screen.getByLabelText("सेवा") as HTMLSelectElement).options[0].textContent).toBe("आवेदन वाली सभी 10 सेवाएँ");
   });
 });

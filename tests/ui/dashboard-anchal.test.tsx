@@ -7,7 +7,7 @@ import { todayIST } from "../../src/domain/ledger";
 import { addDays } from "../../src/domain/period";
 import services from "../../src/shared/services.json";
 import { anchalRow, paths, renderWithin, route } from "./dashboard-harness";
-import { OFFERED_IDS, servicePosition } from "./service-position";
+import { DASHBOARD_IDS, servicePosition } from "./service-position";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("../../src/client/api", () => ({ api }));
@@ -73,15 +73,15 @@ describe("the Anchal-wise performance section", () => {
     await waitFor(() => expect(lastPath()).toBe(`/dashboard?from=${today.slice(0, 8)}01&to=${today}`));
   });
 
-  it("offers the ten daily services in the entry form's order and numbering, and pins to the one chosen", async () => {
+  it("offers the thirteen daily services in the entry form's order and numbering, and pins to the one chosen", async () => {
     route(api, { anchals: [anchalRow()] });
     await shown();
     const select = screen.getByLabelText("Service") as HTMLSelectElement;
     const name = (id: number) => services.find((s) => s.id === id)!.en;
 
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "All 10 services",
-      ...OFFERED_IDS.map((id) => `${servicePosition(id)} · ${name(id)}`),
+      "All 13 services",
+      ...DASHBOARD_IDS.map((id) => `${servicePosition(id)} · ${name(id)}`),
     ]);
 
     await userEvent.setup().selectOptions(select, "11");
@@ -214,7 +214,7 @@ describe("the Anchal-wise performance section", () => {
     await user.selectOptions(screen.getByLabelText("Service"), "11");
     await waitFor(() => expect(lastPath()).toContain("serviceId=11"));
 
-    await user.selectOptions(screen.getByLabelText("Service"), "All 10 services");
+    await user.selectOptions(screen.getByLabelText("Service"), "All 13 services");
 
     await waitFor(() => expect(lastPath()).toBe(`/dashboard?from=${today}&to=${today}`));
   });
@@ -226,8 +226,8 @@ describe("the Anchal-wise performance section", () => {
     const name = (id: number) => services.find((s) => s.id === id)!.name;
 
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "सभी 10 सेवाएँ",
-      ...OFFERED_IDS.map((id) => `${servicePosition(id)} · ${name(id)}`),
+      "सभी 13 सेवाएँ",
+      ...DASHBOARD_IDS.map((id) => `${servicePosition(id)} · ${name(id)}`),
     ]);
   });
 

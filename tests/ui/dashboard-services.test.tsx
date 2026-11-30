@@ -7,7 +7,7 @@ import { todayIST } from "../../src/domain/ledger";
 import { addDays } from "../../src/domain/period";
 import services from "../../src/shared/services.json";
 import { paths, renderWithin, route, serviceRow } from "./dashboard-harness";
-import { OFFERED_IDS, servicePosition } from "./service-position";
+import { DASHBOARD_IDS, servicePosition } from "./service-position";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("../../src/client/api", () => ({ api }));
@@ -18,11 +18,11 @@ const table = () => screen.getByRole("table");
 const head = () => Array.from(table().querySelectorAll("thead th")).map((th) => th.textContent!.trim());
 const cells = (row: Element) => Array.from(row.querySelectorAll("td")).map((td) => td.textContent!.trim());
 const bodyRows = () => Array.from(table().querySelectorAll("tbody tr"));
-const rowOf = (id: number) => bodyRows()[OFFERED_IDS.indexOf(id)];
+const rowOf = (id: number) => bodyRows()[DASHBOARD_IDS.indexOf(id)];
 const totalRow = () => table().querySelector("tfoot tr")!;
 
-// One of each kind carries figures; the other seven are at zero.
-const figures = OFFERED_IDS.map((id) =>
+// One of each kind carries figures; the other ten are at zero.
+const figures = DASHBOARD_IDS.map((id) =>
   id === 1 ? serviceRow(1, { received: 64, completed: 52, pending: 412, disposalPct: 81.25, amountPaise: 12800000 })
   : id === 11 ? serviceRow(11, { received: 121, completed: 118, pending: 206, disposalPct: 97.52 })
   : id === 2 ? serviceRow(2, { received: 212, amountPaise: 76430000 })
@@ -37,12 +37,12 @@ beforeEach(() => { api.mockReset(); route(api, { services: figures }); });
 afterEach(() => cleanup());
 
 describe("the service-wise progress section", () => {
-  it("lists the ten daily services in the entry form's order, numbered as the form numbers them", async () => {
+  it("lists the thirteen daily services in the entry form's order, numbered as the form numbers them", async () => {
     await shown();
 
     expect(screen.getByRole("heading", { level: 2, name: "Service-wise progress" })).toBeTruthy();
     expect(head()).toEqual(["No.", "Service", "Received", "Disposed", "Disposal %", "Pending", "Collected (₹)"]);
-    expect(bodyRows().map((row) => cells(row)[0])).toEqual(OFFERED_IDS.map(servicePosition));
+    expect(bodyRows().map((row) => cells(row)[0])).toEqual(DASHBOARD_IDS.map(servicePosition));
     expect(cells(rowOf(1))[1]).toBe(name(1));
   });
 
@@ -104,11 +104,11 @@ describe("the service-wise progress section", () => {
     expect(cells(totalRow())[1]).toBe("कुल");
   });
 
-  it("stays standing with all ten rows at zero when the server sends nothing", async () => {
+  it("stays standing with all thirteen rows at zero when the server sends nothing", async () => {
     route(api, { services: [] });
     renderWithin(<ServiceSection />);
 
-    await waitFor(() => expect(bodyRows().length).toBe(10));
+    await waitFor(() => expect(bodyRows().length).toBe(13));
     expect(cells(rowOf(1)).slice(2)).toEqual(["0", "0", "—", "0", "₹0.00"]);
   });
 

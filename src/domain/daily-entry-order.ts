@@ -6,7 +6,7 @@ import { childrenOf, dailyEntryCollects, formShape, listedOnEntry, parentOf } fr
 // heading); its parts are reached through a dropdown. The dashboard lists and numbers services the same way, so
 // the Commissioner and the clerk mean the same thing by "service 04".
 //
-// TWIN: the entry form builds the same list for itself (GROUPS and displayNumber in
+// TWIN: the entry form groups and renders this list itself (GROUPS and the render order in
 // src/client/pages/DailyEntry.tsx). Both are held against the hand-written oracle in tests/ui/service-position.ts.
 const afterTheQueues = (serviceId: number) => (formShape(serviceId) === "revenue" ? 1 : 0);
 // The place a service sorts at: its own, or its heading's when it is a part.

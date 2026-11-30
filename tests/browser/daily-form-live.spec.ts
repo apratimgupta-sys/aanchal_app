@@ -29,7 +29,7 @@
 // applies the migrations and re-provisions the seven accounts; it writes no
 // opening balances, because that screen is what this spec walks.
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
-import { FIELD_WORK_IDS, OFFERED_IDS, servicePosition } from "../ui/service-position";
+import { DASHBOARD_IDS, FIELD_WORK_IDS, OFFERED_IDS, servicePosition } from "../ui/service-position";
 
 const live = process.env.RMC_LIVE_BACKEND === "1";
 const officeUser = process.env.RMC_OFFICER_USERNAME ?? "anchal1";
@@ -45,33 +45,35 @@ const evidenceDir = process.env.RMC_EVIDENCE_DIR ?? "/home/claude/live";
 // The opening balances this run enters, and why each one is here. They lock on
 // save, so they are planned rather than improvised:
 //   1  counter, the plain case — a non-zero opening pending the register must show
-//   7  counter, the pre-cutover correction case
+//  26  counter, the pre-cutover correction case (the first part of Data Correction)
 //  12  counter, though its monitoring kind is grievance; must still move
 //  24  counter, the "nothing to report" case — must not move
 //   2  revenue    — non-zero on purpose: it must still be frozen
 //   5  revenue    — a second one, so collection is proved to accumulate
-//   8  field work — non-zero on purpose. Opening balances still cover all 25
+//   8  field work — non-zero on purpose. Opening balances still cover all 29
 //      services, so the grid must still take one; it is a field-work service no
 //      form reports against now, and the dashboard's pending total (32 below)
 //      must not pick it up. Nothing is filed against it.
 // Every other service opens at zero so the dashboard arithmetic below is exact.
-const OPENING: Record<number, number> = { 1: 7, 2: 11, 5: 9, 7: 3, 8: 13, 12: 5, 24: 4 };
+const OPENING: Record<number, number> = { 1: 7, 2: 11, 5: 9, 26: 3, 8: 13, 12: 5, 24: 4 };
 
 // The figures filed, and the totals they must produce on the dashboard. The
 // three tile figures are kept mutually distinct so a tile reading the wrong
 // total cannot pass by accident.
 const FILED = {
-  counterPending: 32, // 12 (s1) + 7 (s7) + 9 (s12) + 4 (s24)
+  counterPending: 32, // 12 (s1) + 7 (s26) + 9 (s12) + 4 (s24)
   counterReceived: 23, // 9 + 8 + 6 + 0
   counterCompleted: 10, // 4 + 4 + 2 + 0
   // 125050 (s2) + 30025 (s5) + 15000 (s6, after its correction) + 25075 (s1,
   // a queue service that also takes a fee: collection spans it too)
   collection: "₹1,951.50",
   collectionPaise: 195150,
-  // s1 s2 s5 s6 s7 s12 s24. The daily entry collects 10 services, so an office
-  // that filed all of them reads 10 / 10 and one that filed these reads 7 / 10.
-  entries: 7,
-  expected: 10,
+  // s1 s2 s5 s6 s12 s24, s26 and s28 (Data Correction, two of its four parts; s28 is
+  // filed at zero, so it adds a report and no figure). The daily entry collects 13
+  // services, so an office that filed all of them reads 13 / 13 and one that filed
+  // these reads 8 / 13.
+  entries: 8,
+  expected: 13,
 };
 
 type ApiResponse<T> = { status: number; body: T };
@@ -198,12 +200,15 @@ async function signIn(page: Page, username: string, password: string) {
 // The service register is grouped by shape (group wrappers are <li> too), so a
 // service is found by its accessible name, which starts with its two-digit place
 // in the list. That place is not the service id (see tests/ui/service-position.ts).
+// A part of Data Correction (26 to 29) has no item of its own: its heading's item is
+// opened (the place before the dot, "04") and the part is chosen in the dropdown.
 async function selectService(page: Page, id: number) {
-  await page
-    .getByRole("button", { name: new RegExp(`^${servicePosition(id)}(?!\\d)`) })
-    .click();
+  const place = servicePosition(id);
+  const [item, part] = place.split(".");
+  await page.getByRole("button", { name: new RegExp(`^${item}(?!\\d)`) }).click();
+  if (part !== undefined) await selectField(page, "Correction for which service").selectOption(String(id));
   await expect(page.locator(".entry-panel .eyebrow")).toHaveText(
-    new RegExp(`^SERVICE ${servicePosition(id)} ·`),
+    new RegExp(`^SERVICE ${place.replace(".", "\\.")} ·`),
   );
 }
 
@@ -318,7 +323,7 @@ test.describe("the daily form shapes against a real backend", () => {
       `${officeUser} has already completed its one-time opening balances, which cannot be re-entered. Point RMC_OFFICER_USERNAME at an office that has not.`,
     ).toBeVisible();
 
-    // All 25 services must carry a figure. The grid starts every cell at 0, so
+    // All 29 services must carry a figure. The grid starts every cell at 0, so
     // only the planned non-zero openings are typed.
     for (const [id, service] of Object.entries(OPENING))
       await office.getByLabel(`${id} service`, { exact: true }).fill(String(service));
@@ -334,7 +339,7 @@ test.describe("the daily form shapes against a real backend", () => {
       "/office/setup",
     );
     expect(stored.status).toBe(200);
-    expect(stored.body.balances).toHaveLength(25);
+    expect(stored.body.balances).toHaveLength(29);
     for (const [id, service] of Object.entries(OPENING))
       expect(
         stored.body.balances.find((b) => b.serviceId === Number(id))?.opening.service,
@@ -347,7 +352,7 @@ test.describe("the daily form shapes against a real backend", () => {
       requestId: "lockcheck-" + Date.now(),
       expectedVersion: null,
       startDate: today,
-      balances: Array.from({ length: 25 }, (_, i) => ({
+      balances: Array.from({ length: 29 }, (_, i) => ({
         serviceId: i + 1,
         opening: { service: 99, complaints: 0, field: 0 },
       })),
@@ -618,7 +623,7 @@ test.describe("the daily form shapes against a real backend", () => {
       mode: "today",
       reason: null,
       input: {
-        serviceId: 7,
+        serviceId: 26,
         serviceDate: today,
         ward: "Ward 9",
         received: 5,
@@ -642,7 +647,7 @@ test.describe("the daily form shapes against a real backend", () => {
     // history silently.
     await office.reload();
     await expect(office.getByRole("heading", { name: "Daily service entry" })).toBeVisible();
-    await selectService(office, 7);
+    await selectService(office, 26);
     await expectFormFields(office, [
       ...DATE_AND_WARD,
       "Applications received",
@@ -661,7 +666,7 @@ test.describe("the daily form shapes against a real backend", () => {
     await office.getByRole("button", { name: /Save correction/ }).click();
     await expect(office.getByText("Entry saved. Dashboard updated.")).toBeVisible();
 
-    const corrected = await storedEntry(office, 7, today);
+    const corrected = await storedEntry(office, 26, today);
     expect(corrected.version).toBe(2);
     expect(corrected.received).toBe(8);
     expect(corrected.completed).toBe(4);
@@ -674,6 +679,7 @@ test.describe("the daily form shapes against a real backend", () => {
     expect(corrected.fieldCompleted, "field tasks completed").toBe(2);
     expect(corrected.avgDisposalDays, "average disposal days").toBe(2.5);
     expect(corrected.closing.service).toBe(7);
+    expect(corrected.serviceId, "filed against the part, not the heading").toBe(26);
   });
 
   // The queue-and-fee correction above is one of three shapes. Revenue is where the
@@ -714,6 +720,30 @@ test.describe("the daily form shapes against a real backend", () => {
     );
   });
 
+  // Data Correction is one card with a dropdown, and a report is filed against the part
+  // the clerk picks. This one goes in at zero (every required figure entered as 0), so
+  // it adds a report to the day and no figure to any total below.
+  test("data correction is filed against the part picked in the dropdown", async () => {
+    await office.reload();
+    await expect(office.getByRole("heading", { name: "Daily service entry" })).toBeVisible();
+    await office.getByRole("button", { name: /^04(?!\d)/ }).click();
+    await selectField(office, "Correction for which service").selectOption({ label: "Data Correction: Water Connection" });
+    await expect(office.locator(".entry-panel .eyebrow")).toHaveText(/^SERVICE 04\.3 ·/);
+
+    await selectField(office, "Ward").selectOption("Ward 11");
+    await numberField(office, "Applications received").fill("0");
+    await numberField(office, "Applications disposed").fill("0");
+    await textField(office, "Amount Collected (₹)").fill("0");
+    await submitEntry(office);
+
+    const entry = await storedEntry(office, 28, today);
+    expect(entry.serviceId, "stored against the part, never the heading").toBe(28);
+    expect(entry.received).toBe(0);
+    expect(entry.completed).toBe(0);
+    expect(entry.nothingToReport, "typed zeros are not the flag").toBe(false);
+    expect(entry.closing.service, "an opening of nothing and a day of nothing").toBe(0);
+  });
+
   test("the commissioner dashboard has no work-done figure and none of the retired tiles", async () => {
     await signIn(commissioner, "commissioner", commissionerPassword);
     await expect(
@@ -745,13 +775,14 @@ test.describe("the daily form shapes against a real backend", () => {
       "Disposal %",
       "Collected (₹)",
     ]);
-    // The filter offers the 10 the entry collects, and none of the eight.
+    // The filter offers the 13 the entry collects (the four parts of Data Correction, not
+    // their heading), and none of the eight.
     const offered = await anchalCard
       .getByLabel("Service", { exact: true })
       .locator("option")
       .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean).map(Number));
-    expect(offered).toEqual([...OFFERED_IDS].sort((a, b) => a - b));
-    await expect(anchalCard.getByRole("option", { name: "All 10 services" })).toHaveCount(1);
+    expect(offered).toEqual([...DASHBOARD_IDS].sort((a, b) => a - b));
+    await expect(anchalCard.getByRole("option", { name: "All 13 services" })).toHaveCount(1);
 
     const rows = await callApi<{ rows: Record<string, unknown>[] }>(
       commissioner,
@@ -759,9 +790,9 @@ test.describe("the daily form shapes against a real backend", () => {
     );
     expect(rows.status).toBe(200);
     const row = rows.body.rows[0];
-    // The seven it filed, out of the ten due; field work is in neither number.
+    // The eight it filed, out of the thirteen due; field work is in neither number.
     expect(row.submitted, "filed count over the collected services").toBe(FILED.entries);
-    expect(row.expected, "the denominator is the ten the entry collects").toBe(FILED.expected);
+    expect(row.expected, "the denominator is the thirteen the entry collects").toBe(FILED.expected);
 
     // The tiles and the filing count are gone from the page, not zeroed.
     for (const gone of ["Within SLA", "Complaints pending", "Field tasks pending", "Total pending", "Total collection"])

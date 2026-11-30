@@ -286,7 +286,7 @@ export default function DailyEntry({
   const [date, setDate] = useState(
       mode === "today" ? today : backdateAvailable ? latestBackdate : startDate,
     ),
-    [selected, setSelected] = useState(OFFERED[0].id),
+    [selected, setSelected] = useState(editableIds(OFFERED[0].id)[0]),
     [data, setData] = useState<Payload | null>(null),
     [editingEntry, setEditingEntry] = useState(false),
     [input, setInput] = useState<EntryInput>(blank(date, selected)),

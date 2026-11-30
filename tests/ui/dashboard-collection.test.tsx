@@ -8,7 +8,7 @@ import { addDays } from "../../src/domain/period";
 import { collects } from "../../src/domain/service-kind";
 import services from "../../src/shared/services.json";
 import { dayRow, paths, renderWithin, route } from "./dashboard-harness";
-import { OFFERED_IDS, servicePosition } from "./service-position";
+import { DASHBOARD_IDS, servicePosition } from "./service-position";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("../../src/client/api", () => ({ api }));
@@ -45,12 +45,12 @@ describe("the collection section", () => {
   it("offers only the services that collect an amount, and narrows by Anchal and by service", async () => {
     renderWithin(<CollectionSection />);
     await waitFor(() => expect(bars()).toBe(3));
-    const collecting = OFFERED_IDS.filter((id) => collects(id, "amountPaise"));
+    const collecting = DASHBOARD_IDS.filter((id) => collects(id, "amountPaise"));
     const select = screen.getByLabelText("Service") as HTMLSelectElement;
 
-    expect(collecting).toHaveLength(7);
+    expect(collecting).toHaveLength(10);
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "All 7 that collect",
+      "All 10 that collect",
       ...collecting.map((id) => `${servicePosition(id)} · ${services.find((s) => s.id === id)!.en}`),
     ]);
 
@@ -75,6 +75,6 @@ describe("the collection section", () => {
     await waitFor(() => expect(bars()).toBe(3));
 
     expect(screen.getByRole("heading", { level: 2, name: "संग्रह" })).toBeTruthy();
-    expect((screen.getByLabelText("सेवा") as HTMLSelectElement).options[0].textContent).toBe("राशि लेने वाली सभी 7 सेवाएँ");
+    expect((screen.getByLabelText("सेवा") as HTMLSelectElement).options[0].textContent).toBe("राशि लेने वाली सभी 10 सेवाएँ");
   });
 });
