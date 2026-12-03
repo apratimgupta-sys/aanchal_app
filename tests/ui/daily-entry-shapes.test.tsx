@@ -424,7 +424,7 @@ describe("a server error on the amount", () => {
   });
 });
 
-// Services 1, 3, 4 and 7 collect a queue AND money. Every assertion here is
+// Services 1, 3 and 4 collect a queue AND money (7 is the heading of the data correction parts, which take no money). Every assertion here is
 // about what the form asks for, never about what the shape is called.
 describe("a service that collects a queue and money together", () => {
   const withOpening = (serviceId: number, service: number): Opening => ({
@@ -434,7 +434,7 @@ describe("a service that collects a queue and money together", () => {
   const closing = () =>
     document.querySelector("[data-closing] strong")!.textContent;
 
-  it.each([1, 3, 4, ...childrenOf(7)])("service %i asks for both counts and the amount", async (id) => {
+  it.each([1, 3, 4])("service %i asks for both counts and the amount", async (id) => {
     await renderFor(id);
     expect(labels()).toEqual([
       "Ward",
@@ -443,6 +443,12 @@ describe("a service that collects a queue and money together", () => {
       "Amount Collected (₹)",
       "Remarks",
     ]);
+  });
+
+  it.each(childrenOf(7))("data correction part %i asks for both counts and no amount", async (id) => {
+    await renderFor(id);
+    expect(labels()).toEqual(["Ward", "Applications received", "Applications disposed", "Remarks"]);
+    expect(labels()).not.toContain("Amount Collected (₹)");
   });
 
   it("shows the opening strip and the closing readout, which a collection-only service lacks", async () => {
@@ -607,7 +613,7 @@ describe("the labels the client asked for", () => {
     "Number of grievances resolved through Smart Ranchi",
   ];
 
-  it.each([1, 3, 4, ...childrenOf(7)])("service %i says applications received and disposed, and keeps its amount", async (id) => {
+  it.each([1, 3, 4])("service %i says applications received and disposed, and keeps its amount", async (id) => {
     await renderFor(id);
     expect(labels()).toEqual([
       "Ward",
@@ -616,6 +622,11 @@ describe("the labels the client asked for", () => {
       "Amount Collected (₹)",
       "Remarks",
     ]);
+  });
+
+  it.each(childrenOf(7))("data correction part %i says applications received and disposed, with no amount", async (id) => {
+    await renderFor(id);
+    expect(labels()).toEqual(["Ward", "Applications received", "Applications disposed", "Remarks"]);
   });
 
   it("service 12 says grievances posted and resolved through Smart Ranchi, with no amount", async () => {

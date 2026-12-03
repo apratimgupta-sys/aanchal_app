@@ -48,9 +48,9 @@ describe("the collection section", () => {
     const collecting = DASHBOARD_IDS.filter((id) => collects(id, "amountPaise"));
     const select = screen.getByLabelText("Service") as HTMLSelectElement;
 
-    expect(collecting).toHaveLength(10);
+    expect(collecting).toHaveLength(6);
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "All 10 that collect",
+      "All 6 that collect",
       ...collecting.map((id) => `${servicePosition(id)} · ${dashboardNameOf(id, "en", services.find((s) => s.id === id)!.en)}`),
     ]);
 
@@ -75,6 +75,6 @@ describe("the collection section", () => {
     await waitFor(() => expect(bars()).toBe(3));
 
     expect(screen.getByRole("heading", { level: 2, name: "संग्रह" })).toBeTruthy();
-    expect((screen.getByLabelText("सेवा") as HTMLSelectElement).options[0].textContent).toBe("राशि लेने वाली सभी 10 सेवाएँ");
+    expect((screen.getByLabelText("सेवा") as HTMLSelectElement).options[0].textContent).toBe("राशि लेने वाली सभी 6 सेवाएँ");
   });
 });

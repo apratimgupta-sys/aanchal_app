@@ -114,11 +114,11 @@ describe("data correction on the daily entry", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Ward" }), "Ward 4");
     await user.type(number("Applications received"), "3");
     await user.type(number("Applications disposed"), "1");
-    await user.type(screen.getByRole("textbox", { name: /^amount collected/i }), "10");
     await user.click(screen.getByRole("button", { name: /submit entry/i }));
     await waitFor(() => expect(api.mock.calls.some((c) => c[1] === "POST")).toBe(true));
     const post = api.mock.calls.find((c) => c[1] === "POST")!;
     expect(post[2].input.serviceId).toBe(PARTS[2]);
+    expect(post[2].input.amountPaise).toBe(0);
     expect(post[2].input.received).toBe(3);
     expect(post[2].input.completed).toBe(1);
   });
@@ -155,21 +155,12 @@ describe("data correction on the daily entry", () => {
     expect(item().querySelector('[role="img"]')!.getAttribute("aria-label")).toBe("Not submitted");
   });
 
-  it("a part is asked the same three questions as before, worded as applications", async () => {
+  it("a part is asked two counts, worded as applications, and no amount", async () => {
     const user = await renderForm();
     await user.click(item());
     expect(number("Applications received")).toBeTruthy();
     expect(number("Applications disposed")).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: /^amount collected/i })).toBeTruthy();
-    // The form no longer has a "Nothing to report" tick for any service; a part has exactly the controls the
-    // first service has.
-    const names = () =>
-      Array.from(document.querySelectorAll(".entry-panel form input, .entry-panel form select, .entry-panel form textarea")).map(
-        (el) => el.getAttribute("aria-label") ?? "",
-      );
-    const part = names();
-    await renderForm();
-    expect(names()).toEqual(part);
+    expect(screen.queryByRole("textbox", { name: /^amount collected/i })).toBeNull();
   });
 
   it("in Hindi the dropdown is labelled किस सेवा के लिए सुधार and the options are the Hindi names", async () => {

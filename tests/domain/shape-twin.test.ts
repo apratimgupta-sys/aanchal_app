@@ -33,8 +33,8 @@ describe("the shape tables against the golden twin table", () => {
     expect(withdrawn).toEqual(fixture.dailyEntryWithdrawn);
   });
 
-  it("covers the eight counterRevenue ids", () => {
-    expect(entries.filter(([, e]) => e.shape === "counterRevenue").map(([id]) => Number(id)).sort((a, b) => a - b)).toEqual([1, 3, 4, 7, 26, 27, 28, 29]);
+  it("covers the four counterRevenue ids", () => {
+    expect(entries.filter(([, e]) => e.shape === "counterRevenue").map(([id]) => Number(id)).sort((a, b) => a - b)).toEqual([1, 3, 4, 7]);
   });
 
   it.each(entries)("service %s matches in shape, collected fields and order, and balance", (id, e) => {

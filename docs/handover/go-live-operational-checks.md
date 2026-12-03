@@ -366,7 +366,7 @@ each one on its own: **Holding (SAF)** (26), **Trade Licence** (27), **Water Con
 - The opening-balances screen asked for 29 figures (32 now). Offices already set up have rows for 1 to 25 only; the
   server reads any service without a row as an opening of zero, so nothing needs re-entering.
 - **Reports expected per day: 13** at this release (it was 10; 15 now, after the licence reporting change below). The server's expected-reports count is 15 per day; no
-  screen shows it. The service-wise table, the Collection filter and the trend filter list the four parts and not the heading.
+  screen shows it. The service-wise table and the trend filter list the four parts and not the heading (the Collection filter lists neither, because the parts take no amount; see the last section).
 - The dashboard numbers the parts 04.1 to 04.4, as the clerk's form does.
 - **Entries filed against service 7 before this release are left in place.** They count in no figure,
   on any screen, and can no longer be corrected: the old history cannot be split across the four.
@@ -469,8 +469,8 @@ dropdown later" above cover adding a part. Making a *new heading* adds three mor
 in the backend's `GroupHeadings` and in the golden file's `groupHeadings`, a `partLabel` on the heading's
 entry in `services.json`, and the heading's own renamed name in all three name tables (`services.json`, the
 provisioner's `ServiceNames` and the golden file's `serviceNames`). A part takes the shape its unit gives it:
-the Data Correction parts take an amount ("Cases / ₹", listed in `CounterRevenueServices`), the licence
-parts do not ("Applications / Licences", nothing to list).
+the four licence parts and the four Data Correction parts take no amount ("Applications / Licences" and
+"Cases", nothing to list in `CounterRevenueServices`).
 
 ---
 
@@ -524,3 +524,21 @@ The server accepts a nothing-to-report flag on an entry, and the audit view show
 Ward is now picked from a list of 53. A seeded entry holding free text — `24`, or `Ward 11 — Konka` — shows a blank picker when opened for correction, and the clerk must choose a ward before saving. That is not a dead end, and no production entry exists so no real record is affected. But it means a correction in staging changes a field the clerk did not intend to touch. Reseed staging with canonical `Ward N` values before using it for training.
 
 **The `VerifiedOnSite` database column is retained but unused.** Nothing reads it and nothing computes it; new rows get `false` from the entity default. It stays because dropping it needs a migration, which was deliberately avoided during go-live week. Drop it alongside the next schema change that needs a migration anyway.
+
+---
+
+## Data Correction takes no amount collected
+
+Decided 3 December 2026: the four Data Correction parts (Holding Application (SAF), Municipal Trade Licence
+Application, Water Connection Application, Birth and Death Registration) record applications received and
+applications disposed, and no Amount Collected.
+
+- The form shows Ward, Applications received, Applications disposed and Remarks for each part. The pending
+  balance still moves exactly as before.
+- On the dashboard the parts keep their rows in the service-wise table, with the money cell blank, and drop out
+  of the Collection chart's service filter ("All 6 that collect", it was 10). The Received and disposed filter
+  still lists them.
+- Service 7, the heading, keeps its old queue-and-money shape so any entry filed against it stays readable.
+- The backend does not reject an amount sent for a part, the same as for any other service that does not
+  collect one. The form never sends one. An amount already filed against a part before this change stays in the
+  database and in the dashboard's money totals.

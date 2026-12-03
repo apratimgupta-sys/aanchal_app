@@ -71,17 +71,17 @@ describe("the dashboard and data correction", () => {
     });
   });
 
-  it("offers the four parts and not the heading in the Collection and trend filters", async () => {
+  it("offers the four parts in the trend filter and not the Collection one, and neither lists the heading", async () => {
     route(api, { days: [dayRow("2026-11-20", { received: 1, completed: 1, amountPaise: 100 })] });
-    for (const [Section, ready] of [
-      [CollectionSection, () => document.querySelectorAll("[data-bar]").length],
-      [TrendSection, () => document.querySelectorAll("polyline[data-line]").length],
+    for (const [Section, ready, offered] of [
+      [CollectionSection, () => document.querySelectorAll("[data-bar]").length, false],
+      [TrendSection, () => document.querySelectorAll("polyline[data-line]").length, true],
     ] as const) {
       renderWithin(<Section />);
       await waitFor(() => expect(ready()).toBeGreaterThan(0));
       const labels = Array.from((screen.getByLabelText("Service") as HTMLSelectElement).options).map((o) => o.textContent);
 
-      for (const id of PART_IDS) expect(labels).toContain(`${servicePosition(id)} · ${nameOf(id, "en")}`);
+      for (const id of PART_IDS) expect(labels.includes(`${servicePosition(id)} · ${nameOf(id, "en")}`)).toBe(offered);
       expect(labels.some((text) => text!.includes(nameOf(HEADING, "en")))).toBe(false);
       cleanup();
     }

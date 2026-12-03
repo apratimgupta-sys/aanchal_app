@@ -126,3 +126,10 @@ Anti-goals (would make this a failure even if it works)
 - Exact markup and spacing of the dropdown, within the existing form styling.
 - The wording of the 422 message for service 7 and its Hindi, in the form of the existing ones.
 - Test fixtures and helper names.
+
+## 10. Amended 3 December 2026: no amount collected
+
+The four parts take no money. They are counter services: received and disposed, the pending balance moving as
+before, unit `Cases`, and no amount field. Where sections 1 to 9 above say the parts keep the queue-and-money
+shape or collect an amount, this section wins. Service 7 keeps that shape so its old entries stay readable. The
+Collection chart's service filter no longer lists the parts.

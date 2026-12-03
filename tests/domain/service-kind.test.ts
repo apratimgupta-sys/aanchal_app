@@ -26,14 +26,14 @@ describe("what kind of work a service is", () => {
     expect(found).toEqual([12]);
   });
 
-  it("finds the eight that collect a queue and money together", () => {
+  it("finds the four that collect a queue and money together", () => {
     const found = services.map((s) => s.id).filter((id) => serviceKind(id) === "counterRevenue");
-    expect(found).toEqual([1, 3, 4, 7, 26, 27, 28, 29]);
+    expect(found).toEqual([1, 3, 4, 7]);
   });
 
-  it("leaves twelve as counter work", () => {
+  it("leaves sixteen as counter work", () => {
     const found = services.map((s) => s.id).filter((id) => serviceKind(id) === "counter");
-    expect(found).toHaveLength(12);
+    expect(found).toHaveLength(16);
   });
 
   // If someone edits a unit string in services.json, the service silently
@@ -52,9 +52,9 @@ describe("what kind of work a service is", () => {
     expect(movesPendingBalance(12)).toBe(true);
   });
 
-  it("gives counter 13, counterRevenue 8, revenue 3, fieldwork 8", () => {
+  it("gives counter 17, counterRevenue 4, revenue 3, fieldwork 8", () => {
     const n = (s: string) => services.filter((x) => formShape(x.id) === s).length;
-    expect([n("counter"), n("counterRevenue"), n("revenue"), n("fieldwork")]).toEqual([13, 8, 3, 8]);
+    expect([n("counter"), n("counterRevenue"), n("revenue"), n("fieldwork")]).toEqual([17, 4, 3, 8]);
   });
 
   it("moves the balance for the counter shapes, counterRevenue included", () => {
@@ -80,8 +80,8 @@ describe("what kind of work a service is", () => {
       expect(collects(id, "slaWithinTime", "completed")).toBe(false);
   });
 
-  // The fourth shape: a queue and money together. Ids 1, 3, 4, 7 and the four parts of 7.
-  it.each([1, 3, 4, 7, 26, 27, 28, 29])("puts service %i on the counterRevenue shape", (id) => {
+  // The fourth shape: a queue and money together. Ids 1, 3, 4 and 7.
+  it.each([1, 3, 4, 7])("puts service %i on the counterRevenue shape", (id) => {
     expect(formShape(id)).toBe("counterRevenue");
     expect(collectedFields(id)).toEqual(["received", "completed", "amountPaise"]);
     expect(movesPendingBalance(id)).toBe(true);
@@ -156,10 +156,11 @@ describe("the Data Correction heading and its four parts", () => {
     for (const id of [26, 27, 28, 29]) expect(dailyEntryCollects(id)).toBe(true);
   });
 
-  it("gives each part the queue and money shape", () => {
+  it("gives each part the counter shape: received and disposed, no amount collected", () => {
     for (const id of [26, 27, 28, 29]) {
-      expect(formShape(id)).toBe("counterRevenue");
-      expect(collectedFields(id)).toEqual(["received", "completed", "amountPaise"]);
+      expect(formShape(id)).toBe("counter");
+      expect(collectedFields(id)).toEqual(["received", "completed"]);
+      expect(collects(id, "amountPaise")).toBe(false);
       expect(movesPendingBalance(id)).toBe(true);
     }
   });

@@ -93,8 +93,8 @@ export function serviceKind(serviceId: number): ServiceKind {
 
 // The four shapes the daily entry form takes. Grievance handling is a queue
 // of cases like any other, so it takes the counter shape. counterRevenue is
-// the one shape where a queue and money coexist (services 1, 3, 4, 7, and
-// 7's four parts, 26 to 29, which carry that shape).
+// the one shape where a queue and money coexist (services 1, 3, 4 and 7;
+// 7's four parts, 26 to 29, take no money and are counter services).
 //
 // TWIN: MonitoringRules.FormShape in the backend repo
 // (src/Anchal.Domain/CommissionerMonitoring/Rules/MonitoringRules.cs), which
