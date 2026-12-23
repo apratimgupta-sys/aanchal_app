@@ -2,7 +2,7 @@
 
 **Goal:** A clerk sees only the 12 boxes that count, understands what each one means, cannot save a wrong number by accident, and is told in plain words what to do when something fails.
 
-**Architecture:** Frontend only. The screen lists the queue services the daily entry collects and sends zeros for everything else, so the request the server receives keeps its shape (32 services, three figures each). A review step replaces the tick-box as the gate before the permanent save.
+**Architecture:** Frontend only, except Task 7. The screen lists the queue services the daily entry collects and sends zeros for everything else, so the request the server receives keeps its shape (32 services, three figures each). A review step replaces the tick-box as the gate before the permanent save.
 
 **Tech Stack:** React 19, TypeScript, react-hook-form, zod, Vitest, Playwright.
 
@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- No backend, API or database change. `PUT /office/setup` still carries `requestId, expectedVersion: null, startDate, balances (32), reason: null`.
+- No API or database change. The backend changes only in Task 7. `PUT /office/setup` still carries `requestId, expectedVersion: null, startDate, balances (32), reason: null`.
 - The 12 services are derived (`DAILY_SERVICES.filter(movesPendingBalance)`), never a typed list of ids.
 - Numbering and names match the daily form: `displayNumber()` and `dashboardName()`.
 - Every string has English and Hindi. New Hindi is a draft until RMC's reader approves it (Appendix A).
@@ -107,7 +107,7 @@ Choices made: boxes start **empty**, so a zero is always typed on purpose; Revie
 **Interfaces:**
 - Produces: `OPENING_SERVICES: readonly Service[]` (from `daily-entry-order.ts`); `fullBalances(pending: ReadonlyMap<number, number>): OpeningBalance[]` where `type OpeningBalance = { serviceId: number; opening: Balances }`.
 
-- [ ] **Step 1: Write the failing domain tests**
+- [x] **Step 1: Write the failing domain tests**
 
 ```ts
 it("lists the 12 queue services in the daily form's order", () => {
@@ -124,12 +124,12 @@ it("sends every service in the master, zero wherever the screen does not ask", (
 });
 ```
 
-- [ ] **Step 2: Run** `npx vitest run tests/domain/opening-balances.test.ts`. Expected: FAIL, module not found.
-- [ ] **Step 3: Implement** `OPENING_SERVICES` as `DAILY_SERVICES.filter((s) => movesPendingBalance(s.id))` and `fullBalances`. `fullBalances` throws on an id that is not in `OPENING_SERVICES`.
-- [ ] **Step 4: Render the table from `OPENING_SERVICES`** with three columns: No., Service (`dashboardName`), Pending at start. Form state holds one value per listed service. Submit through `fullBalances`. Replace the intro and add the "only once" `Notice` with `role="note"`, wording as in section 2.
-- [ ] **Step 5: Update the UI test:** 12 boxes, no "Fogging", "Holding Tax" or bare "Data Correction Application Reporting" row; the PUT body still has 32 balances.
-- [ ] **Step 6: Run** `npx vitest run tests/domain tests/ui/initial-balances.test.tsx`. Expected: PASS.
-- [ ] **Step 7: Commit** `feat: opening balances asks only for the 12 services that keep a queue`
+- [x] **Step 2: Run** `npx vitest run tests/domain/opening-balances.test.ts`. Expected: FAIL, module not found.
+- [x] **Step 3: Implement** `OPENING_SERVICES` as `DAILY_SERVICES.filter((s) => movesPendingBalance(s.id))` and `fullBalances`. `fullBalances` throws on an id that is not in `OPENING_SERVICES`.
+- [x] **Step 4: Render the table from `OPENING_SERVICES`** with three columns: No., Service (`dashboardName`), Pending at start. Form state holds one value per listed service. Submit through `fullBalances`. Replace the intro and add the "only once" `Notice` with `role="note"`, wording as in section 2.
+- [x] **Step 5: Update the UI test:** 12 boxes, no "Fogging", "Holding Tax" or bare "Data Correction Application Reporting" row; the PUT body still has 32 balances.
+- [x] **Step 6: Run** `npx vitest run tests/domain tests/ui/initial-balances.test.tsx`. Expected: PASS.
+- [x] **Step 7: Commit** `feat: opening balances asks only for the 12 services that keep a queue`
 
 ### Task 2: Empty boxes, wrong values and messages
 
@@ -140,7 +140,7 @@ it("sends every service in the master, zero wherever the screen does not ask", (
 **Interfaces:**
 - Produces: `parsePending(raw: string): { value: number } | { error: string }`; `balanceSchema` now takes `{ date: string; pending: string[] }` (12 strings).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it.each([
@@ -163,11 +163,11 @@ UI tests, by name:
   - `clears a box's message as soon as its value is valid`
   - `names each box by its service and ties its error with aria-describedby`
 
-- [ ] **Step 2: Run** both files. Expected: FAIL.
-- [ ] **Step 3: Implement.** Box is `type="text" inputMode="numeric" autoComplete="off"`, so the wheel, arrow keys and `1e5` cannot alter it. `useForm({ mode: "onTouched" })`. `aria-label` is `dashboardName(id, lang)`. The error list sits directly above the Review button with `role="alert"`; each link focuses its box.
-- [ ] **Step 4: Add the Hindi** for each message to `runtimeHindi` (Appendix A) and a test that every message `parsePending` can return has a Hindi entry.
-- [ ] **Step 5: Run** `npx vitest run tests/domain tests/ui/initial-balances.test.tsx`. Expected: PASS.
-- [ ] **Step 6: Commit** `feat: opening balances refuses blanks and says exactly what to type`
+- [x] **Step 2: Run** both files. Expected: FAIL.
+- [x] **Step 3: Implement.** Box is `type="text" inputMode="numeric" autoComplete="off"`, so the wheel, arrow keys and `1e5` cannot alter it. `useForm({ mode: "onTouched" })`. `aria-label` is `dashboardName(id, lang)`. The error list sits directly above the Review button with `role="alert"`; each link focuses its box.
+- [x] **Step 4: Add the Hindi** for each message to `runtimeHindi` (Appendix A) and a test that every message `parsePending` can return has a Hindi entry.
+- [x] **Step 5: Run** `npx vitest run tests/domain tests/ui/initial-balances.test.tsx`. Expected: PASS.
+- [x] **Step 6: Commit** `feat: opening balances refuses blanks and says exactly what to type`
 
 ### Task 3: Review before the permanent save
 
@@ -181,16 +181,16 @@ UI tests, by name:
 - Produces: `OpeningReview({ officeId, startDate, pending, saving, error, onBack, onSave })`, with `pending: ReadonlyMap<number, number>` and `error: ReactNode`.
 - `InitialBalances` gains the prop `officeId: number`.
 
-- [ ] **Step 1: Write the failing tests**, by name:
+- [x] **Step 1: Write the failing tests**, by name:
   - `Review sends nothing and shows Anchal, date, all 12 numbers and the total`
   - `Go back and edit returns to the form with every number intact`
   - `Save permanently sends one request, also on a double click`
   - `with every number 0 the review says "All 12 services are 0. Save only if nothing is pending."`
   - `focus moves to the review heading, and back to the Review button on return`
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Remove the tick-box and the `confirmed` field. While saving, both buttons are disabled and Save reads "Saving…". Dates show as DD-MM-YYYY.
-- [ ] **Step 4: Run.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat: opening balances are reviewed before the one permanent save`
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Implement.** Remove the tick-box and the `confirmed` field. While saving, both buttons are disabled and Save reads "Saving…". Dates show as DD-MM-YYYY.
+- [x] **Step 4: Run.** Expected: PASS.
+- [x] **Step 5: Commit** `feat: opening balances are reviewed before the one permanent save`
 
 ### Task 4: Say what to do when saving fails
 
@@ -210,15 +210,15 @@ UI tests, by name:
 | 500 and above | server | The portal could not save just now. Your numbers are still here. Try again in a minute. | Save permanently |
 | Anything else | refused | The server's message through `runtimeText` | Go back and edit |
 
-- [ ] **Step 1: Write the failing tests:** one per table row for `setupFailure`, plus these UI tests:
+- [x] **Step 1: Write the failing tests:** one per table row for `setupFailure`, plus these UI tests:
   - `a server error on service 4 returns to the form, focuses that box and shows its message`
   - `a server error on a service the screen does not list shows the server's message, never "highlighted fields"`
   - `after a lost reply, Save again reuses the request id`
   - `each failure reads in Hindi when the page is in Hindi`
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.** `setupErrorTarget` maps `balances[i].opening.service` from the 32-row index to the listed box, or `null`. The message stays on the page; drop the toast on failure so one problem shows once.
-- [ ] **Step 4: Run.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat: opening balances explains each failed save and offers the next step`
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Implement.** `setupErrorTarget` maps `balances[i].opening.service` from the 32-row index to the listed box, or `null`. The message stays on the page; drop the toast on failure so one problem shows once.
+- [x] **Step 4: Run.** Expected: PASS.
+- [x] **Step 5: Commit** `feat: opening balances explains each failed save and offers the next step`
 
 ### Task 5: Header, language, sign out and unsaved numbers
 
@@ -229,15 +229,15 @@ UI tests, by name:
 **Interfaces:**
 - `InitialBalances` gains `onDirtyChange: (dirty: boolean) => void`, wired to the existing `setEntryDirty`.
 
-- [ ] **Step 1: Write the failing tests**, by name:
+- [x] **Step 1: Write the failing tests**, by name:
   - `the setup page shows Anchal 6, the language button and Sign out, and no entry tabs`
   - `switching language keeps every typed number`
   - `Sign out with numbers typed asks first; with none typed it does not`
   - `reload warns while numbers are unsaved and stops warning after a save`
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Render the setup page inside `AppShell` with `items={[]}`; omit the `nav` element when there are no items. Share the existing sign-out handler rather than copying it. Add a `beforeunload` listener only while dirty.
-- [ ] **Step 4: Run** `npm test && npm run typecheck && npm run build`. Expected: all pass.
-- [ ] **Step 5: Commit** `feat: the opening-balances page names the Anchal and offers language and sign out`
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Implement.** Render the setup page inside `AppShell` with `items={[]}`; omit the `nav` element when there are no items. Share the existing sign-out handler rather than copying it. Add a `beforeunload` listener only while dirty.
+- [x] **Step 4: Run** `npm test && npm run typecheck && npm run build`. Expected: all pass.
+- [x] **Step 5: Commit** `feat: the opening-balances page names the Anchal and offers language and sign out`
 
 ### Task 6: Browser checks, handover note and training guide
 
@@ -245,13 +245,24 @@ UI tests, by name:
 - Modify: `tests/browser/design.spec.ts`, `tests/browser/daily-form-live.spec.ts`, `docs/handover/go-live-operational-checks.md`
 - Deliver: the frontend patch and the corrected training guide PDF
 
-- [ ] **Step 1: Update the browser specs** to fill 12 boxes, review and save. In the live spec drop the openings for 2, 5 and 8 from `OPENING`, and change the expected openings of services 2 and 5 from 11 and 9 to 0.
-- [ ] **Step 2: Add a browser test** at 1280 and 390 px that clicks the middle of a box, types `12`, scrolls the wheel over it, and expects `12`; and expects no sideways scroll.
-- [ ] **Step 3: Run the live spec** on a freshly provisioned stack. Expected: PASS, a second save gives 409, and the dashboard pending equals the review total.
-- [ ] **Step 4: Repeat the 24 audit rows** in section 1 and record the new result beside each.
-- [ ] **Step 5: Update the handover note:** remove the known gap about the setup screen; record that zeros are sent for the other 20 services, so a service brought back later starts at 0.
-- [ ] **Step 6: Correct the training guide:** new setup screenshots, 12 services instead of 32, the review step, and the role manager's section number on page 3 (5, not 6).
-- [ ] **Step 7: Commit**, then deliver the patch to the user's machine. Do not push or deploy.
+- [x] **Step 1: Update the browser specs** to fill 12 boxes, review and save. In the live spec drop the openings for 2, 5 and 8 from `OPENING`, and change the expected openings of services 2 and 5 from 11 and 9 to 0.
+- [x] **Step 2: Add a browser test** at 1280 and 390 px that clicks the middle of a box, types `12`, scrolls the wheel over it, and expects `12`; and expects no sideways scroll.
+- [x] **Step 3: Run the live spec** on a freshly provisioned stack. Expected: PASS, a second save gives 409, and the dashboard pending equals the review total.
+- [x] **Step 4: Repeat the 24 audit rows** in section 1 and record the new result beside each.
+- [x] **Step 5: Update the handover note:** remove the known gap about the setup screen; record that zeros are sent for the other 20 services, so a service brought back later starts at 0.
+- [x] **Step 6: Correct the training guide:** new setup screenshots, 12 services instead of 32, the review step, and the role manager's section number on page 3 (5, not 6).
+- [x] **Step 7: Commit**, then deliver the patch to the user's machine. Do not push or deploy.
+
+### Task 7: Let older pending work be disposed
+
+Added on 23 December after the decision that a day's disposals may include older work.
+
+**Files:** `MonitoringRules.cs`, `MonitoringService.cs` (backend); `entry-rules.ts`, `DailyEntry.tsx`, `i18n.tsx`, both dashboard tables (frontend).
+
+- [x] The limit is opening pending plus the day's received, on create and on correction, enforced by the ledger.
+- [x] The refusal gives the limit beside the Disposed box, in both languages.
+- [x] A save that would leave a later day below zero is refused, naming that day.
+- [x] The dashboard says that Disposal % can pass 100.
 
 ---
 
@@ -274,11 +285,10 @@ GROUP BY 1,2,3 ORDER BY 1;
 
 An affected Anchal cannot fix this in the portal, because the save is locked. Decide its correction with RMC; this plan does not change saved balances.
 
-Release is the frontend only. The current backend accepts both the old and the new screen.
+Release the backend first, then the frontend.
 
 ## Not in this plan
 
-- **Clearing old backlog.** Disposed cannot exceed received on the same day, so an opening balance can never be worked down. Changing that needs RMC's decision and a backend change. If RMC keeps the rule, the page should not suggest that this pending work can be reduced.
 - An in-portal way to correct a saved opening balance.
 
 ## Appendix A: Hindi drafts for RMC's reader

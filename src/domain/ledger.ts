@@ -1,4 +1,4 @@
-import services from "../shared/services.json";
+import services from "../shared/services.json" with { type: "json" };
 import { collects, movesPendingBalance } from "./service-kind";
 import { isCanonicalWard, WARD_MESSAGE } from "./entry-rules";
 import type {

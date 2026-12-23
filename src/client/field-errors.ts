@@ -1,4 +1,4 @@
-import services from "../shared/services.json";
+import services from "../shared/services.json" with { type: "json" };
 import { OPENING_SERVICES } from "../domain/opening-balances";
 
 // The API reports field errors under JSON paths ("input.received", "balances[3].opening.field",

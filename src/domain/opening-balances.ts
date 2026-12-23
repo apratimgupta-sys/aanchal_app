@@ -1,4 +1,4 @@
-import services from "../shared/services.json";
+import services from "../shared/services.json" with { type: "json" };
 import type { Balances } from "../shared/types";
 import { DAILY_SERVICES } from "./daily-entry-order";
 import { movesPendingBalance } from "./service-kind";

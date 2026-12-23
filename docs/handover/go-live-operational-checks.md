@@ -282,9 +282,9 @@ hidden service can be brought back by deleting its id from three places together
 Entries already filed for these services are kept in the database but cannot be corrected through
 the portal.
 
-**Known gap:** the opening-balances screen asks for every service in the master (32 since the licence reporting release, 29 at the Data Correction one). A balance entered there
-for a hidden service is ignored by the dashboard, and if that service is later un-hidden the balance
-will be as old as the day it was typed.
+The opening-balances screen asks only for the 12 services that keep a queue, and sends 0 for the other 20. A
+service brought back later therefore opens at 0. Offices that saved before this change may have typed numbers that
+no screen shows; the read-only query in `docs/superpowers/plans/2026-12-23-opening-balances-screen.md` finds them.
 
 A withdrawn service's opening *complaint* or *field* balance (as distinct from its service pending
 balance) is still counted by the server in its unpinned figures. No screen in the portal shows either
@@ -377,8 +377,7 @@ each one on its own: **Holding (SAF)** (26), **Trade Licence** (27), **Water Con
 - The opening balance row for service 7 stays but is unread. An unpinned dashboard call still adds
   service 7's closing complaints and field balances, and the entries list endpoint (`/dashboard/entries`)
   unpinned still lists the old service-7 entries; no screen shows either.
-- A new office's setup screen still lists "Data Correction Application Reporting" with inputs. A number
-  typed there is ignored, and the four parts are at the bottom of the list.
+- A new office's setup screen lists the four parts as 04.1 to 04.4 and has no line for the heading.
 
 ### Release order
 
@@ -542,3 +541,18 @@ applications disposed, and no Amount Collected.
 - The backend does not reject an amount sent for a part, the same as for any other service that does not
   collect one. The form never sends one. An amount already filed against a part before this change stays in the
   database and in the dashboard's money totals.
+
+## Older pending work can be disposed (23 December 2026)
+
+RMC's applications take days to resolve, so a day's disposed count may include work that was pending before it. The
+limit is opening pending plus the day's received; before this change it was the day's received alone, and an opening
+balance could never be worked down.
+
+- Above the limit the office sees "Disposed can be at most N (opening pending A + received B)" beside the box.
+- A backdated entry or correction that would leave a *later* day below zero is refused, naming that day.
+- Disposal % is still disposed over received for the period, so it passes 100 when a backlog is cleared, and is blank
+  when nothing was received. The dashboard says so under both tables.
+- No database change and no migration.
+
+**Release order: backend first, then the frontend.** The old frontend works with the new backend. The new frontend
+against the old backend would let a clerk type older work and then have it refused.

@@ -23,6 +23,15 @@ function credentialFor(user: string) {
     );
   return credential;
 }
+// The opening balances: 12 empty boxes, a review, then the one permanent save.
+async function saveOpeningBalances(page: import("@playwright/test").Page, startDate?: string) {
+  if (startDate) await page.getByLabel(/^First reporting day/).fill(startDate);
+  const boxes = page.getByRole("table").getByRole("textbox");
+  await expect(boxes).toHaveCount(12);
+  for (const box of await boxes.all()) await box.fill("0");
+  await page.getByRole("button", { name: "Review numbers", exact: true }).click();
+  await page.getByRole("button", { name: "Save permanently", exact: true }).click();
+}
 async function signIn(page: import("@playwright/test").Page, user: string) {
   await page.goto("/anchal/");
   await page.getByLabel("Username", { exact: true }).fill(user);
@@ -46,17 +55,7 @@ async function signIn(page: import("@playwright/test").Page, user: string) {
       );
     const startDate = new Date(`${todayIST()}T00:00:00Z`);
     startDate.setUTCDate(startDate.getUTCDate() - 5);
-    await page
-      .getByLabel("Reporting start date")
-      .fill(startDate.toISOString().slice(0, 10));
-    await page
-      .getByText("I confirm all opening balances, including zero balances.", {
-        exact: true,
-      })
-      .click();
-    await page
-      .getByRole("button", { name: "Save opening balances", exact: true })
-      .click();
+    await saveOpeningBalances(page, startDate.toISOString().slice(0, 10));
   }
 }
 async function accessible(page: import("@playwright/test").Page) {
@@ -298,17 +297,7 @@ test("office routes gate first login on setup and separate today from backdating
   const startDate = new Date(`${todayIST()}T00:00:00Z`);
   startDate.setUTCDate(startDate.getUTCDate() - 3);
   reportingStartDate = startDate.toISOString().slice(0, 10);
-  await page
-    .getByLabel("Reporting start date")
-    .fill(reportingStartDate);
-  await page
-    .getByText("I confirm all opening balances, including zero balances.", {
-      exact: true,
-    })
-    .click();
-  await page
-    .getByRole("button", { name: "Save opening balances", exact: true })
-    .click();
+  await saveOpeningBalances(page, reportingStartDate);
   await expect(page).toHaveURL(/\/office\/today$/);
   await page.reload();
   await expect(page).toHaveURL(/\/office\/today$/);
@@ -531,65 +520,64 @@ async function mockUnconfiguredOffice(
   return puts;
 }
 
-test("setup form blocks invalid values with visible field errors and sends nothing", async ({
-  page,
-}) => {
-  const puts = await mockUnconfiguredOffice(page, () => ({ json: {} }));
+test("setup form refuses bad values beside the box and sends nothing", async ({ page }) => {
+  const puts = await mockUnconfiguredOffice(page, () => ({ status: 200, json: {} }));
   await page.goto("/anchal/office/setup");
-  await expect(
-    page.getByRole("heading", { name: "Set opening balances" }),
-  ).toBeVisible();
-  const confirm = page.getByText(
-    "I confirm all opening balances, including zero balances.",
-    { exact: true },
-  );
-  const save = page.getByRole("button", { name: "Save opening balances", exact: true });
-
-  await page.getByLabel("Reporting start date").fill("2999-01-01");
-  await confirm.click();
-  await save.click();
-  await expect(
-    page.getByText("Reporting start date cannot be in the future"),
-  ).toBeVisible();
-
-  await page.getByLabel("Reporting start date").fill(todayIST());
-  await page.getByLabel("1 service", { exact: true }).fill("-5");
-  await save.click();
-  await expect(page.getByText("Enter a number of 0 or more")).toBeVisible();
-  await page.getByLabel("1 service", { exact: true }).fill("1000000001");
-  await save.click();
-  await expect(page.getByText("Enter a number up to 1,000,000,000")).toBeVisible();
-  await page.getByLabel("1 service", { exact: true }).fill("1.5");
-  await save.click();
-  await expect(page.getByText("Enter a whole number").first()).toBeVisible();
+  const box = page.getByRole("textbox", { name: "New Holding Application Reporting (SAF)", exact: true });
+  const review = page.getByRole("button", { name: "Review numbers", exact: true });
+  await review.click();
+  await expect(page.getByRole("alert")).toContainText("12 boxes need attention");
+  await expect(box).toBeFocused();
+  for (const [typed, message] of [
+    ["", "Enter a number. Type 0 if nothing is pending."],
+    ["-5", "Use digits only, for example 25"],
+    ["1e5", "Use digits only, for example 25"],
+    ["1000000001", "Enter a number up to 1,000,000,000"],
+  ]) {
+    await box.fill(typed);
+    await expect(page.getByText(message).first()).toBeVisible();
+  }
+  await page.getByLabel(/^First reporting day/).fill("2999-01-01");
+  await review.click();
+  await expect(page.getByText("Reporting start date cannot be in the future")).toBeVisible();
   expect(puts).toHaveLength(0);
 });
 
-test("setup form places server field errors on the matching cell", async ({
-  page,
-}) => {
+for (const width of [1280, 390])
+  test(`setup form holds exactly what is typed at ${width}px, and fits`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await mockUnconfiguredOffice(page, () => ({ status: 200, json: {} }));
+    await page.goto("/anchal/office/setup");
+    const box = page.getByRole("textbox", { name: "New Holding Application Reporting (SAF)", exact: true });
+    await box.click();
+    await page.keyboard.type("12");
+    await box.hover();
+    await page.mouse.wheel(0, 200);
+    await page.keyboard.press("ArrowDown");
+    await expect(box).toHaveValue("12");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await accessible(page);
+    for (const each of await page.getByRole("table").getByRole("textbox").all()) await each.fill("3");
+    await page.getByRole("button", { name: "Review numbers", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Check before saving" })).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await accessible(page);
+  });
+
+test("setup form returns to the box the server refuses, in view", async ({ page }) => {
   const puts = await mockUnconfiguredOffice(page, () => ({
     status: 422,
     json: {
       code: "VALIDATION",
       message: "Please correct the highlighted fields",
-      fieldErrors: { "balances[2].opening.complaints": "Enter a valid value" },
+      fieldErrors: { "balances[2].opening.service": "Enter a valid value" },
     },
   }));
   await page.goto("/anchal/office/setup");
-  await page
-    .getByText("I confirm all opening balances, including zero balances.", {
-      exact: true,
-    })
-    .click();
-  await page
-    .getByRole("button", { name: "Save opening balances", exact: true })
-    .click();
-  await expect(page.getByRole("alert")).toContainText(
-    "Please correct the highlighted fields",
-  );
-  const cell = page.getByLabel("3 complaints", { exact: true });
-  await expect(cell).toHaveAttribute("aria-invalid", "true");
+  await saveOpeningBalances(page);
+  const box = page.getByRole("textbox", { name: "Municipal Trade Licence Application Reporting", exact: true });
+  await expect(box).toBeFocused();
+  await expect(box).toBeInViewport();
   await expect(page.getByText("Enter a valid value")).toBeVisible();
   expect(puts).toHaveLength(1);
 });

@@ -29,6 +29,8 @@
 // applies the migrations and re-provisions the seven accounts; it writes no
 // opening balances, because that screen is what this spec walks.
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { OPENING_SERVICES } from "../../src/domain/opening-balances";
+import { dashboardName } from "../../src/domain/service-kind";
 import { DASHBOARD_IDS, FIELD_WORK_IDS, OFFERED_IDS, PART_HEADING, PART_LABEL, servicePosition } from "../ui/service-position";
 
 const live = process.env.RMC_LIVE_BACKEND === "1";
@@ -48,14 +50,9 @@ const evidenceDir = process.env.RMC_EVIDENCE_DIR ?? "/home/claude/live";
 //  26  counter, the pre-cutover correction case (the first part of Data Correction)
 //  12  counter, though its monitoring kind is grievance; must still move
 //  30  counter, the "nothing to report" case — must not move (the first part of the licence reporting)
-//   2  revenue    — non-zero on purpose: it must still be frozen
-//   5  revenue    — a second one, so collection is proved to accumulate
-//   8  field work — non-zero on purpose. Opening balances still cover all 32
-//      services, so the grid must still take one; it is a field-work service no
-//      form reports against now, and the dashboard's pending total (32 below)
-//      must not pick it up. Nothing is filed against it.
-// Every other service opens at zero so the dashboard arithmetic below is exact.
-const OPENING: Record<number, number> = { 1: 7, 2: 11, 5: 9, 26: 3, 8: 13, 12: 5, 30: 4 };
+// The screen asks for the 12 services that keep a queue and sends 0 for the rest, so the revenue services (2, 5)
+// and field work open at 0. Every other service opens at zero so the dashboard arithmetic below is exact.
+const OPENING: Record<number, number> = { 1: 7, 26: 3, 12: 5, 30: 4 };
 
 // The figures filed, and the totals they must produce on the dashboard. The
 // three tile figures are kept mutually distinct so a tile reading the wrong
@@ -324,13 +321,13 @@ test.describe("the daily form shapes against a real backend", () => {
       `${officeUser} has already completed its one-time opening balances, which cannot be re-entered. Point RMC_OFFICER_USERNAME at an office that has not.`,
     ).toBeVisible();
 
-    // All 32 services must carry a figure. The grid starts every cell at 0, so
-    // only the planned non-zero openings are typed.
-    for (const [id, service] of Object.entries(OPENING))
-      await office.getByLabel(`${id} service`, { exact: true }).fill(String(service));
-    await expect(office.getByLabel("1 service", { exact: true })).toHaveValue("7");
-    await office.getByRole("checkbox").check();
-    await office.getByRole("button", { name: "Save opening balances" }).click();
+    // Every box starts empty, so each one is typed, the zeros on purpose.
+    await expect(office.getByRole("table").getByRole("textbox")).toHaveCount(OPENING_SERVICES.length);
+    for (const s of OPENING_SERVICES)
+      await office.getByRole("textbox", { name: dashboardName(s.id, "en"), exact: true }).fill(String(OPENING[s.id] ?? 0));
+    await office.getByRole("button", { name: "Review numbers" }).click();
+    await expect(office.getByRole("heading", { name: "Check before saving" })).toBeVisible();
+    await office.getByRole("button", { name: "Save permanently" }).click();
 
     // Saving the setup is what admits the office to the form at all.
     await expect(office.getByRole("heading", { name: "Daily service entry" })).toBeVisible();
@@ -420,8 +417,8 @@ test.describe("the daily form shapes against a real backend", () => {
     expect(entry.received).toBe(12);
     expect(entry.amountPaise).toBe(125050);
     expect(entry.completed).toBe(0);
-    expect(entry.opening.service).toBe(11);
-    expect(entry.closing.service, "a payment must not move the queue").toBe(11);
+    expect(entry.opening.service).toBe(0);
+    expect(entry.closing.service, "a payment must not move the queue").toBe(0);
 
     // A second revenue entry, on a different revenue service, because the
     // reporting start date is today and the same service and date can only be
@@ -447,11 +444,11 @@ test.describe("the daily form shapes against a real backend", () => {
 
     // Neither opening moved, and neither moved the other: the deriver has no
     // term for revenue at all, so each service's queue is where the setup left it.
-    expect(second.opening.service).toBe(9);
-    expect(second.closing.service, "a payment must not move the queue").toBe(9);
+    expect(second.opening.service).toBe(0);
+    expect(second.closing.service, "a payment must not move the queue").toBe(0);
     const first = await storedEntry(office, 2, today);
-    expect(first.opening.service, "service 2 opening, after service 5 filed").toBe(11);
-    expect(first.closing.service, "service 2 closing, after service 5 filed").toBe(11);
+    expect(first.opening.service, "service 2 opening, after service 5 filed").toBe(0);
+    expect(first.closing.service, "service 2 closing, after service 5 filed").toBe(0);
   });
 
   test("the list offers ten services and no field work, and the server refuses it", async () => {
@@ -655,7 +652,6 @@ test.describe("the daily form shapes against a real backend", () => {
       ...DATE_AND_WARD,
       "Applications received",
       "Applications disposed",
-      "Amount Collected (₹)",
       "Remarks",
     ]);
     await expect(office.locator(".entry-panel [data-status]")).toHaveText("Submitted");
@@ -736,7 +732,6 @@ test.describe("the daily form shapes against a real backend", () => {
     await selectField(office, "Ward").selectOption("Ward 11");
     await numberField(office, "Applications received").fill("0");
     await numberField(office, "Applications disposed").fill("0");
-    await textField(office, "Amount Collected (₹)").fill("0");
     await submitEntry(office);
 
     const entry = await storedEntry(office, 28, today);
@@ -784,7 +779,7 @@ test.describe("the daily form shapes against a real backend", () => {
       .getByLabel("Service", { exact: true })
       .locator("option")
       .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean).map(Number));
-    expect(offered).toEqual([...DASHBOARD_IDS].sort((a, b) => a - b));
+    expect(offered).toEqual([...DASHBOARD_IDS]);
     await expect(anchalCard.getByRole("option", { name: "All 15 services" })).toHaveCount(1);
 
     const rows = await callApi<{ rows: Record<string, unknown>[] }>(
@@ -883,5 +878,26 @@ test.describe("the daily form shapes against a real backend", () => {
     expect(phone.overflowing.some(Boolean), "no table needs horizontal dragging at 375px").toBe(false);
     expect(phone.labelled, "every cell names its column for the card layout").toBe(true);
     await commissioner.setViewportSize({ width: 1600, height: 1000 });
+  });
+
+  // Applications take days to resolve, so a day may dispose of work that was pending before it. Last, because it
+  // moves the figures the dashboard test above adds up. Service 1 opened at 7 and received 9 today.
+  test("older pending work can be disposed today, up to everything that was pending", async () => {
+    await office.reload();
+    await expect(office.getByRole("heading", { name: "Daily service entry" })).toBeVisible();
+    await selectService(office, 1);
+    await office.getByRole("button", { name: "Edit entry" }).click();
+    await numberField(office, "Applications disposed").fill("17");
+    await textField(office, "Correction reason").fill("Older applications were also resolved today.");
+    await office.getByRole("button", { name: /Save correction/ }).click();
+    await expect(office.getByText("Disposed can be at most 16 (opening pending 7 + received 9)")).toBeVisible();
+
+    await numberField(office, "Applications disposed").fill("16");
+    await expect(office.locator("[data-closing] strong")).toHaveText("0");
+    await office.getByRole("button", { name: /Save correction/ }).click();
+    await expect(office.getByText("Entry saved. Dashboard updated.")).toBeVisible();
+    const entry = await storedEntry(office, 1, today);
+    expect(entry.completed).toBe(16);
+    expect(entry.closing.service).toBe(0);
   });
 });
