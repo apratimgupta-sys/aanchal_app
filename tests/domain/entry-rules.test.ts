@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { entryCrossFieldErrors, isCanonicalWard, WARD_MESSAGE } from "../../src/domain/entry-rules";
+import { runtimeText } from "../../src/client/i18n";
 import { WARD_MAX } from "../../src/domain/visit";
 import { applyActivity } from "../../src/domain/ledger";
 
@@ -13,22 +14,32 @@ describe("cross-field rules on a daily entry", () => {
   // Grass cutting (15) is work on the ground. Five sites can be cut without
   // five requests arriving first; the old rule made that unrecordable.
   it("lets work on the ground exceed what was requested", () => {
-    expect(entryCrossFieldErrors(15, { ...zero, completed: 5 })).toEqual({});
+    expect(entryCrossFieldErrors(15, { ...zero, completed: 5 }, 0)).toEqual({});
   });
 
-  it("still stops counter work finishing more than it received", () => {
-    expect(entryCrossFieldErrors(1, { ...zero, completed: 5 })).toEqual({
-      completed: "Completed cannot exceed received",
+  // Applications take days to resolve: older pending work may be disposed today.
+  it("lets counter work dispose of older pending work, up to all of it", () => {
+    expect(entryCrossFieldErrors(1, { ...zero, received: 5, completed: 55 }, 50)).toEqual({});
+  });
+
+  it("stops counter work disposing more than was pending, and says the limit", () => {
+    expect(entryCrossFieldErrors(1, { ...zero, received: 5, completed: 56 }, 50)).toEqual({
+      completed: "Disposed can be at most 55 (opening pending 50 + received 5)",
     });
   });
 
-  // counterRevenue collects both operands AND money: the rule must fire there
-  // (it is skipped on the revenue shape), and an amount must not disturb it.
-  it.each([1, 3, 4, 7])("stops service %i finishing more than it received, amount or not", (id) => {
-    expect(entryCrossFieldErrors(id, { ...zero, completed: 5, amountPaise: 50_000 })).toEqual({
-      completed: "Completed cannot exceed received",
-    });
-    expect(entryCrossFieldErrors(id, { ...zero, received: 5, completed: 5, amountPaise: 50_000 })).toEqual({});
+  it.each([1, 3, 4, 7])("service %i: an amount does not raise the limit", (id) => {
+    expect(entryCrossFieldErrors(id, { ...zero, completed: 5, amountPaise: 50_000 } as never, 4)).toHaveProperty("completed");
+    expect(entryCrossFieldErrors(id, { ...zero, completed: 5, amountPaise: 50_000 } as never, 5)).toEqual({});
+  });
+
+  it("the limit and the later-day refusal read plainly in both languages", () => {
+    const limit = "Disposed can be at most 55 (opening pending 50 + received 5)";
+    expect(runtimeText(limit, "en")).toBe(limit);
+    expect(runtimeText(limit, "hi")).toBe("निस्तारित अधिकतम 55 हो सकता है (प्रारंभिक लंबित 50 + प्राप्त 5)");
+    const later = "Invalid pending balance on 2026-10-03 (service 26)";
+    expect(runtimeText(later, "en")).toContain("below zero on 03-10-2026");
+    expect(runtimeText(later, "hi")).toContain("03-10-2026");
   });
 
   // Deleted with the rules they asserted, not weakened:
@@ -55,7 +66,7 @@ describe("cross-field rules on a daily entry", () => {
         complaintsResolved: 5,
         fieldReceived: 1,
         fieldCompleted: 4,
-      }),
+      }, 0),
     ).toEqual({});
   });
 });

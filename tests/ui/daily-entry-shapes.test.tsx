@@ -683,3 +683,29 @@ describe("the service list carries the six new names", () => {
       expect(within(list).getByText(name)).toBeTruthy();
   });
 });
+
+// Applications take days to resolve, so the office disposes of older pending work beside today's.
+describe("older pending work on the daily form", () => {
+  const fifty: Opening[] = [{ serviceId: 11, opening: { service: 50, complaints: 0, field: 0 } }];
+  const fill = async (user: ReturnType<typeof userEvent.setup>, received: string, disposed: string) => {
+    await user.selectOptions(screen.getByRole("combobox", { name: /^ward\b/i }), "Ward 24");
+    await user.type(screen.getByLabelText(/^received\b/i), received);
+    await user.type(screen.getByLabelText(/^disposed\b/i), disposed);
+    await submitEntry(user);
+  };
+
+  it("files more disposed than received when older work covers it", async () => {
+    const user = await renderFor(11, [], fifty);
+    expect(screen.getByText("Disposed may include this older work.")).toBeTruthy();
+    await fill(user, "5", "30");
+    const { input } = await sentOverTheWire("POST");
+    expect(input).toMatchObject({ received: 5, completed: 30 });
+  });
+
+  it("refuses more than was pending, with the limit beside the box, and sends nothing", async () => {
+    const user = await renderFor(11, [], fifty);
+    await fill(user, "5", "56");
+    expect(await screen.findByText("Disposed can be at most 55 (opening pending 50 + received 5)")).toBeTruthy();
+    expect(api.mock.calls.filter(([, method]) => method === "POST")).toHaveLength(0);
+  });
+});

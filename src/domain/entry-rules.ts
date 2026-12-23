@@ -24,11 +24,18 @@ export type EntryCounts = {
   fieldCompleted: number;
 };
 
+// Applications take days to resolve, so a day's disposals may include work that was already pending. The limit is
+// the opening pending plus the day's received. The words are the server's own (MonitoringRules.DisposedLimitMessage);
+// runtimeText translates them.
+export const disposedLimitMessage = (opening: number, received: number) =>
+  `Disposed can be at most ${opening + received} (opening pending ${opening} + received ${received})`;
+
 // Cross-field rules, keyed by the field that should show the message. Mirrors
-// MonitoringRules.ValidateEntry on the server, which is authoritative.
+// MonitoringRules.Derive and ValidateEntry on the server, which is authoritative.
 export function entryCrossFieldErrors(
   serviceId: number,
   value: EntryCounts,
+  openingPending: number,
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   // Each rule applies only where the shape collects both of its operands.
@@ -36,8 +43,8 @@ export function entryCrossFieldErrors(
   // is not a queue (a crew can cut grass with no request behind it) and a
   // payment completes nothing — and the three rules on retired fields never
   // apply, because no shape asks for either side of them.
-  if (collects(serviceId, "completed", "received") && value.completed > value.received)
-    errors.completed = "Completed cannot exceed received";
+  if (collects(serviceId, "completed", "received") && value.completed > openingPending + value.received)
+    errors.completed = disposedLimitMessage(openingPending, value.received);
   if (collects(serviceId, "slaWithinTime", "completed") && value.slaWithinTime > value.completed)
     errors.slaWithinTime = "Within-SLA completions cannot exceed completed";
   if (

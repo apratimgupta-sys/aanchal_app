@@ -66,8 +66,8 @@ export default function AnchalSection({ onStamp }: { onStamp?: (stamp: string) =
       range={range}
       title={t("Anchal-wise performance", "अंचलवार प्रदर्शन")}
       subtitle={t(
-        "What each Anchal received, disposed and collected",
-        "प्रत्येक अंचल में क्या प्राप्त हुआ, क्या निस्तारित हुआ और कितना संग्रह हुआ",
+        "What each Anchal received, disposed and collected. Disposal % passes 100 when older pending work is cleared.",
+        "प्रत्येक अंचल में क्या प्राप्त हुआ, क्या निस्तारित हुआ और कितना संग्रह हुआ। पुराना लंबित कार्य निपटाने पर निस्तारण % 100 से अधिक हो सकता है।",
       )}
       filters={
         <>

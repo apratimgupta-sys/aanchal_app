@@ -165,12 +165,12 @@ const baseEntrySchema = z.looseObject({
 // entry in a table that could be forgotten.
 // The cross-field rules depend on what the service collects too, so the schema
 // is not shared.
-const schemaForService = (serviceId: number) => {
+const schemaForService = (serviceId: number, openingPending: number) => {
   const shown = shownKeys(serviceId);
   const required = Object.fromEntries([...shown].map((k) => [k, countField]));
   return baseEntrySchema.extend(required).superRefine((value, ctx) => {
     for (const [path, message] of Object.entries(
-      entryCrossFieldErrors(serviceId, countsOf(value)),
+      entryCrossFieldErrors(serviceId, countsOf(value), openingPending),
     ))
       // A rule on a hidden field cannot be acted on and must not block a save.
       if (shown.has(path)) ctx.addIssue({ code: "custom", path: [path], message });
@@ -619,6 +619,14 @@ export default function DailyEntry({
             <div data-opening="" className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-[7px] bg-muted px-4 py-3 text-[13.5px] ${leadingBody}`}>
               <span className="text-muted-foreground">{t("Opening pending", "प्रारंभिक लंबित")}</span>
               <strong className="font-mono font-semibold tabular-nums">{opening.service}</strong>
+              {opening.service > 0 && (
+                <span className={`basis-full text-xs ${leadingHelp} text-muted-foreground`}>
+                  {t(
+                    "Disposed may include this older work.",
+                    "निस्तारित में यह पुराना कार्य भी शामिल किया जा सकता है।",
+                  )}
+                </span>
+              )}
             </div>
           )}
           {parentOf(formServiceId) !== undefined && (
@@ -685,7 +693,7 @@ export default function DailyEntry({
               setFields({});
               setUnhandled([]);
               try {
-                const checked = schemaForService(input.serviceId).safeParse(input);
+                const checked = schemaForService(input.serviceId, opening.service).safeParse(input);
                 if (!checked.success) {
                   const shown = fieldKeys(input.serviceId);
                   const hasAField = (key: string) =>

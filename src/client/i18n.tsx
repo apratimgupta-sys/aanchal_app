@@ -28,7 +28,6 @@ const runtimeHindi: Record<string, string> = {
   "This request identifier was already used for different data": "यह अनुरोध पहचानकर्ता पहले अलग डेटा के लिए उपयोग हो चुका है",
   "Enter a number of 0 or more": "0 या उससे अधिक संख्या दर्ज करें",
   "Enter a number up to 1,000,000,000": "अधिकतम 1,000,000,000 तक संख्या दर्ज करें",
-  "Completed cannot exceed received": "निस्तारित प्राप्त से अधिक नहीं हो सकते",
   "Resolved complaints cannot exceed received": "निस्तारित शिकायतें प्राप्त शिकायतों से अधिक नहीं हो सकतीं",
   "Completed field tasks cannot exceed received": "पूर्ण क्षेत्रीय कार्य प्राप्त कार्यों से अधिक नहीं हो सकते",
   // New server literal, from MonitoringRules.ValidateEntry. It reaches the
@@ -142,11 +141,21 @@ const runtimeHindi: Record<string, string> = {
   "Only field-work activities are recorded as visits": "केवल क्षेत्रीय कार्य की गतिविधियाँ निरीक्षण के रूप में दर्ज होती हैं",
 };
 export function runtimeText(text: string, lang: Lang) {
-  if (lang === "en") return text;
+  // MonitoringRules.Derive: a save that would leave another day's pending below zero. The server names the day and
+  // the service id; the clerk needs the day and what to do, in either language.
   const invalid = text.match(
-    /^Invalid pending balance on (\d{4}-\d{2}-\d{2}) \(service (\d+)\)$/,
+    /^Invalid pending balance on (\d{4})-(\d{2})-(\d{2}) \(service \d+\)$/,
   );
-  if (invalid)
-    return `${invalid[1]} को सेवा ${invalid[2]} का लंबित शेष ऋणात्मक होगा`;
+  if (invalid) {
+    const day = `${invalid[3]}-${invalid[2]}-${invalid[1]}`;
+    return lang === "hi"
+      ? `इससे ${day} को लंबित कार्य शून्य से कम हो जाएगा। निस्तारित संख्या घटाएँ, या पहले ${day} की प्रविष्टि सुधारें।`
+      : `This would leave pending work below zero on ${day}. Lower the disposed number, or correct the entry for ${day} first.`;
+  }
+  if (lang === "en") return text;
+  // MonitoringRules.DisposedLimitMessage and disposedLimitMessage in src/domain/entry-rules.ts.
+  const limit = text.match(/^Disposed can be at most (\d+) \(opening pending (\d+) \+ received (\d+)\)$/);
+  if (limit)
+    return `निस्तारित अधिकतम ${limit[1]} हो सकता है (प्रारंभिक लंबित ${limit[2]} + प्राप्त ${limit[3]})`;
   return runtimeHindi[text] ?? text;
 }

@@ -66,8 +66,8 @@ export default function ServiceSection() {
       range={range}
       title={t("Service-wise progress", "सेवावार प्रगति")}
       subtitle={t(
-        `The ${n} daily services. A blank means the service does not record that figure.`,
-        `${n} दैनिक सेवाएँ। खाली स्थान का अर्थ है कि वह सेवा यह आंकड़ा दर्ज नहीं करती।`,
+        `The ${n} daily services. A blank means the service does not record that figure. Disposal % passes 100 when older pending work is cleared.`,
+        `${n} दैनिक सेवाएँ। खाली स्थान का अर्थ है कि वह सेवा यह आंकड़ा दर्ज नहीं करती। पुराना लंबित कार्य निपटाने पर निस्तारण % 100 से अधिक हो सकता है।`,
       )}
       filters={
         <>
