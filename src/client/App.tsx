@@ -177,18 +177,12 @@ export default function App() {
             {text("Loading office setup…", "कार्यालय सेटअप लोड हो रहा है…")}
           </p>
         </main>
-      ) : session.role === "office" && !setup ? (
-        <main id="main-content" tabIndex={-1} className={mainFrame}>
-          {pathname === "/office/setup" && (
-            <Suspense fallback={pageFallback}><InitialSetup onSaved={() => void refresh()} /></Suspense>
-          )}
-        </main>
       ) : (
         <AppShell
           role={session.role}
           account={session.role === "commissioner" ? text("Commissioner", "आयुक्त") : session.role === "rolemanager" ? text("Role manager", "भूमिका प्रबंधक") : session.role === "officer" ? `${session.officer?.name ?? ""} · ${text("Anchal", "अंचल")} ${session.officer?.homeOfficeId ?? ""}` : `${text("Anchal", "अंचल")} ${session.officeId}`}
           pathname={pathname}
-          items={session.role === "commissioner" ? commissionerNav({ dashboard: text("Commissioner dashboard", "आयुक्त डैशबोर्ड"), visits: text("Field visits", "क्षेत्रीय निरीक्षण") }) : session.role === "rolemanager" ? roleManagerNav({ users: text("User administration", "उपयोगकर्ता प्रबंधन") }) : session.role === "officer" ? officerNav({ visit: text("Record a visit", "निरीक्षण दर्ज करें"), mine: text("My visits", "मेरे निरीक्षण") }) : officeNav({ today: text("Today’s Entry", "आज की प्रविष्टि"), backdate: text("Backdate Entry", "पिछली तिथि की प्रविष्टि") })}
+          items={session.role === "commissioner" ? commissionerNav({ dashboard: text("Commissioner dashboard", "आयुक्त डैशबोर्ड"), visits: text("Field visits", "क्षेत्रीय निरीक्षण") }) : session.role === "rolemanager" ? roleManagerNav({ users: text("User administration", "उपयोगकर्ता प्रबंधन") }) : session.role === "officer" ? officerNav({ visit: text("Record a visit", "निरीक्षण दर्ज करें"), mine: text("My visits", "मेरे निरीक्षण") }) : !setup ? [] : officeNav({ today: text("Today’s Entry", "आज की प्रविष्टि"), backdate: text("Backdate Entry", "पिछली तिथि की प्रविष्टि") })}
           onNavigate={(path) => navigate(path)}
           onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
           onSignOut={async () => {
@@ -209,12 +203,20 @@ export default function App() {
               <Officers />
             ) : session.role === "officer" ? (
               <OfficerPages pathname={pathname} officer={session.officer!} />
+            ) : !setup ? (
+              pathname === "/office/setup" && (
+                <InitialBalances
+                  officeId={session.officeId!}
+                  onSaved={() => void refresh()}
+                  onDirtyChange={setEntryDirty}
+                />
+              )
             ) : (
               <DailyEntry
                 key={entryReset}
                 officeId={session.officeId!}
                 mode={pathname === "/office/backdate" ? "backdate" : "today"}
-                startDate={setup!.startDate}
+                startDate={setup.startDate}
                 onDirtyChange={setEntryDirty}
                 preserveDraftSignal={preserveDraftSignal}
                 onContinueDraftInBackdate={() =>
@@ -240,8 +242,4 @@ function OfficerPages({
     return <FieldVisit officer={officer} today={indiaToday()} />;
   // An unknown officer route renders nothing; the shell's own <main> is already there.
   return null;
-}
-
-function InitialSetup({ onSaved }: { onSaved: () => void }) {
-  return <InitialBalances onSaved={onSaved} />;
 }

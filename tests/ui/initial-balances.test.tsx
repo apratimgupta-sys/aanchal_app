@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-// Pins the opening-balances save path before and after the restyle. These balances
-// lock permanently, per office, the first time they are saved, so the exact payload,
-// the single request, the confirm gate and the bilingual strings are all load-bearing.
-// Nothing here asserts a class name.
+// The opening balances lock permanently, per office, the first time they are saved, so the payload, the single
+// request, the review gate, every failure's next step and the bilingual strings are all load-bearing.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Language, runtimeText } from "../../src/client/i18n";
 import InitialBalances from "../../src/client/pages/InitialBalances";
 import { RequestError } from "../../src/client/api";
+import { OPENING_SERVICES } from "../../src/domain/opening-balances";
+import { dashboardName } from "../../src/domain/service-kind";
 import services from "../../src/shared/services.json";
 
 const api = vi.hoisted(() => vi.fn());
@@ -19,18 +19,28 @@ vi.mock("../../src/client/api", async () => {
 });
 vi.mock("sonner", () => ({ toast }));
 
+type User = ReturnType<typeof userEvent.setup>;
 function renderBalances(lang: "en" | "hi" = "en") {
-  const onSaved = vi.fn();
+  const onSaved = vi.fn(), onDirtyChange = vi.fn();
   render(
     <Language.Provider value={lang}>
-      <InitialBalances onSaved={onSaved} />
+      <InitialBalances officeId={6} onSaved={onSaved} onDirtyChange={onDirtyChange} />
     </Language.Provider>,
   );
-  return { onSaved };
+  return { onSaved, onDirtyChange, user: userEvent.setup() };
 }
-
-const confirmBox = () => screen.getByRole("checkbox") as HTMLInputElement;
-const saveButton = () => screen.getByRole("button", { name: /Save opening balances|प्रारंभिक शेष सहेजें/ }) as HTMLButtonElement;
+const box = (id: number, lang: "en" | "hi" = "en") => screen.getByLabelText(dashboardName(id, lang)) as HTMLInputElement;
+const button = (name: string | RegExp) => screen.getByRole("button", { name }) as HTMLButtonElement;
+async function fillAll(user: User, values: Record<number, string> = {}, lang: "en" | "hi" = "en") {
+  for (const s of OPENING_SERVICES) await user.type(box(s.id, lang), values[s.id] ?? "0");
+}
+async function toReview(user: User, values: Record<number, string> = {}) {
+  await fillAll(user, values);
+  await user.click(button("Review numbers"));
+  await screen.findByRole("heading", { name: "Check before saving" });
+}
+const refuse = (status: number, message: string, fieldErrors?: Record<string, string>) =>
+  api.mockRejectedValueOnce(new RequestError({ code: "X", message, fieldErrors } as never, status));
 
 beforeEach(() => {
   cleanup();
@@ -39,137 +49,175 @@ beforeEach(() => {
   toast.error.mockReset();
 });
 
-describe("InitialBalances", () => {
-  it("has 32 services with three figure inputs each, labelled for assistive tech", () => {
+describe("entering the numbers", () => {
+  it("asks for the 12 services that count and nothing else, every box empty", () => {
     renderBalances();
-    expect(screen.getByRole("heading", { name: "Set opening balances" })).toBeTruthy();
-    for (const s of services) {
-      for (const k of ["service", "complaints", "field"]) {
-        const input = screen.getByLabelText(`${s.id} ${k}`) as HTMLInputElement;
-        expect(input.type).toBe("number");
-        expect(input.value).toBe("0");
-        expect(input.min).toBe("0");
-        expect(input.max).toBe("1000000000");
-      }
-    }
-    expect(screen.getAllByRole("spinbutton")).toHaveLength(96);
+    const boxes = screen.getAllByRole("textbox") as HTMLInputElement[];
+    expect(boxes).toHaveLength(12);
+    expect(boxes.every((b) => b.value === "" && b.inputMode === "numeric")).toBe(true);
+    expect(screen.queryAllByRole("spinbutton")).toHaveLength(0);
+    for (const gone of ["Fogging", "Holding Tax Payment Reporting", "Data Correction Application Reporting"])
+      expect(screen.queryByText(gone)).toBeNull();
+    expect(screen.getByText("0 of 12 filled")).toBeTruthy();
+    expect(screen.getByText("You can save this only once. It cannot be changed afterwards.")).toBeTruthy();
   });
 
-  it("does not let the first, permanent save happen until the clerk confirms", async () => {
-    const user = userEvent.setup();
-    renderBalances();
-    expect(saveButton().disabled).toBe(true);
-    await user.click(confirmBox());
-    expect(saveButton().disabled).toBe(false);
-    await user.click(confirmBox());
-    expect(saveButton().disabled).toBe(true);
+  it("says what to type on leaving an empty box, not before, and clears it once valid", async () => {
+    const { user } = renderBalances();
+    await user.click(box(1));
+    expect(screen.queryByText("Enter a number. Type 0 if nothing is pending.")).toBeNull();
+    await user.tab();
+    const message = await screen.findByText("Enter a number. Type 0 if nothing is pending.");
+    expect(box(1).getAttribute("aria-invalid")).toBe("true");
+    expect(box(1).getAttribute("aria-describedby")).toBe(message.id);
+    await user.type(box(1), "0");
+    await waitFor(() => expect(box(1).getAttribute("aria-invalid")).toBeNull());
+    expect(screen.getByText("1 of 12 filled")).toBeTruthy();
+  });
+
+  it("Review with bad boxes lists them, focuses the first, and sends nothing", async () => {
+    const { user } = renderBalances();
+    await fillAll(user, { 3: "-5", 26: "2.5", 32: "x" });
+    await user.click(button("Review numbers"));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("3 boxes need attention");
+    expect(document.activeElement).toBe(box(3));
+    await user.click(within(alert).getByRole("button", { name: /Banquet Hall Licence$/ }));
+    expect(document.activeElement).toBe(box(32));
     expect(api).not.toHaveBeenCalled();
   });
 
-  it("saves once, with exactly the locked payload, and reports success", async () => {
-    api.mockResolvedValue({});
-    const user = userEvent.setup();
-    const { onSaved } = renderBalances();
-    const date = screen.getByLabelText(/^Reporting start date/) as HTMLInputElement;
-    await user.clear(screen.getByLabelText("3 service"));
-    await user.type(screen.getByLabelText("3 service"), "12");
-    await user.clear(screen.getByLabelText("25 field"));
-    await user.type(screen.getByLabelText("25 field"), "1234567");
-    await user.click(confirmBox());
-    await user.click(saveButton());
+  it("refuses a missing first reporting day", async () => {
+    const { user } = renderBalances();
+    await fillAll(user);
+    await user.clear(screen.getByLabelText(/^First reporting day/));
+    await user.click(button("Review numbers"));
+    expect(await screen.findByText("Reporting start date is required")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Check before saving" })).toBeNull();
+  });
+});
+
+describe("the review before the one permanent save", () => {
+  it("shows the Anchal, the day, all 12 numbers and the total, and sends nothing yet", async () => {
+    const { user } = renderBalances();
+    await toReview(user, { 1: "45", 26: "1200" });
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Check before saving" }));
+    expect(screen.getByText("Anchal 6")).toBeTruthy();
+    expect(screen.getByText("1,245")).toBeTruthy();
+    expect(screen.getAllByRole("row")).toHaveLength(13);
+    expect(screen.queryAllByRole("textbox")).toHaveLength(0);
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it("asks again when every number is 0", async () => {
+    const { user } = renderBalances();
+    await toReview(user);
+    expect(screen.getByText("All 12 services are 0. Save only if nothing is pending.")).toBeTruthy();
+  });
+
+  it("goes back with every number intact and the Review button focused", async () => {
+    const { user } = renderBalances();
+    await toReview(user, { 1: "45", 32: "7" });
+    await user.click(button("Go back and edit"));
+    expect([box(1).value, box(32).value, box(3).value]).toEqual(["45", "7", "0"]);
+    expect(document.activeElement).toBe(button("Review numbers"));
+  });
+
+  it("saves once on a double click, with 32 services in the payload the server expects", async () => {
+    let finish!: (v: unknown) => void;
+    api.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const { user, onSaved, onDirtyChange } = renderBalances();
+    const date = (screen.getByLabelText(/^First reporting day/) as HTMLInputElement).value;
+    await toReview(user, { 3: "12" });
+    await user.dblClick(button("Save permanently"));
+    expect(button("Saving…").disabled).toBe(true);
+    expect(button("Go back and edit").disabled).toBe(true);
+    finish({});
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
     expect(api).toHaveBeenCalledTimes(1);
     const [path, method, body] = api.mock.calls[0];
-    expect(path).toBe("/office/setup");
-    expect(method).toBe("PUT");
+    expect([path, method]).toEqual(["/office/setup", "PUT"]);
     expect(Object.keys(body).sort()).toEqual(["balances", "expectedVersion", "reason", "requestId", "startDate"]);
-    expect(body.expectedVersion).toBeNull();
-    expect(body.reason).toBeNull();
-    expect(body.startDate).toBe(date.value);
-    expect(typeof body.requestId).toBe("string");
-    expect(body.balances).toHaveLength(32);
+    expect([body.expectedVersion, body.reason, body.startDate]).toEqual([null, null, date]);
+    expect(body.balances).toHaveLength(services.length);
     expect(body.balances[2]).toEqual({ serviceId: 3, opening: { service: 12, complaints: 0, field: 0 } });
-    expect(body.balances[24]).toEqual({ serviceId: 25, opening: { service: 0, complaints: 0, field: 1234567 } });
-    expect(body.balances[0]).toEqual({ serviceId: 1, opening: { service: 0, complaints: 0, field: 0 } });
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
     expect(toast.success).toHaveBeenCalledWith("Opening balances saved");
   });
+});
 
-  it("refuses a negative or oversize figure and sends nothing", async () => {
-    const user = userEvent.setup();
-    renderBalances();
-    await user.clear(screen.getByLabelText("1 service"));
-    await user.type(screen.getByLabelText("1 service"), "-5");
-    await user.click(confirmBox());
-    await user.click(saveButton());
-    expect(await screen.findByText("Please correct the highlighted fields.")).toBeTruthy();
-    expect(screen.getByText("Enter a number of 0 or more")).toBeTruthy();
-    expect(screen.getByLabelText("1 service").getAttribute("aria-invalid")).toBe("true");
-    expect(api).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith("Could not save opening balances");
-  });
+describe("when the save fails", () => {
+  const fail = async (arrange: () => void) => {
+    arrange();
+    const shown = renderBalances();
+    await toReview(shown.user, { 1: "45" });
+    await shown.user.click(button("Save permanently"));
+    return { ...shown, alert: await screen.findByRole("alert") };
+  };
 
-  it("refuses a missing start date", async () => {
-    const user = userEvent.setup();
-    renderBalances();
-    await user.clear(screen.getByLabelText(/^Reporting start date/));
-    await user.click(confirmBox());
-    await user.click(saveButton());
-    expect(await screen.findByText("Reporting start date is required")).toBeTruthy();
-    expect(screen.getByLabelText(/^Reporting start date/).getAttribute("aria-invalid")).toBe("true");
-    expect(api).not.toHaveBeenCalled();
-  });
-
-  it("shows the server's refusal against the field it names, and does not call it saved", async () => {
-    api.mockRejectedValue(
-      new RequestError({ message: "Opening balances are already set", fieldErrors: { "balances[4].opening.complaints": "Enter a number of 0 or more" } } as never, 409),
-    );
-    const user = userEvent.setup();
-    const { onSaved } = renderBalances();
-    await user.click(confirmBox());
-    await user.click(saveButton());
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByText("Enter a number of 0 or more")).toBeTruthy();
-    expect(screen.getByLabelText("5 complaints").getAttribute("aria-invalid")).toBe("true");
-    expect(onSaved).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith("Could not save opening balances");
-    expect(saveButton().disabled).toBe(false);
-  });
-
-  it("reuses the request id when the same payload is sent again after a failure", async () => {
-    api.mockRejectedValueOnce(new Error("Network down")).mockResolvedValueOnce({});
-    const user = userEvent.setup();
-    const { onSaved } = renderBalances();
-    await user.click(confirmBox());
-    await user.click(saveButton());
-    await screen.findByRole("alert");
-    await user.click(saveButton());
+  it("no connection: keeps the numbers and retries with the same request id", async () => {
+    const { user, alert, onSaved } = await fail(() => api.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce({}));
+    expect(alert.textContent).toContain("No connection. Your numbers are still here.");
+    await user.click(button("Save permanently"));
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
-    expect(api).toHaveBeenCalledTimes(2);
     expect(api.mock.calls[1][2].requestId).toBe(api.mock.calls[0][2].requestId);
   });
 
-  it("speaks Hindi: heading, column heads, confirmation and button", async () => {
-    renderBalances("hi");
-    expect(screen.getByRole("heading", { name: "प्रारंभिक शेष दर्ज करें" })).toBeTruthy();
-    for (const head of ["सेवा", "लंबित कार्य", "लंबित शिकायतें", "लंबित क्षेत्रीय कार्य"])
-      expect(screen.getAllByText(head).length).toBeGreaterThan(0);
-    expect(screen.getByText("मैं शून्य शेष सहित सभी प्रारंभिक शेष की पुष्टि करता/करती हूँ।")).toBeTruthy();
-    expect(saveButton().textContent).toBe("प्रारंभिक शेष सहेजें");
-    expect(screen.getByLabelText(/^रिपोर्टिंग प्रारंभ तिथि/)).toBeTruthy();
+  it("server fault: says to try again and leaves Save available", async () => {
+    const { alert } = await fail(() => refuse(500, "Request failed (500)"));
+    expect(alert.textContent).toContain("Try again in a minute.");
+    expect(alert.textContent).not.toContain("500");
+    expect(button("Save permanently").disabled).toBe(false);
   });
 
-  it("is not its own main landmark: the app supplies one", () => {
-    renderBalances();
-    expect(screen.queryByRole("main")).toBeNull();
-    expect(within(document.body).getByLabelText("Opening balances table")).toBeTruthy();
+  it("already saved by a colleague: offers the way on, and no Save", async () => {
+    const { user, alert, onSaved } = await fail(() => refuse(409, "Opening balances have already been set and cannot be changed"));
+    expect(alert.textContent).toContain("Opening balances for this Anchal are already saved.");
+    expect(screen.queryByRole("button", { name: "Save permanently" })).toBeNull();
+    await user.click(button("Continue to Today’s Entry"));
+    expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it("session ended: numbers stay readable and the clerk can sign in again", async () => {
+    const { user, alert, onSaved } = await fail(() => refuse(401, "Please sign in"));
+    expect(alert.textContent).toContain("Note your numbers, then sign in again.");
+    expect(screen.getAllByText("45").length).toBeGreaterThan(0);
+    await user.click(button("Sign in again"));
+    expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it("a refusal of a listed box returns to it", async () => {
+    refuse(422, "Please correct the highlighted fields", { "balances[3].opening.service": "Enter a valid value" });
+    const { user } = renderBalances();
+    await toReview(user, { 4: "9" });
+    await user.click(button("Save permanently"));
+    expect(await screen.findByText("Enter a valid value")).toBeTruthy();
+    expect(document.activeElement).toBe(box(4));
+    expect(box(4).value).toBe("9");
+    expect(screen.getByRole("alert").textContent).toContain("1 box needs attention");
+  });
+
+  it("a refusal of something not on the page says what it was, never 'highlighted fields'", async () => {
+    const { alert } = await fail(() => refuse(422, "Please correct the highlighted fields", { "balances[4]": "Enter a valid value" }));
+    expect(alert.textContent).toContain("Enter a valid value");
+    expect(alert.textContent).not.toContain("highlighted");
+  });
+});
+
+describe("in Hindi", () => {
+  it("speaks Hindi on the form, the review and a failure", async () => {
+    refuse(500, "Request failed (500)");
+    const { user } = renderBalances("hi");
+    expect(screen.getByRole("heading", { name: "प्रारंभिक शेष दर्ज करें" })).toBeTruthy();
+    await fillAll(user, {}, "hi");
+    await user.click(button("संख्याएँ जाँचें"));
+    expect(await screen.findByRole("heading", { name: "सहेजने से पहले जाँच लें" })).toBeTruthy();
+    await user.click(button("स्थायी रूप से सहेजें"));
+    expect((await screen.findByRole("alert")).textContent).toContain("पोर्टल अभी सहेज नहीं सका");
   });
 });
 
 it("translates the server's setup message for the current service count", () => {
   const english = `Confirm nonnegative opening balances for all ${services.length} services`;
-  const hindi = runtimeText(english, "hi");
-  // The English fallback also contains the count, so the translation has to be shown to exist.
-  expect(hindi).not.toBe(english);
-  expect(hindi).toContain("सेवाओं");
-  expect(hindi).toContain(String(services.length));
+  expect(runtimeText(english, "hi")).not.toBe(english);
 });

@@ -176,13 +176,15 @@ const notice = cva(`rounded-[7px] border border-l-4 px-4 py-3 text-[13.5px] ${le
     tone: {
       error: "border-destructive/35 border-l-destructive bg-destructive/[0.07]",
       success: "border-success/35 border-l-success bg-success/[0.08]",
+      // Something to know before acting, not something that went wrong.
+      caution: "border-warning/30 border-l-warning bg-warning-foreground",
     },
   },
 });
 
 export function Notice({ children, className, role = "alert", ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...props} role={role} className={notice({ tone: role === "status" ? "success" : "error" })}>
+    <div {...props} role={role} className={notice({ tone: role === "status" ? "success" : role === "note" ? "caution" : "error" })}>
       <div className={className}>{children}</div>
     </div>
   );

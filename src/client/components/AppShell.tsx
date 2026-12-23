@@ -115,9 +115,13 @@ export function AppShell({
         <header className="hidden items-center gap-6 border-b border-border bg-card px-8 py-[14px] lg:sticky lg:top-0 lg:z-20 lg:flex">
           {brand(t("Anchal Office Monitoring", "अंचल कार्यालय निगरानी"))}
           {/* Scrolls rather than overlapping the actions if long Hindi labels run out of room; p-1 keeps the focus outline from being clipped. */}
-          <nav aria-label={navLabel} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1">
-            {navButtons}
-          </nav>
+          {items.length > 0 ? (
+            <nav aria-label={navLabel} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1">
+              {navButtons}
+            </nav>
+          ) : (
+            <div className="flex-1" />
+          )}
           <div className="flex shrink-0 items-center gap-2">
             <span className="px-2 text-[13px] text-muted-foreground">{account}</span>
             <Button variant="outline" onClick={onLanguageToggle}>{languageLabel}</Button>
@@ -162,9 +166,11 @@ export function AppShell({
           <div className="rounded-[7px] border border-border bg-muted px-3 py-2.5 text-[13px] font-semibold text-muted-foreground [overflow-wrap:anywhere]">
             {account}
           </div>
-          <nav aria-label={navLabel} className="grid gap-1">
-            {navButtons}
-          </nav>
+          {items.length > 0 && (
+            <nav aria-label={navLabel} className="grid gap-1">
+              {navButtons}
+            </nav>
+          )}
           <div className="mt-auto grid gap-1 border-t border-border pt-4">
             <button className={navItem(false)} onClick={onLanguageToggle}>
               <Languages aria-hidden="true" className="size-[18px] shrink-0" />

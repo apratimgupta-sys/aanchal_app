@@ -26,6 +26,17 @@ const runtimeHindi: Record<string, string> = {
   [`Shorten this to ${fieldVisitBounds.textAreaMax} characters or fewer`]: `इसे अधिकतम ${fieldVisitBounds.textAreaMax} अक्षर तक छोटा करें`,
   // The 409 a double-tapped submit on an edited payload draws (pre-existing, no key until now).
   "This request identifier was already used for different data": "यह अनुरोध पहचानकर्ता पहले अलग डेटा के लिए उपयोग हो चुका है",
+  // The opening-balances screen (parsePending, setupFailure). Drafted, not settled; waits on RMC's reviewer.
+  "Enter a number. Type 0 if nothing is pending.": "संख्या लिखें। कुछ लंबित न हो तो 0 लिखें।",
+  "Use digits only, for example 25": "केवल अंक लिखें, जैसे 25",
+  "No connection. Your numbers are still here. Check the internet and press Save again.":
+    "इंटरनेट नहीं है। आपकी संख्याएँ सुरक्षित हैं। इंटरनेट जाँचकर फिर सहेजें।",
+  "Your session has ended. Note your numbers, then sign in again.":
+    "आपका सत्र समाप्त हो गया है। संख्याएँ लिख लें, फिर दोबारा लॉगिन करें।",
+  "Opening balances for this Anchal are already saved.":
+    "इस अंचल के प्रारंभिक शेष पहले ही सहेजे जा चुके हैं।",
+  "The portal could not save just now. Your numbers are still here. Try again in a minute.":
+    "पोर्टल अभी सहेज नहीं सका। आपकी संख्याएँ सुरक्षित हैं। एक मिनट बाद फिर प्रयास करें।",
   "Enter a number of 0 or more": "0 या उससे अधिक संख्या दर्ज करें",
   "Enter a number up to 1,000,000,000": "अधिकतम 1,000,000,000 तक संख्या दर्ज करें",
   "Resolved complaints cannot exceed received": "निस्तारित शिकायतें प्राप्त शिकायतों से अधिक नहीं हो सकतीं",

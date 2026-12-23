@@ -24,22 +24,18 @@ describe("normalizeFieldErrors", () => {
 });
 
 describe("setupErrorTarget", () => {
-  it("maps the start date error to the date field", () => {
+  it("maps the start date", () => {
     expect(setupErrorTarget("startDate")).toBe("date");
   });
 
-  it("maps balance paths to the matching table cell", () => {
-    expect(setupErrorTarget("balances[0].opening.service")).toBe(
-      "balances.0.opening.service",
-    );
-    expect(setupErrorTarget("balances[24].opening.field")).toBe(
-      "balances.24.opening.field",
-    );
+  it("maps a row of the service master to the box the screen shows for it", () => {
+    expect(setupErrorTarget("balances[0].opening.service")).toBe("pending.0");
+    expect(setupErrorTarget("balances[3].opening.service")).toBe("pending.2");
+    expect(setupErrorTarget("balances[25].opening.service")).toBe("pending.3");
   });
 
-  it("ignores keys that do not belong to a visible field", () => {
-    expect(setupErrorTarget("body")).toBeNull();
-    expect(setupErrorTarget("balances")).toBeNull();
-    expect(setupErrorTarget("balances[1].opening.other")).toBeNull();
+  it("returns null for a row or figure the screen does not show", () => {
+    for (const key of ["balances[4].opening.service", "balances[0].opening.complaints", "balances[99].opening.service", "body", "balances"])
+      expect(setupErrorTarget(key)).toBeNull();
   });
 });

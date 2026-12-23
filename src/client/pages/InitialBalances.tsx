@@ -1,104 +1,197 @@
-import { Button, Field, FieldError, Input, Notice, Panel, Table, Td, Th, cardTable, cardTableWrap, cardTitle, leadingBody, leadingHeading, leadingHelp, useScrollRegion } from "../ui";
-import { useState, useContext, useRef } from "react";
-import { useForm, type Path } from "react-hook-form";
+import { useContext, useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { Button, Field, FieldError, Input, Notice, Panel, Table, Td, Th, cardTable, cardTableWrap, cardTitle, leadingBody, leadingHeading, leadingHelp, useScrollRegion } from "../ui";
 import { mutationIntent, type MutationIntent } from "../mutation";
-import services from "../../shared/services.json";
 import { todayIST } from "../../domain/ledger";
+import { displayNumber } from "../../domain/daily-entry-order";
+import { dashboardName } from "../../domain/service-kind";
+import { OPENING_SERVICES, fullBalances, parsePending } from "../../domain/opening-balances";
 import { api, RequestError } from "../api";
 import { setupErrorTarget } from "../field-errors";
+import { setupFailure, type SetupFailure } from "../setup-failure";
 import { Language, useText, runtimeText } from "../i18n";
+import OpeningReview from "./OpeningReview";
+
 const validCalendarDate = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
   new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
-const balanceNumber = z
-  .number({ message: "Enter a whole number from 0 to 1,000,000,000" })
-  .int("Enter a whole number")
-  .min(0, "Enter a number of 0 or more")
-  .max(1_000_000_000, "Enter a number up to 1,000,000,000");
 export const balanceSchema = z.object({
   date: z
     .string()
     .min(1, "Reporting start date is required")
     .refine((value) => value === "" || validCalendarDate(value), "Enter a valid date")
     .refine((value) => !validCalendarDate(value) || value <= todayIST(), "Reporting start date cannot be in the future"),
-  confirmed: z.boolean().refine((value) => value, "Please confirm the opening balances"),
-  balances: z.array(z.object({
-    serviceId: z.number(),
-    opening: z.object({
-      service: balanceNumber,
-      complaints: balanceNumber,
-      field: balanceNumber,
-    }),
-  })).length(services.length),
+  pending: z
+    .array(z.string().superRefine((raw, ctx) => {
+      const read = parsePending(raw);
+      if ("error" in read) ctx.addIssue({ code: "custom", message: read.error });
+    }))
+    .length(OPENING_SERVICES.length),
 });
 type BalanceForm = z.infer<typeof balanceSchema>;
-export default function InitialBalances({ onSaved }: { onSaved: () => void }) {
+type Reviewed = { startDate: string; pending: ReadonlyMap<number, number> };
+
+// These numbers are saved once per Anchal and cannot be changed in the portal, so the page is built to stop a wrong
+// one: boxes start empty (a 0 is always typed on purpose), they are text boxes (a mouse wheel cannot alter them), and
+// the save is behind a review of everything that will be stored.
+export default function InitialBalances({ officeId, onSaved, onDirtyChange }: {
+  officeId: number;
+  onSaved: () => void;
+  onDirtyChange: (dirty: boolean) => void;
+}) {
   const t = useText(),
     lang = useContext(Language),
     scrollRegion = useScrollRegion();
   const intent = useRef<MutationIntent | null>(null);
-  const [error, setError] = useState("");
-  const { register, handleSubmit, watch, setError: setFieldError, formState: { isSubmitting, errors } } = useForm<BalanceForm>({
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const [reviewed, setReviewed] = useState<Reviewed | null>(null);
+  const [failure, setFailure] = useState<SetupFailure | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [listErrors, setListErrors] = useState(false);
+  // What to focus once the form is on screen again after the review.
+  const [returnTo, setReturnTo] = useState<"date" | `pending.${number}` | "review" | null>(null);
+  const { register, handleSubmit, watch, setError, setFocus, formState: { errors, isDirty } } = useForm<BalanceForm>({
     resolver: zodResolver(balanceSchema),
-    defaultValues: { date: todayIST(), confirmed: false, balances: services.map((s) => ({ serviceId: s.id, opening: { service: 0, complaints: 0, field: 0 } })) },
+    mode: "onTouched",
+    defaultValues: { date: todayIST(), pending: OPENING_SERVICES.map(() => "") },
   });
-  const date = watch("date");
-  const balances = watch("balances");
-  const confirmed = watch("confirmed");
-  const onSubmit = async (values: BalanceForm) => {
-    setError("");
+  const pending = watch("pending");
+  const filled = pending.filter((raw) => raw.trim() !== "").length;
+
+  useEffect(() => {
+    onDirtyChange(isDirty);
+    if (!isDirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty, onDirtyChange]);
+  useEffect(() => {
+    if (reviewed || !returnTo) return;
+    if (returnTo === "review") reviewButton.current?.focus();
+    else setFocus(returnTo);
+    setReturnTo(null);
+  }, [reviewed, returnTo, setFocus]);
+
+  const leave = () => {
+    onDirtyChange(false);
+    onSaved();
+  };
+  const toReview = (values: BalanceForm) => {
+    setFailure(null);
+    setListErrors(false);
+    setReviewed({
+      startDate: values.date,
+      pending: new Map(OPENING_SERVICES.map((s, i) => {
+        const read = parsePending(values.pending[i]);
+        if ("error" in read) throw new Error(read.error);
+        return [s.id, read.value];
+      })),
+    });
+  };
+  const save = async () => {
+    if (!reviewed || saving) return;
+    setSaving(true);
+    setFailure(null);
     try {
-      const command = { expectedVersion: null, startDate: values.date, balances: values.balances, reason: null };
+      const command = { expectedVersion: null, startDate: reviewed.startDate, balances: fullBalances(reviewed.pending), reason: null };
       intent.current = mutationIntent(intent.current, command);
       await api("/office/setup", "PUT", { ...command, requestId: intent.current.requestId });
       toast.success(t("Opening balances saved", "प्रारंभिक शेष सहेजे गए"));
-      onSaved();
+      leave();
     } catch (e) {
-      setError((e as Error).message);
-      if (e instanceof RequestError)
-        for (const [key, message] of Object.entries(e.detail.fieldErrors ?? {})) {
-          const target = setupErrorTarget(key);
-          if (target) setFieldError(target as Path<BalanceForm>, { message });
-        }
-      toast.error(t("Could not save opening balances", "प्रारंभिक शेष सहेजे नहीं जा सके"));
+      const named = Object.entries(e instanceof RequestError ? e.detail.fieldErrors ?? {} : {});
+      const boxes = named.flatMap(([key, message]) => {
+        const target = setupErrorTarget(key);
+        return target ? [{ target, message }] : [];
+      });
+      if (boxes.length > 0) {
+        for (const { target, message } of boxes) setError(target, { message });
+        setListErrors(true);
+        setReturnTo(boxes[0].target);
+        setReviewed(null);
+      } else {
+        const why = setupFailure(e);
+        // Nothing on this page is highlighted, so say what the server objected to rather than its general line.
+        setFailure(why.kind === "refused" && named.length > 0 ? { ...why, message: named[0][1] } : why);
+      }
+    } finally {
+      setSaving(false);
     }
   };
-  const onInvalid = () => {
-    setError(t("Please correct the highlighted fields.", "कृपया चिह्नित फ़ील्ड ठीक करें।"));
-    toast.error(t("Could not save opening balances", "प्रारंभिक शेष सहेजे नहीं जा सके"));
-  };
-  const heads = [t("Service", "सेवा"), t("Pending work", "लंबित कार्य"), t("Pending complaints", "लंबित शिकायतें"), t("Pending field tasks", "लंबित क्षेत्रीय कार्य")];
+
+  if (reviewed)
+    return (
+      <OpeningReview
+        officeId={officeId}
+        startDate={reviewed.startDate}
+        pending={reviewed.pending}
+        saving={saving}
+        canSave={failure?.kind !== "alreadySaved" && failure?.kind !== "signedOut"}
+        onBack={() => {
+          setFailure(null);
+          setReturnTo("review");
+          setReviewed(null);
+        }}
+        onSave={() => void save()}
+        error={failure && (
+          <Notice role="alert" className="grid justify-items-start gap-3">
+            <p className="m-0">{runtimeText(failure.message, lang)}</p>
+            {failure.kind === "alreadySaved" && (
+              <Button type="button" onClick={leave}>{t("Continue to Today’s Entry", "आज की प्रविष्टि पर जाएँ")}</Button>
+            )}
+            {failure.kind === "signedOut" && (
+              <Button type="button" onClick={leave}>{t("Sign in again", "दोबारा लॉगिन करें")}</Button>
+            )}
+          </Notice>
+        )}
+      />
+    );
+
+  const wrong = [
+    ...(errors.date ? [{ target: "date" as const, name: t("First reporting day", "रिपोर्टिंग का पहला दिन") }] : []),
+    ...OPENING_SERVICES.flatMap((s, i) =>
+      errors.pending?.[i] ? [{ target: `pending.${i}` as const, name: `${displayNumber(s.id)} ${dashboardName(s.id, lang)}` }] : []),
+  ];
+  const hService = t("Service", "सेवा"), hPending = t("Pending at start", "आरंभ में लंबित");
   return (
-    <div className="grid min-w-0 gap-6">
+    <div className="grid min-w-0 max-w-4xl gap-6">
       <header className="grid gap-1.5">
         <div className={`text-[11px] font-medium uppercase tracking-[0.05em] [html[lang=hi]_&]:tracking-normal ${leadingBody} text-muted-foreground`}>
-          {t("OFFICE SETUP", "कार्यालय सेटअप")}
+          {t("STEP 1 OF 2", "चरण 1 / 2")}
         </div>
         <h1 className={`text-[23px] font-semibold ${leadingHeading} text-foreground`}>
           {t("Set opening balances", "प्रारंभिक शेष दर्ज करें")}
         </h1>
-        <p className={`max-w-3xl text-[13.5px] ${leadingBody} text-muted-foreground`}>
+        <p className={`m-0 max-w-3xl text-[13.5px] ${leadingBody} text-muted-foreground`}>
           {t(
-            `Confirm pending service work, complaints and field tasks for all ${services.length} services before the reporting start date. These balances carry forward automatically.`,
-            `रिपोर्टिंग प्रारंभ तिथि से पहले सभी ${services.length} सेवाओं के लंबित कार्य, शिकायतें और क्षेत्रीय कार्य की पुष्टि करें। ये शेष स्वतः आगे बढ़ेंगे।`,
+            "For each service, enter the work already pending in your office at the start of the first reporting day. The portal carries it forward from there.",
+            "प्रत्येक सेवा के लिए वह कार्य लिखें जो रिपोर्टिंग के पहले दिन के आरंभ में आपके कार्यालय में पहले से लंबित है। पोर्टल इसे आगे स्वयं जोड़ता जाएगा।",
           )}
         </p>
       </header>
-      <form className="grid min-w-0 gap-6" onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
+      <Notice role="note">
+        {t(
+          "You can save this only once. It cannot be changed afterwards.",
+          "इसे केवल एक बार सहेजा जा सकता है। बाद में बदला नहीं जा सकता।",
+        )}
+      </Notice>
+      <form
+        className="grid min-w-0 gap-6"
+        onSubmit={handleSubmit(toReview, () => setListErrors(true))}
+        noValidate
+        autoComplete="off"
+      >
         <Panel className="sm:max-w-sm">
           <Field>
-            {t("Reporting start date", "रिपोर्टिंग प्रारंभ तिथि")}
-            <input
-              type="date"
-              required
-              max={todayIST()}
-              aria-invalid={errors.date ? true : undefined}
-              {...register("date")}
-            />
-            {errors.date && <FieldError>{runtimeText(errors.date.message ?? "", lang)}</FieldError>}
+            {t("First reporting day", "रिपोर्टिंग का पहला दिन")}
+            <input type="date" required max={todayIST()} {...register("date")} />
+            {errors.date
+              ? <FieldError>{runtimeText(errors.date.message ?? "", lang)}</FieldError>
+              : <span>{t("Entries cannot be filed for any day before this.", "इससे पहले के किसी दिन की प्रविष्टि दर्ज नहीं की जा सकती।")}</span>}
           </Field>
         </Panel>
         <Table
@@ -108,65 +201,65 @@ export default function InitialBalances({ onSaved }: { onSaved: () => void }) {
           containerProps={scrollRegion(t("Opening balances table", "प्रारंभिक शेष तालिका"))}
         >
           <thead role="rowgroup">
-            <tr role="row">
-              {heads.map((h, i) => (
-                <Th key={h} className={i === 0 ? "lg:w-[42%]" : "lg:text-right"}>{h}</Th>
-              ))}
-            </tr>
+            <tr role="row"><Th>{hService}</Th><Th className="lg:text-right">{hPending}</Th></tr>
           </thead>
           <tbody role="rowgroup">
-            {services.map((s, i) => (
-              <tr role="row" key={s.id}>
-                <Td label={heads[0]} className={`${cardTitle} lg:align-middle`}>
-                  <span className="flex items-baseline gap-3 lg:min-h-[44px] lg:items-center">
-                    <span className={`font-mono text-xs ${leadingHelp} tabular-nums text-muted-foreground`}>
-                      {String(s.id).padStart(2, "0")}
+            {OPENING_SERVICES.map((s, i) => {
+              const message = errors.pending?.[i]?.message;
+              const errorId = `opening-${s.id}-error`;
+              const name = dashboardName(s.id, lang);
+              return (
+                <tr role="row" key={s.id}>
+                  <Td label={hService} className={`${cardTitle} lg:align-middle`}>
+                    <span className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline lg:min-h-[44px] lg:items-center">
+                      <span className={`font-mono text-xs ${leadingHelp} tabular-nums text-muted-foreground`}>{displayNumber(s.id)}</span>
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
                     </span>
-                    <span className="min-w-0 [overflow-wrap:anywhere]">{lang === "hi" ? s.name : s.en}</span>
-                  </span>
-                </Td>
-                {(["service", "complaints", "field"] as const).map((k, n) => (
-                  <Td key={k} label={heads[n + 1]}>
+                  </Td>
+                  <Td label={hPending}>
                     <div className="grid min-w-0 justify-items-end gap-1">
                       <Input
                         width="count"
-                        aria-label={`${s.id} ${k}`}
-                        type="number"
-                        required
-                        min="0"
-                        max="1000000000"
-                        step="1"
-                        aria-invalid={errors.balances?.[i]?.opening?.[k] ? true : undefined}
-                        {...register(`balances.${i}.opening.${k}`, { valueAsNumber: true })}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        aria-label={name}
+                        aria-required="true"
+                        aria-invalid={message ? true : undefined}
+                        aria-describedby={message ? errorId : undefined}
+                        {...register(`pending.${i}`)}
                       />
-                      {errors.balances?.[i]?.opening?.[k] && (
-                        <FieldError className="text-right">
-                          {runtimeText(errors.balances[i]?.opening?.[k]?.message ?? "", lang)}
-                        </FieldError>
-                      )}
+                      {message && <FieldError id={errorId} className="text-right">{runtimeText(message, lang)}</FieldError>}
                     </div>
                   </Td>
-                ))}
-              </tr>
-            ))}
+                </tr>
+              );
+            })}
           </tbody>
         </Table>
-        <Panel className="bg-muted">
-          <Field>
-            <input type="checkbox" {...register("confirmed")} />
-            {t(
-              "I confirm all opening balances, including zero balances.",
-              "मैं शून्य शेष सहित सभी प्रारंभिक शेष की पुष्टि करता/करती हूँ।",
-            )}
-          </Field>
-        </Panel>
-        {error && <Notice role="alert">{runtimeText(error, lang)}</Notice>}
-        <div className="flex justify-end max-sm:[&>button]:w-full">
-          <Button disabled={!confirmed || isSubmitting}>
-            {isSubmitting
-              ? t("Saving…", "सहेजा जा रहा है…")
-              : t("Save opening balances", "प्रारंभिक शेष सहेजें")}
-          </Button>
+        {listErrors && wrong.length > 0 && (
+          <Notice role="alert" className="grid gap-2">
+            <p className="m-0 font-medium">
+              {wrong.length === 1
+                ? t("1 box needs attention", "1 खाने को ठीक करना है")
+                : t(`${wrong.length} boxes need attention`, `${wrong.length} खानों को ठीक करना है`)}
+            </p>
+            <ul className="m-0 grid list-none gap-1 p-0">
+              {wrong.map(({ target, name }) => (
+                <li key={target}>
+                  <button type="button" className="min-h-[32px] cursor-pointer text-left underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => setFocus(target)}>
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Notice>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 max-sm:[&>button]:w-full">
+          <p role="status" className={`m-0 text-[13.5px] ${leadingBody} text-muted-foreground`}>
+            {t(`${filled} of ${OPENING_SERVICES.length} filled`, `${OPENING_SERVICES.length} में से ${filled} भरे गए`)}
+          </p>
+          <Button ref={reviewButton} type="submit">{t("Review numbers", "संख्याएँ जाँचें")}</Button>
         </div>
       </form>
     </div>
