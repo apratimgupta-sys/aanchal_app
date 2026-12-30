@@ -1,14 +1,12 @@
 # Go-live readiness Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Make the portal safe for six Anchal offices to start filing real entries, by closing every path that would otherwise become a data migration once production data exists.
 
 **Architecture:** Six independent changes across two repositories. Five are code; the last is an operational checklist. None changes the shape of a stored snapshot, none adds a migration, and none changes how anything looks.
 
 **Tech Stack:** React 19 / Vite / TypeScript / Vitest / Playwright (frontend `CommissionerDashboard`); .NET 10 / EF Core / Postgres / xUnit (backend `backend-anchal`).
 
-**Spec:** `docs/superpowers/specs/2026-11-21-go-live-readiness-design.md`
+**Spec:** `docs/specs/2026-11-21-go-live-readiness-design.md`
 
 ## Global Constraints
 

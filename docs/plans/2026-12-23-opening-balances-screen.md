@@ -16,7 +16,6 @@
 - Every string has English and Hindi. New Hindi is a draft until RMC's reader approves it (Appendix A).
 - The same payload sent again reuses its `requestId`, so a retry after a lost reply is safe.
 - Works at 390 px wide with no sideways scroll. Hindi keeps the shared leading classes.
-- Commits, code comments and documents carry no tool or assistant credit.
 
 ## Review Focus
 

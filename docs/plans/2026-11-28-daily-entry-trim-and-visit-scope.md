@@ -1,7 +1,5 @@
 # Daily entry trim, visit scope and collection renames — implementation plan
 
-> **For the executor:** work through the tasks in order, one at a time, using the subagent-driven-development or executing-plans workflow. Steps use checkbox (`- [ ]`) syntax. This plan is written to be followed without any knowledge of earlier conversations: everything you need is in this file. Where it gives exact text, use it exactly. Where reality does not match what a step says (a search string is missing, a number comes out different), **stop and report — do not improvise and do not change an expected value to make a test pass.**
-
 **Goal:** Five client changes: (1) the field visit form offers only field-work services; (2) six services are hidden from the daily entry; (3) Community Hall Booking is removed from the daily entry; (4) the three collection services gain "Reporting" in their names; (5) the collections' "Payments" field is renamed "Number of Payments".
 
 **Architecture:** Which services the clerk's daily entry collects is one predicate per repo (`dailyEntryCollects` / `MonitoringRules.DailyEntryCollects`). Today it means "not field work", derived from the form shape. This plan narrows it with a small named list of services withdrawn *by decision* (there is no property to derive them from), kept as data in exactly one place per repo and bound together by the golden twin fixture. Everything downstream — the entry list, its numbering, the dashboard filter, the expected-reports count — already derives from the predicate and follows automatically. The visit form gets the mirror-image predicate ("is field work").
@@ -18,7 +16,7 @@
 
 | | Frontend | Backend |
 |---|---|---|
-| Path | `/home/claude/work` | `/home/claude/backend` |
+| Path | `/path/to/frontend` | `/path/to/backend` |
 | Branch | `ui-rebuild` | `role-manager` |
 | Starting commit | `05e4b3a` | `115f9c5` |
 | Starting test count | 671 passing | 556 passing |
@@ -28,7 +26,7 @@
 **Running the backend suite.** `dotnet` is not on PATH. The run takes 6–8 minutes and prints nothing until the end, so run it in the background and read the tail of a log file:
 
 ```bash
-cd /home/claude/backend && /home/claude/.dotnet/dotnet test > /tmp/backend-test.log 2>&1; tail -3 /tmp/backend-test.log
+cd /path/to/backend && dotnet test > /tmp/backend-test.log 2>&1; tail -3 /tmp/backend-test.log
 ```
 
 Run that with the shell tool's background option (not a foreground call with a short timeout, and never a `sleep` loop). The line you want reads `Passed!  - Failed: 0, Passed: NNN`.
@@ -62,18 +60,18 @@ After this plan the daily entry lists **10** services, in this order and numberi
 
 Some facts must be identical in both repos. They are held in one JSON file committed **byte-identically** in both:
 
-- `/home/claude/work/tests/domain/shape-twin.fixture.json`
-- `/home/claude/backend/tests/Anchal.Tests/CommissionerMonitoring/Domain/shape-twin.fixture.json`
+- `/path/to/frontend/tests/domain/shape-twin.fixture.json`
+- `/path/to/backend/tests/Anchal.Tests/CommissionerMonitoring/Domain/shape-twin.fixture.json`
 
 Each repo's tests compare its own source against its copy, and each repo also compares the two copies byte for byte when the other repo is checked out beside it (it is, here). So:
 
 - **Always edit the frontend copy, then copy it over, then verify:**
   ```bash
-  cp /home/claude/work/tests/domain/shape-twin.fixture.json /home/claude/backend/tests/Anchal.Tests/CommissionerMonitoring/Domain/shape-twin.fixture.json
-  cmp /home/claude/work/tests/domain/shape-twin.fixture.json /home/claude/backend/tests/Anchal.Tests/CommissionerMonitoring/Domain/shape-twin.fixture.json && echo IDENTICAL
+  cp /path/to/frontend/tests/domain/shape-twin.fixture.json /path/to/backend/tests/Anchal.Tests/CommissionerMonitoring/Domain/shape-twin.fixture.json
+  cmp /path/to/frontend/tests/domain/shape-twin.fixture.json /path/to/backend/tests/Anchal.Tests/CommissionerMonitoring/Domain/shape-twin.fixture.json && echo IDENTICAL
   ```
 - Never hand-edit the backend copy.
-- After any fixture edit, check it still parses: `python3 -c "import json;json.load(open('/home/claude/work/tests/domain/shape-twin.fixture.json'))" && echo VALID`.
+- After any fixture edit, check it still parses: `python3 -c "import json;json.load(open('/path/to/frontend/tests/domain/shape-twin.fixture.json'))" && echo VALID`.
 - A service **name** lives in three places that must agree: `src/shared/services.json` (`name`, the Hindi name), the backend's `ServiceNames` array in `MonitoringProvisioner.cs`, and `serviceNames` in the fixture.
 
 ### Guards that will fail if you take a shortcut
@@ -128,8 +126,8 @@ The five conditions most likely to hurt a real user that are easy to miss. Each 
 - [ ] **Step 1: Confirm both repos are where this plan expects**
 
 ```bash
-cd /home/claude/work && git status --short && git log --oneline -1
-cd /home/claude/backend && git status --short && git log --oneline -1
+cd /path/to/frontend && git status --short && git log --oneline -1
+cd /path/to/backend && git status --short && git log --oneline -1
 ```
 
 Expected: both working trees clean; frontend at `05e4b3a`, backend at `115f9c5`. If either differs, stop and report.
@@ -143,15 +141,15 @@ Run `npx vitest run` and `npx tsc --noEmit` in the frontend (expect 671 passing,
 ### Task 1: The fixture learns which services are withdrawn (both repos, data only)
 
 **Files:**
-- Modify: `/home/claude/work/tests/domain/shape-twin.fixture.json`
-- Modify (by copying): `/home/claude/backend/tests/Anchal.Tests/CommissionerMonitoring/Domain/shape-twin.fixture.json`
+- Modify: `/path/to/frontend/tests/domain/shape-twin.fixture.json`
+- Modify (by copying): `/path/to/backend/tests/Anchal.Tests/CommissionerMonitoring/Domain/shape-twin.fixture.json`
 
 **Produces:** fixture key `dailyEntryWithdrawn` = `{"hidden": [18, 19, 20, 21, 22, 23], "removed": [25]}`, which Tasks 2 and 3 assert against.
 
 - [ ] **Step 1: Add the key to the frontend copy with this script** (it refuses to run if the file is not as expected)
 
 ```bash
-cd /home/claude/work && python3 - <<'PY'
+cd /path/to/frontend && python3 - <<'PY'
 import pathlib
 p = pathlib.Path('tests/domain/shape-twin.fixture.json')
 t = p.read_text(encoding='utf-8')
@@ -318,7 +316,7 @@ Expected: the build fails first, because `HiddenFromDailyEntry` and `RemovedFrom
 - [ ] **Step 4: Change the rule** in `MonitoringRules.cs` with this script
 
 ```bash
-cd /home/claude/backend && python3 - <<'PY'
+cd /path/to/backend && python3 - <<'PY'
 import pathlib
 p = pathlib.Path('src/Anchal.Domain/CommissionerMonitoring/Rules/MonitoringRules.cs')
 t = p.read_text(encoding='utf-8')
@@ -355,7 +353,7 @@ Then, by hand, update the comment directly above `DailyEntryCollects` so it is t
 - [ ] **Step 5: Change the dashboard roll-up** in `MonitoringService.cs` with this script
 
 ```bash
-cd /home/claude/backend && python3 - <<'PY'
+cd /path/to/backend && python3 - <<'PY'
 import pathlib
 p = pathlib.Path('src/Anchal.Application/CommissionerMonitoring/Services/MonitoringService.cs')
 t = p.read_text(encoding='utf-8')
@@ -804,10 +802,10 @@ feat: the visit form and the register's filter offer only field work
 ### Task 6: Collections are renamed, and "Payments" becomes "Number of Payments" (both repos)
 
 **Files:**
-- Modify: `/home/claude/work/src/shared/services.json`
-- Modify: `/home/claude/work/tests/domain/shape-twin.fixture.json` (then copy to the backend)
-- Modify: `/home/claude/backend/src/Anchal.Infrastructure/CommissionerMonitoring/Seeding/MonitoringProvisioner.cs`
-- Modify: `/home/claude/work/src/client/pages/DailyEntry.tsx` (one line)
+- Modify: `/path/to/frontend/src/shared/services.json`
+- Modify: `/path/to/frontend/tests/domain/shape-twin.fixture.json` (then copy to the backend)
+- Modify: `/path/to/backend/src/Anchal.Infrastructure/CommissionerMonitoring/Seeding/MonitoringProvisioner.cs`
+- Modify: `/path/to/frontend/src/client/pages/DailyEntry.tsx` (one line)
 - Modify tests: `tests/ui/daily-entry-groups.test.tsx`, `tests/ui/daily-entry-shapes.test.tsx`, `tests/ui/daily-entry-service-switch.test.tsx`
 
 The new names (Hindi is a draft):
@@ -836,9 +834,9 @@ names = {
   '5': ('Water user charge payment', 'Water User Charge Payment Reporting', 'Water User Charge का भुगतान', 'जल उपयोगकर्ता शुल्क भुगतान की रिपोर्टिंग'),
   '6': ('Waste user charge payment', 'Waste User Charge Payment Reporting', 'Waste User Charge का भुगतान', 'कचरा उपयोगकर्ता शुल्क भुगतान की रिपोर्टिंग'),
 }
-master = pathlib.Path('/home/claude/work/src/shared/services.json')
-fixture = pathlib.Path('/home/claude/work/tests/domain/shape-twin.fixture.json')
-seed = pathlib.Path('/home/claude/backend/src/Anchal.Infrastructure/CommissionerMonitoring/Seeding/MonitoringProvisioner.cs')
+master = pathlib.Path('/path/to/frontend/src/shared/services.json')
+fixture = pathlib.Path('/path/to/frontend/tests/domain/shape-twin.fixture.json')
+seed = pathlib.Path('/path/to/backend/src/Anchal.Infrastructure/CommissionerMonitoring/Seeding/MonitoringProvisioner.cs')
 m, f, s = (p.read_text(encoding='utf-8') for p in (master, fixture, seed))
 for sid, (en_old, en_new, hi_old, hi_new) in names.items():
     for text, old in ((m, f'"en": "{en_old}"'), (m, f'"name": "{hi_old}"'), (f, f'"{sid}": "{hi_old}"'), (s, f'"{hi_old}"')):
@@ -940,7 +938,7 @@ Frontend: `npx vitest run` and `npx tsc --noEmit`. Backend: the full suite. Both
 - [ ] **Step 2: Confirm no guard was sidestepped**
 
 ```bash
-cd /home/claude/work && grep -c "" src/client/index.css && git diff 05e4b3a --stat -- src/client/index.css src/client/styles/theme.css
+cd /path/to/frontend && grep -c "" src/client/index.css && git diff 05e4b3a --stat -- src/client/index.css src/client/styles/theme.css
 ```
 
 Expected: no changes to either CSS file. Then confirm `git diff 05e4b3a --name-only` (frontend) and `git diff 115f9c5 --name-only` (backend) list only files this plan named, plus tests you fixed by the stated rules.
@@ -959,8 +957,8 @@ Expected: no changes to either CSS file. Then confirm `git diff 05e4b3a --name-o
 First ask the user for `git log --oneline -1` from each repo on their machine, because a previous patch may or may not have been applied there and commit ids differ between machines — compare by commit **message**, not id. Cut each patch from the commit whose message matches theirs:
 
 ```bash
-cd /home/claude/work && git format-patch <base>..HEAD --stdout > /mnt/user-data/outputs/daily-entry-trim-frontend.patch
-cd /home/claude/backend && git format-patch <base>..HEAD --stdout > /mnt/user-data/outputs/daily-entry-trim-backend.patch
+cd /path/to/frontend && git format-patch <base>..HEAD --stdout > /tmp/daily-entry-trim-frontend.patch
+cd /path/to/backend && git format-patch <base>..HEAD --stdout > /tmp/daily-entry-trim-backend.patch
 ```
 
 Copy them to `/Users/swetabh/Developer/CommissionerDashboard/` and `/Users/swetabh/Developer/backend-anchal/` with the device file-commit tool, then **list both directories to confirm the files are really there** before telling the user. Tell the user to apply **both** patches before running either test suite (the twin check is red while the two repos are out of step), and that when this is eventually deployed the backend goes first.
@@ -982,5 +980,5 @@ Copy them to `/Users/swetabh/Developer/CommissionerDashboard/` and `/Users/sweta
 
 - The opening-balances screen (still 25 services) — recorded as a known gap in the handover.
 - The eight field-work services' own names, and photographs (still disabled).
-- The scratch scripts under `tests/agent/`, which are stale and belong to the user.
+- The scratch scripts under `tests/browser-scripts/`, which are stale and belong to the user.
 - Merging `ui-rebuild` and `role-manager`, and any deployment.

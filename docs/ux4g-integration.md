@@ -4,7 +4,7 @@ Implemented on `feature/ux4g-design`, 3 October 2026. User approved navy primary
 
 ## Delivery and authoritative references
 
-Pinned npm `ux4g-web-components@3.0.0`, using its documented `styles.css` and `design-system` imports once in `src/client/main.tsx`. No CDN assets are loaded at runtime. The supplied skill and design contract are saved under `.agents/skills/ux4g-design/`.
+Pinned npm `ux4g-web-components@3.0.0`, using its documented `styles.css` and `design-system` imports once in `src/client/main.tsx`. No CDN assets are loaded at runtime.
 
 Research started at [UX4G ai.txt](https://web.ux4g.gov.in/ai.txt) and followed the linked [quick start](https://web.ux4g.gov.in/llms/quick-start.md), [catalog](https://web.ux4g.gov.in/catalog.json), [token index](https://web.ux4g.gov.in/llms/tokens.md) and relevant component/utility contracts. Exact input, button and colour declarations were cross-checked with the versioned 3.3.0 distribution. The installed npm CSS was checked for every class actually used. No legacy or mirror documentation was used.
 

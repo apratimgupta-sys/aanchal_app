@@ -1,14 +1,12 @@
 # Per-service field visit details — implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** The eight field-work services each ask for their own fields on the field visit form, stored in one versioned JSON column.
 
 **Architecture:** Per-service field definitions live in shared data, mirrored to the backend and guarded by the golden-fixture byte-identity mechanism built this week. `monitoring_field_visits` gains one nullable `DetailsJson` column carrying `{"v":1, …}`; the server validates the object against the definition and rejects unknown keys. A reader meeting an unknown version renders what it can and does **not** throw.
 
-**Tech Stack:** React 19 / TS strict / Vitest / Tailwind (`/home/claude/work`); .NET 10 / EF Core / xUnit (`/home/claude/backend`).
+**Tech Stack:** React 19 / TS strict / Vitest / Tailwind (`/path/to/frontend`); .NET 10 / EF Core / xUnit (`/path/to/backend`).
 
-**Spec:** `docs/superpowers/specs/2026-11-27-field-visit-details-design.md`
+**Spec:** `docs/specs/2026-11-27-field-visit-details-design.md`
 
 ## Global Constraints
 
@@ -90,7 +88,7 @@ A visit on service 8 with valid details round-trips: stored with `"v":1` and rea
 
 - [ ] **Step 2: Run and watch fail**
 
-Run: `/home/claude/.dotnet/dotnet test` (from `/home/claude/backend`)
+Run: `dotnet test` (from `/path/to/backend`)
 Expected: FAIL — no `DetailsJson`, no validation.
 
 - [ ] **Step 3: Add the column**

@@ -1,14 +1,12 @@
 # Comprehensive Playwright Handover Testing Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` or `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox syntax for tracking. Do not execute until the user approves this plan and chooses an execution approach.
-
 **Goal:** Implement the agreed comprehensive local and staging Playwright acceptance suite for the Anchal office and commissioner handover journeys, repair the discrepancies it proves, and produce auditable run evidence.
 
 **Architecture:** Reuse the installed `@playwright/test` runner. Split deterministic browser tests, which intercept every application API call, from opt-in staging runs against a dedicated isolated backend dataset. A stable scenario registry links each executable test to the approved matrix; domain checks and staging/API checks provide evidence where a browser fixture cannot prove backend behavior.
 
 **Tech Stack:** TypeScript, React, Vite, `@playwright/test`, existing Vitest domain/transport tests, Playwright fixtures, axe-core, optional Playwright APIRequestContext for the actual supported staging contract.
 
-**Spec:** [2026-10-19 handover testing design](../specs/2026-10-19-handover-testing-design.md) and [scenario matrix](../../testing/2026-10-19-handover-scenarios.md).
+**Spec:** [2026-10-19 handover testing design](../specs/2026-10-19-handover-testing-design.md) and [scenario matrix](../testing/2026-10-19-handover-scenarios.md).
 
 ## Global Constraints
 
@@ -169,10 +167,3 @@ The release gate is the one in the test design: no unresolved P0 failures, no re
 - **External prerequisites:** tracked source includes no backend implementation for `/v1/api/anchal`. Task 5 needs real API documentation, dedicated staging accounts/dataset and a supported safe reset/readback mechanism. If unavailable, server-only scenarios remain blocked; local fixture results cannot substitute.
 - **Order and interfaces:** fixture/registry precede auth and feature tests; shared `portal` fixture and exact entry helper names are defined before consumers; dashboard uses the existing query shape; staging credentials are not reused from local fixture auth.
 - **Scope:** no new end-user feature is proposed apart from fixes required to satisfy the already-confirmed handover behavior. Staging scripts must not invent a reset/delete API.
-
----
-
-Plan complete. Please review [this implementation plan](2026-10-19-comprehensive-playwright-handover.md). It covers the confirmed scope across seven sequenced tasks and preserves the backend-access prerequisite. **Does it capture what you want, and which execution approach should we use?**
-
-- **Native:** I implement the dependent tasks sequentially in this session, then request one independent full-plan review. Recommended here because the harness and shared fixtures must land before feature tests, and staging work depends on their exact interfaces.
-- **Subagent-driven:** one implementer per task with a review before advancing, then a final branch review. This provides more independent gates across seven tasks, at higher coordination cost.

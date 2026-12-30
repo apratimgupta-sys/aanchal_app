@@ -1,14 +1,12 @@
 # UI rebuild Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Replace the current look with the approved design, one screen at a time, each step shippable, ending with a single styling system and no UX4G reference anywhere in the product.
 
 **Architecture:** A token layer and a component set are built first, then screens move onto them one by one. Each screen's rewrite is self-contained: the old stylesheet keeps serving every screen not yet moved, so the app is releasable after every task. The old stylesheet is deleted last, when nothing references it.
 
 **Tech Stack:** React 19 / Vite 8 / TypeScript strict / Tailwind 3.4 / Radix primitives / Vitest / Playwright. Frontend repo `CommissionerDashboard` only — the backend is not touched.
 
-**Spec:** `docs/superpowers/specs/2026-11-21-ui-rebuild-design.md`
+**Spec:** `docs/specs/2026-11-21-ui-rebuild-design.md`
 
 ## Global Constraints
 

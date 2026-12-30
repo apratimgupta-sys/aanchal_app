@@ -1,14 +1,12 @@
 # Daily Form Service Shapes Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Each of the 25 services shows only the fields that make sense for it — 42 numbers a day instead of 225 — with no database migration and no audit snapshot version bump.
 
 **Architecture:** Three form shapes derived from the Service Master's unit column. Only the counter shape participates in the pending balance. Six fields stop being collected but stay in the stored snapshot, so history is readable and corrections to pre-cutover entries still work.
 
 **Tech Stack:** Frontend React 19 + Vite + TypeScript strict, zod 4, Vitest, Playwright. Backend .NET 10, EF Core 10 + Npgsql, xUnit.
 
-**Spec:** `docs/superpowers/specs/2026-11-20-daily-form-service-shapes-design.md` (frontend repo)
+**Spec:** `docs/specs/2026-11-20-daily-form-service-shapes-design.md` (frontend repo)
 
 **Repos:** frontend `CommissionerDashboard` branch `field-visit-module`; backend `backend-anchal` branch `field-visit-backend`. Neither repo has a trunk; these branches are what is deployed.
 

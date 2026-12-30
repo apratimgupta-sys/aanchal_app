@@ -1,14 +1,12 @@
 # Field work leaves the daily entry — implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** The eight field-work services stop being reported on the daily entry; the dashboard stops showing a figure that would now always be zero.
 
 **Architecture:** One predicate — "does the daily entry collect this service" — expressed once per repo and derived from the existing shape tables rather than a new list, so it cannot drift from them. The server enforces it, the entry form renders from it, and the expected-reports denominator counts it instead of hardcoding 25.
 
-**Tech Stack:** React 19 / TS strict / Vitest / Tailwind (`/home/claude/work`); .NET 10 / EF Core / xUnit (`/home/claude/backend`).
+**Tech Stack:** React 19 / TS strict / Vitest / Tailwind (`/path/to/frontend`); .NET 10 / EF Core / xUnit (`/path/to/backend`).
 
-**Spec:** `docs/superpowers/specs/2026-11-28-field-work-off-daily-entry-design.md`
+**Spec:** `docs/specs/2026-11-28-field-work-off-daily-entry-design.md`
 
 ## Global Constraints
 
@@ -33,8 +31,8 @@
 ### Task 1: The server stops accepting field work on the daily entry
 
 **Files:**
-- Modify: `/home/claude/backend/src/Anchal.Domain/CommissionerMonitoring/Rules/MonitoringRules.cs`
-- Modify: `/home/claude/backend/src/Anchal.Application/CommissionerMonitoring/Services/MonitoringService.cs` (validation, and the `expected` expression at line 261)
+- Modify: `/path/to/backend/src/Anchal.Domain/CommissionerMonitoring/Rules/MonitoringRules.cs`
+- Modify: `/path/to/backend/src/Anchal.Application/CommissionerMonitoring/Services/MonitoringService.cs` (validation, and the `expected` expression at line 261)
 - Test: the backend's entry-rules and dashboard test suites
 
 **Interfaces:**
@@ -46,7 +44,7 @@ An entry for each of 8, 9, 10, 13, 14, 15, 16, 17 is rejected with a field error
 
 - [ ] **Step 2: Run them and watch them fail**
 
-Run: `/home/claude/.dotnet/dotnet test` (from `/home/claude/backend`, redirect to a file; it takes ~6 minutes)
+Run: `dotnet test` (from `/path/to/backend`, redirect to a file; it takes ~6 minutes)
 Expected: FAIL — entries are accepted and the denominator is 25.
 
 - [ ] **Step 3: Add the predicate and enforce it**

@@ -1,14 +1,12 @@
 # Role manager Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
-
 **Goal:** A seeded role-manager account administers users; the Commissioner no longer can.
 
 **Architecture:** A fourth role string with its own policy. The existing officer endpoints move to it and widen from field officers to users. No schema change — `Role` is already an unconstrained `varchar(40)`, and the authorization handler already fails closed on a role it does not know.
 
 **Tech Stack:** Backend .NET 10 / EF Core / xUnit. Frontend React 19 / Vite / TypeScript strict / Tailwind utilities / Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-11-23-role-manager-design.md`
+**Spec:** `docs/specs/2026-11-23-role-manager-design.md`
 
 ## Global Constraints
 

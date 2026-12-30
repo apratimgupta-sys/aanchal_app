@@ -1,14 +1,12 @@
 # Anchal Entry Workflow Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Give Anchal offices three route-based work areas and enforce one-time opening-balance setup, date boundaries, and reasoned audit history in both the UI and Worker API.
 
 **Architecture:** Keep React/Vite and the existing Worker/D1 design. Add a small client-side History API router with role-aware route guards; retain the existing entry, setup, dashboard and audit domains. Enforce setup immutability, route date rules, and mandatory backdate/correction reasons in the office coordinator so browser navigation cannot bypass them.
 
 **Tech Stack:** React 19, TypeScript, Vite, Cloudflare Workers, Durable Objects, D1, Vitest, Playwright, UX4G web components.
 
-**Spec:** `docs/superpowers/specs/2026-10-05-anchal-entry-workflow-design.md`
+**Spec:** `docs/specs/2026-10-05-anchal-entry-workflow-design.md`
 
 ## Global Constraints
 
@@ -155,7 +153,7 @@ Commit: `feat: require a reason for delayed entries`
 **Files:**
 - Modify: `README.md`
 - Modify: `docs/ux4g-integration.md`
-- Modify: `docs/superpowers/implementation-status.md`
+- Modify: `docs/implementation-status.md`
 - Modify: `tests/browser/portal.spec.ts` for final acceptance coverage if Tasks 1/3 did not place it there
 
 **Interfaces:**

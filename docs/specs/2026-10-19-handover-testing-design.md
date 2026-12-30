@@ -18,7 +18,7 @@ The user selected **local deterministic tests plus a dedicated staging dataset**
 
 **Confirmed register refresh decision, 19 October 2026:** when the service-entry register is open, manual Refresh keeps it open, preserves selected filters and refreshes both the register rows and dashboard totals. When it is closed, Refresh need not fetch detail rows. A failed read must not close the register or claim both sections refreshed successfully; retain available data and identify the section that could not update. Filter changes remain separate user actions and must not relabel old-filter rows as new results.
 
-Companion: [scenario matrix](../../testing/2026-10-19-handover-scenarios.md): **211 inventoried scenario families across 23 areas**, including three explicitly deferred frontend-history presentation families. Priority labels cover 120 P0, 89 P1 and 2 P2 families before parameter expansion; deferred families do not enter the release gate. Each has a stable ID, source, expected outcome, execution layer, and priority. This is a test-design artifact, not authorization to deploy or a claim that the application passes it.
+Companion: [scenario matrix](../testing/2026-10-19-handover-scenarios.md): **211 inventoried scenario families across 23 areas**, including three explicitly deferred frontend-history presentation families. Priority labels cover 120 P0, 89 P1 and 2 P2 families before parameter expansion; deferred families do not enter the release gate. Each has a stable ID, source, expected outcome, execution layer, and priority. This is a test-design artifact, not authorization to deploy or a claim that the application passes it.
 
 ## What the code audit establishes
 

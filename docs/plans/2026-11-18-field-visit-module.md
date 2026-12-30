@@ -1,14 +1,12 @@
 # Field Visit Module Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Let a field officer record a site visit from a phone — identified by their own login, fixed by device coordinates and a server timestamp — and let the Commissioner read every visit.
 
 **Architecture:** New routes inside the existing React SPA and new endpoints in `backend-anchal`. A third account role (`officer`) sits alongside the six shared office accounts and the commissioner. Visit rows live in their own tables with no foreign keys into daily-entry data, and photo storage sits behind an interface that version 1 never calls.
 
 **Tech Stack:** React 19, TypeScript, Vite 8, TanStack Query 5, react-hook-form + zod 4, Vitest, Playwright, lucide-react icons, UX4G CSS classes.
 
-**Spec:** `docs/superpowers/specs/2026-11-18-field-visit-module-design.md`
+**Spec:** `docs/specs/2026-11-18-field-visit-module-design.md`
 
 ## Global Constraints
 

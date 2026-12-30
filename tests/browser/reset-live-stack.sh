@@ -21,7 +21,7 @@
 # and takes the rest, with the defaults of the task-8 runbook, from:
 #
 #   RMC_DB_HOST (127.0.0.1)  RMC_DB_PORT (5433)  RMC_DB_NAME (anchal_shapes)
-#   RMC_DB_USER (postgres)   RMC_BACKEND_REPO (/home/claude/backend)
+#   RMC_DB_USER (postgres)   RMC_BACKEND_REPO (../backend-anchal)
 #
 # SAFETY. This script runs DROP DATABASE on the target it is given, which cannot
 # be undone, so it only ever drops a database it created itself.
@@ -48,7 +48,7 @@
 #
 #   export PGPASSWORD=...                       # not echoed by this script
 #   . /path/to/jwt.env
-#   RMC_CREDENTIALS_FILE=/home/claude/live/anchal-provisioning.env \
+#   RMC_CREDENTIALS_FILE=/path/to/anchal-provisioning.env \
 #     tests/browser/reset-live-stack.sh
 #
 # STOP THE API FIRST, AND START IT AGAIN AFTERWARDS. A running Kestrel holds a
@@ -62,7 +62,7 @@ host=${RMC_DB_HOST:-127.0.0.1}
 port=${RMC_DB_PORT:-5433}
 name=${RMC_DB_NAME:-anchal_shapes}
 user=${RMC_DB_USER:-postgres}
-repo=${RMC_BACKEND_REPO:-/home/claude/backend}
+repo=${RMC_BACKEND_REPO:-../backend-anchal}
 credentials=${RMC_CREDENTIALS_FILE:-}
 
 die() { echo "reset-live-stack: refusing — $*" >&2; exit 1; }

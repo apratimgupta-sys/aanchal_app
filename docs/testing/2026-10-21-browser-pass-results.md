@@ -147,9 +147,9 @@ Not run: the full Playwright spec files (the plugin cannot spawn `npx playwright
 - Defect 3 fixed (`DailyEntry.tsx`): Avg Disposal Days shows a required marker once completed is above zero.
 - Defect 4 (office URL after sign-out shows the sign-in form in place) left as is.
 
-## Part 6 - Agent-run suite (tests/agent)
+## Part 6 - Browser script suite (tests/browser-scripts)
 
-Ten script files (see `tests/agent/README.md`), run through the Playwright plugin against the staging-backed dev server. Entry writes were aborted by the suite; the setup form ran on mocked responses.
+Ten script files (see `tests/browser-scripts/README.md`), run through the Playwright plugin against the staging-backed dev server. Entry writes were aborted by the suite; the setup form ran on mocked responses.
 
 Final run: 82 checks, 0 failures. Auth and roles 19, entry form 20, dashboard 18, setup form (mocked) 9, Hindi / accessibility / responsive 16.
 

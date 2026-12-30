@@ -1,4 +1,4 @@
-# Agent-run browser suite
+# Browser script suite
 
 Plain-JavaScript checks that run through the Playwright plugin (no test runner needed). Each file is one `async (page) => {...}` that returns a pass/fail report. All entry writes are blocked by route interception, and the setup group runs against mocked responses, so nothing is saved.
 

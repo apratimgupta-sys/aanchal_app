@@ -1,14 +1,12 @@
 # Shadcn Government UI Migration Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Replace the UX4G visual system with a responsive Shadcn-style government UI while preserving all existing application behavior, API contracts, business rules, bilingual flows, and navy/grey/white palette.
 
 **Architecture:** Add a Tailwind/Shadcn foundation with locally owned primitives under `src/client/components/ui`, application compositions under `src/client/components`, and CSS variables preserving the current palette. Migrate the shared shell and each route in layers; keep API/session/domain logic outside presentational components and update browser/accessibility tests alongside each layer.
 
 **Tech Stack:** React 19, Vite, TypeScript, Tailwind CSS, Radix UI primitives, `class-variance-authority`, `clsx`, Lucide React, Playwright, axe-core, Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-10-13-shadcn-government-ui-design.md`
+**Spec:** `docs/specs/2026-10-13-shadcn-government-ui-design.md`
 
 ## Global Constraints
 

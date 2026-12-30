@@ -32,13 +32,13 @@ describe("the abandoned styling system stays deleted", () => {
     expect(hits).toEqual([]);
   });
 
-  // The browser specs and agent scripts select by class. When a screen is rebuilt
+  // The browser specs and scripts select by class. When a screen is rebuilt
   // and a class disappears, a selector for it matches nothing: it times out, or
   // (toHaveCount(0)) passes without checking anything. Every class a test names
   // must still exist somewhere in src/.
-  it("every .class a browser spec or agent script selects still exists in src/", () => {
+  it("every .class a browser spec or script selects still exists in src/", () => {
     const source = walk("src").map((f) => readFileSync(f, "utf8")).join("\n");
-    const specs = [...walk("tests/browser"), ...walk("tests/agent")].filter((f) => /\.(ts|js)$/.test(f));
+    const specs = [...walk("tests/browser"), ...walk("tests/browser-scripts")].filter((f) => /\.(ts|js)$/.test(f));
     const missing: string[] = [];
     for (const f of specs) {
       const text = readFileSync(f, "utf8");

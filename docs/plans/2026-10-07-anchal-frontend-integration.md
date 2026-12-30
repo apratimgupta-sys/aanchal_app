@@ -1,14 +1,12 @@
 # Commissioner Monitoring Frontend Integration Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Replace Cloudflare Worker API usage with direct Apna Ranchi Commissioner Monitoring API integration.
 
 **Architecture:** A configurable browser transport targets `/v1/api/anchal`; adapters preserve existing UI models while polling replaces Worker live updates.
 
 **Tech Stack:** TypeScript, Vite, Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-10-07-anchal-frontend-integration-design.md`
+**Spec:** `docs/specs/2026-10-07-anchal-frontend-integration-design.md`
 
 ## Global Constraints
 

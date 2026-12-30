@@ -1,6 +1,6 @@
 # Handover scenario and coverage matrix
 
-Date: 19 October 2026. Companion: [test plan and handover gates](../superpowers/specs/2026-10-19-handover-testing-design.md).
+Date: 19 October 2026. Companion: [test plan and handover gates](../specs/2026-10-19-handover-testing-design.md).
 
 Inventory: **211 scenario families across 23 areas**; 120 P0, 89 P1 and 2 P2. Parameterized office/service/input/browser variants expand beyond these family counts.
 
@@ -25,12 +25,12 @@ Expected outcomes describe the intended acceptance contract, including known gap
 | DASH | [`Dashboard.tsx`](../../src/client/pages/Dashboard.tsx) |
 | LEDGER | [`ledger.ts`](../../src/domain/ledger.ts), [`types.ts`](../../src/shared/types.ts) |
 | IO | [`api.ts`](../../src/client/api.ts), [`mutation.ts`](../../src/client/mutation.ts), [`query.ts`](../../src/client/query.ts) |
-| SHELL | [`AppShell.tsx`](../../src/client/components/AppShell.tsx), [`ui.tsx`](../../src/client/ui.tsx), [`main.tsx`](../../src/client/main.tsx) |
+| SHELL | [`PortalShell.tsx`](../../src/client/components/PortalShell.tsx), [`ui.tsx`](../../src/client/ui.tsx), [`main.tsx`](../../src/client/main.tsx) |
 | LANG | [`i18n.tsx`](../../src/client/i18n.tsx), [`dates.ts`](../../src/client/lib/dates.ts), [`services.json`](../../src/shared/services.json) |
 | HOST | [`vite.config.ts`](../../vite.config.ts), [`vercel.json`](../../vercel.json), [`playwright.config.ts`](../../playwright.config.ts) |
-| HISTORY | [`audit.ts`](../../src/client/audit.ts), [approved routed workflow](../superpowers/specs/2026-10-05-anchal-entry-workflow-design.md) |
-| UI-SPEC | [13 October UI design](../superpowers/specs/2026-10-13-shadcn-government-ui-design.md) |
-| API-SPEC | [7 October API integration design](../superpowers/specs/2026-10-07-anchal-frontend-integration-design.md) |
+| HISTORY | [`audit.ts`](../../src/client/audit.ts), [approved routed workflow](../specs/2026-10-05-anchal-entry-workflow-design.md) |
+| UI-SPEC | [13 October UI design](../specs/2026-10-13-shadcn-government-ui-design.md) |
+| API-SPEC | [7 October API integration design](../specs/2026-10-07-anchal-frontend-integration-design.md) |
 
 ## ENV — execution and deployment prerequisites
 

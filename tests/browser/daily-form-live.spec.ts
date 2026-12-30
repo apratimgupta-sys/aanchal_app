@@ -42,7 +42,7 @@ const officePassword = process.env.RMC_OFFICER_PASSWORD ?? "";
 const commissionerPassword = process.env.RMC_COMMISSIONER_PASSWORD ?? "";
 // Screenshots are evidence, not repo content, so they are written outside the
 // working tree.
-const evidenceDir = process.env.RMC_EVIDENCE_DIR ?? "/home/claude/live";
+const evidenceDir = process.env.RMC_EVIDENCE_DIR ?? "test-results/live";
 
 // The opening balances this run enters, and why each one is here. They lock on
 // save, so they are planned rather than improvised:

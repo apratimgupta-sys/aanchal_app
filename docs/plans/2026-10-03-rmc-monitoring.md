@@ -1,14 +1,12 @@
 # RMC Monitoring Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
-
 **Goal:** Deliver a working bilingual Anchal reporting portal with persistent Cloudflare storage, correct carry-forward balances, audit history, and live commissioner review.
 
 **Architecture:** React screens call a same-origin Workers API. D1 stores the ledger and audit events; one Durable Object per office serializes writes, and a separate hub notifies commissioner browsers after commits.
 
 **Tech Stack:** React, Vite, TypeScript, Cloudflare Workers, D1, Durable Objects, Wrangler, Vitest, Cloudflare Workers test pool, Playwright.
 
-**Spec:** `docs/superpowers/specs/2026-10-03-rmc-monitoring-design.md`
+**Spec:** `docs/specs/2026-10-03-rmc-monitoring-design.md`
 
 ## Global Constraints
 
@@ -160,7 +158,7 @@ Contracts in `types.ts`:
 - [ ] Document local runtime requirements, database migration, credential provisioning, initial balances, demo steps, tests, and remote Cloudflare bindings/secrets. Explain first-review scope and shared-login attribution.
 - [ ] Run type checking, consequential domain tests, Workers integration tests, production build, and browser acceptance scenarios. Fix failures with their owning task's tests; record concrete outputs.
 - [ ] Demonstrate office submission → commissioner update → correction → audited history → later carry-forward adjustment. Verify persistence through runtime restart.
-- [ ] Perform a whole-change review for scope, authentication, transactional writes, retry behavior, metrics, translations and workbook coverage. Use independent review only when the execution method or applicable skill calls for it.
+- [ ] Perform a whole-change review for scope, authentication, transactional writes, retry behavior, metrics, translations and workbook coverage.
 - [ ] If Cloudflare account access is available, create remote bindings, migrate/provision deliberately, deploy, and repeat key cross-session checks on the actual URL. Otherwise deliver the verified local app and document that remote deployment requires account access.
 - [ ] Commit completed source and documentation if Git is initialized; report verified behavior, runnable location, and any remaining deployment limitation. Do not claim a hosted application from a local build.
 

@@ -284,7 +284,7 @@ the portal.
 
 The opening-balances screen asks only for the 12 services that keep a queue, and sends 0 for the other 20. A
 service brought back later therefore opens at 0. Offices that saved before this change may have typed numbers that
-no screen shows; the read-only query in `docs/superpowers/plans/2026-12-23-opening-balances-screen.md` finds them.
+no screen shows; the read-only query in `docs/plans/2026-12-23-opening-balances-screen.md` finds them.
 
 A withdrawn service's opening *complaint* or *field* balance (as distinct from its service pending
 balance) is still counted by the server in its unpinned figures. No screen in the portal shows either

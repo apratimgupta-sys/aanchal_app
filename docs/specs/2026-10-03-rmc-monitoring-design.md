@@ -123,7 +123,7 @@ Deliver runnable source, database migrations and provisioning instructions, auto
 
 ## Design review
 
-This document records the agreed scope and proposed implementation details. Written-spec approval precedes the implementation plan under the selected Superpowers architectural workflow. No product code or external Cloudflare resources have been created at this stage.
+This document records the agreed scope and proposed implementation details. Written-spec approval precedes the implementation plan. No product code or external Cloudflare resources have been created at this stage.
 
 ## Approved date clarification
 

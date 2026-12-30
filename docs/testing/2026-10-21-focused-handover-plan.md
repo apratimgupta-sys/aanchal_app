@@ -1,6 +1,6 @@
 # Focused Playwright handover plan: Anchal frontend
 
-Date: 21 October 2026. Scope: frontend only, run against the staging backend. This is a cut-down of the 19 Oct matrix ([scenarios](2026-10-19-handover-scenarios.md), [design](../superpowers/specs/2026-10-19-handover-testing-design.md)). Scenario IDs below refer to that matrix. Nothing here has been executed yet.
+Date: 21 October 2026. Scope: frontend only, run against the staging backend. This is a cut-down of the 19 Oct matrix ([scenarios](2026-10-19-handover-scenarios.md), [design](../specs/2026-10-19-handover-testing-design.md)). Scenario IDs below refer to that matrix. Nothing here has been executed yet.
 
 ## 1. API target (verified from code, 21 Oct)
 
