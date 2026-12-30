@@ -4,7 +4,7 @@ import { api, RequestError, setPasswordChangeRequiredHandler } from "./api";
 import { Language, type Lang } from "./i18n";
 import Login from "./pages/Login";
 import { leadingBody, leadingHelp } from "./ui";
-import { Building2 } from "lucide-react";
+import { Building2, ShieldCheck } from "lucide-react";
 import { PortalShell } from "./components/PortalShell";
 import { AppShell, commissionerNav, mainFrame, officeNav, officerNav, roleManagerNav } from "./components/AppShell";
 import { COMMISSIONER_VISITS_ROUTE, adminLanding } from "./role-routes";
@@ -245,12 +245,28 @@ export default function App() {
         >
           <Suspense fallback={pageFallback}><OfficerPages pathname={pathname} officer={session.officer!} onRecord={() => navigate(OFFICER_VISIT_ROUTE)} /></Suspense>
         </PortalShell>
+      ) : session.role === "rolemanager" ? (
+        <PortalShell
+          account={text("Role manager", "भूमिका प्रबंधक")}
+          accountIcon={ShieldCheck}
+          crumb={text("User administration", "उपयोगकर्ता प्रबंधन")}
+          navigation="sidebar"
+          pathname={pathname}
+          items={roleManagerNav({ users: text("User administration", "उपयोगकर्ता प्रबंधन") })}
+          onNavigate={(path) => navigate(path)}
+          onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
+          onSignOut={() => void signOut()}
+          languageLabel={lang === "en" ? "हिन्दी" : "English"}
+          signOutLabel={text("Sign out", "लॉगआउट")}
+        >
+          <Suspense fallback={pageFallback}><Officers /></Suspense>
+        </PortalShell>
       ) : (
         <AppShell
           role={session.role}
-          account={session.role === "rolemanager" ? text("Role manager", "भूमिका प्रबंधक") : `${text("Anchal", "अंचल")} ${session.officeId}`}
+          account={`${text("Anchal", "अंचल")} ${session.officeId}`}
           pathname={pathname}
-          items={session.role === "rolemanager" ? roleManagerNav({ users: text("User administration", "उपयोगकर्ता प्रबंधन") }) : []}
+          items={[]}
           onNavigate={(path) => navigate(path)}
           onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
           onSignOut={() => void signOut()}
@@ -258,9 +274,7 @@ export default function App() {
           signOutLabel={text("Sign out", "लॉगआउट")}
           footer={<footer className={`flex flex-wrap gap-x-8 gap-y-2 border-t border-border px-4 py-5 text-xs ${leadingHelp} text-muted-foreground sm:px-8`}><span>© {new Date().getFullYear()} {text("Ranchi Municipal Corporation", "रांची नगर निगम")}</span><span>{text("Anchal Office Monitoring", "अंचल कार्यालय निगरानी")}</span></footer>}
         >
-            <Suspense fallback={pageFallback}>{session.role === "rolemanager" ? (
-              <Officers />
-            ) : !setup ? (
+            <Suspense fallback={pageFallback}>{!setup ? (
               pathname === "/office/setup" && (
                 <InitialBalances
                   officeId={session.officeId!}

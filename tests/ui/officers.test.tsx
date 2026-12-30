@@ -52,7 +52,7 @@ describe("Officers", () => {
   it("lists officers with their designation and home Anchal", async () => {
     listOfficers.mockResolvedValue([officer]);
     renderPage();
-    const row = await screen.findByRole("listitem");
+    const row = await screen.findByTestId("user-o1");
     expect(within(row).getByText(/A\. Kumar/)).toBeTruthy();
     expect(within(row).getByText(/Junior Engineer/)).toBeTruthy();
     // Scoped to the row: "Anchal 3" is also an option in the add-officer form.
@@ -232,7 +232,7 @@ describe("Officers — role manager", () => {
   it("says which role each user has", async () => {
     listOfficers.mockResolvedValue([officer, office3]);
     renderPage();
-    const rows = await screen.findAllByRole("listitem");
+    const rows = await screen.findAllByTestId(/^user-/);
     expect(within(rows[0]).getByText("Field officer")).toBeTruthy();
     expect(within(rows[1]).getByText("Anchal office login")).toBeTruthy();
   });
@@ -241,7 +241,7 @@ describe("Officers — role manager", () => {
     const user = userEvent.setup();
     listOfficers.mockResolvedValue([officer, office3]);
     renderPage();
-    const rows = await screen.findAllByRole("listitem");
+    const rows = await screen.findAllByTestId(/^user-/);
     await user.click(within(rows[1]).getByRole("button", { name: /deactivate/i }));
     expect(screen.getByText(/only active login for Anchal 3/i)).toBeTruthy();
     expect(screen.getByText(/not be able to file daily entries/i)).toBeTruthy();
@@ -251,7 +251,7 @@ describe("Officers — role manager", () => {
     const user = userEvent.setup();
     listOfficers.mockResolvedValue([office3, { ...office3, id: "a3b", username: "anchal3b" }]);
     renderPage();
-    const rows = await screen.findAllByRole("listitem");
+    const rows = await screen.findAllByTestId(/^user-/);
     await user.click(within(rows[0]).getByRole("button", { name: /deactivate/i }));
     expect(screen.queryByText(/only active login/i)).toBeNull();
     expect(screen.getByText(/still has another active login/i)).toBeTruthy();
@@ -261,10 +261,34 @@ describe("Officers — role manager", () => {
     const user = userEvent.setup();
     listOfficers.mockResolvedValue([officer, office3]);
     renderPage();
-    const rows = await screen.findAllByRole("listitem");
+    const rows = await screen.findAllByTestId(/^user-/);
     await user.click(within(rows[0]).getByRole("button", { name: /deactivate/i }));
     expect(screen.getByText(/not be able to sign in or record visits/i)).toBeTruthy();
     expect(screen.queryByText(/Anchal 3 will not/i)).toBeNull();
+  });
+
+  it("never has both confirmations open: opening one closes the other", async () => {
+    const user = userEvent.setup();
+    listOfficers.mockResolvedValue([officer]);
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "Reset password" }));
+    await user.click(screen.getByRole("button", { name: "Deactivate" }));
+    expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe("Deactivate officer");
+    await user.click(screen.getByRole("button", { name: "Reset password" }));
+    expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe("Reset password");
+  });
+
+  it("brings a temporary password, which is shown once, into view", async () => {
+    const user = userEvent.setup();
+    const shown: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { shown.push(this); };
+    listOfficers.mockResolvedValue([officer]);
+    resetOfficerPassword.mockResolvedValue({ temporaryPassword: "Temp#2026cd" });
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "Reset password" }));
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await screen.findByText("Temp#2026cd");
+    expect(shown.at(-1)?.textContent).toContain("Temp#2026cd");
   });
 
   it("renders the role choice and roster in Hindi", async () => {
@@ -312,7 +336,7 @@ describe("Officers — role manager", () => {
     const user = userEvent.setup();
     listOfficers.mockResolvedValue([officer, office3]);
     renderPage();
-    const rows = await screen.findAllByRole("listitem");
+    const rows = await screen.findAllByTestId(/^user-/);
     await user.click(within(rows[1]).getByRole("button", { name: /deactivate/i }));
     const dialog = screen.getByRole("dialog");
     await waitFor(() => expect(document.activeElement).toBe(dialog));

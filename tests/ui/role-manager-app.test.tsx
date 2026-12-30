@@ -26,11 +26,13 @@ function openAt(path: string, role: string) {
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   api.mockReset();
 });
 
 describe("routing by role", () => {
   it("lands a role manager on user administration, whatever the address", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
     openAt("/", "rolemanager");
     expect(await screen.findByRole("heading", { name: "USER ADMIN" })).toBeTruthy();
     expect(window.location.pathname).toMatch(/\/rolemanager\/users$/);

@@ -139,7 +139,8 @@ export function PortalShell({ account, accountIcon: AccountIcon = MapPin, crumb,
             </div>
           </header>
           <main id="main-content" tabIndex={-1} className="flex-1 px-4 pb-6 pt-3 focus:outline-none sm:px-8 lg:px-0 lg:pt-5">
-            {inSidebar && !desktop && <div className="mb-4 sm:w-fit">{tabs}</div>}
+            {/* One page needs no tabs. */}
+            {inSidebar && !desktop && items.length > 1 && <div className="mb-4 sm:w-fit">{tabs}</div>}
             {children}
           </main>
           <footer className={`flex flex-wrap justify-between gap-x-8 gap-y-1 px-4 pb-5 font-label text-[12.5px] ${leadingHelp} text-brand-muted sm:px-8 lg:px-0 lg:pb-0`}>

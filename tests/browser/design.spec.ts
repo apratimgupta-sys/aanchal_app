@@ -265,6 +265,36 @@ for (const lang of ["en", "hi"]) {
     await page.locator("main button").first().click();
     await expect(page).toHaveURL(/officer\/visit$/);
   });
+  test(`user administration in ${lang}: accessible and within the page at every width`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
+    const user = (id: string, over = {}) => ({ id, username: `je.${id}`, name: "A. Kumar", designation: "Junior Engineer", homeOfficeId: 3, active: true, role: "FieldOfficer", ...over });
+    await page.route("**/v1/api/anchal/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/session"))
+        return route.fulfill({ json: { userId: "r", username: "rolemanager", role: "rolemanager", officeId: null, expiresAt: Date.now() + 3_600_000 } });
+      if (path.endsWith("/password-reset")) return route.fulfill({ json: { temporaryPassword: "Example-only-1" } });
+      return route.fulfill({
+        json: [user("a"), user("b", { username: "anchal3", name: "Anchal 3", designation: "Office", role: "AnchalOffice" }), user("c", { active: false }), ...Array.from({ length: 12 }, (_, i) => user(`x${i}`))],
+      });
+    });
+    await page.goto("/anchal/");
+    await page.getByTestId("user-x11").getByRole("button").first().click();
+    await expect(page.getByRole("dialog")).toBeInViewport();
+    for (const width of [390, 820, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await noPageOverflow(page);
+      await touchTargets(page);
+      await accessible(page);
+      const cut = await page.locator("[data-scroll-x]").evaluate((node) => node.scrollWidth - node.clientWidth);
+      expect(cut, `user table cut off at ${width}`).toBe(0);
+    }
+    // The password is shown once, above a long list: it has to come to the reader.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByTestId("user-x11").scrollIntoViewIfNeeded();
+    await page.getByRole("dialog").getByRole("button").first().click();
+    await expect(page.getByText("Example-only-1")).toBeInViewport();
+    await accessible(page);
+  });
   test(`daily entry in ${lang}: accessible and within the page at every width`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
     await page.route("**/v1/api/anchal/**", (route) => {
