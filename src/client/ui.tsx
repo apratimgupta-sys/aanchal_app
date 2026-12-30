@@ -94,9 +94,10 @@ const isControl = (c: unknown): c is ReactElement<Record<string, unknown>> =>
  *   <Field>Label text<input /><FieldError>…</FieldError></Field>   (label is the leading children)
  *   <Field label="Label text" htmlFor="id"><Input id="id" /></Field>
  * Anything after the control is help text; a FieldError among it marks the
- * control invalid and is announced through aria-describedby.
+ * control invalid and is announced through aria-describedby. `trailing` sits over
+ * the control's right end (a show-password button); give the control the padding.
  */
-export function Field({ children, className, label, htmlFor }: { children: ReactNode; className?: string; label?: ReactNode; htmlFor?: string }) {
+export function Field({ children, className, label, htmlFor, trailing }: { children: ReactNode; className?: string; label?: ReactNode; htmlFor?: string; trailing?: ReactNode }) {
   const generatedId = useId();
   const parts = Children.toArray(children).filter((c) => typeof c !== "string" || c.trim());
   const index = parts.findIndex(isControl);
@@ -131,7 +132,12 @@ export function Field({ children, className, label, htmlFor }: { children: React
         {Boolean(el.props.required) && <span aria-hidden="true"> *</span>}
       </label>
       {before}
-      {el.type === "select" ? <SelectFrame>{accessible}</SelectFrame> : accessible}
+      {el.type === "select" ? <SelectFrame>{accessible}</SelectFrame> : trailing ? (
+        <div className="relative min-w-0">
+          {accessible}
+          <div className="absolute inset-y-0 right-0 flex items-center">{trailing}</div>
+        </div>
+      ) : accessible}
       {helpers.length > 0 && (
         <div id={helpId} className={cn(`text-xs ${leadingHelp}`, error ? "text-destructive" : "text-muted-foreground")}>
           {helpers}

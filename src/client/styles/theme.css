@@ -32,6 +32,16 @@
   --ward-1: 165.6 35.2% 86.1%;  /* #CFE8E2 */
   --ward-2: 169.2 36.4% 58%;  /* #6DBBAD */
   --ward-3: 172.4 79.8% 21.4%;  /* #0B6257 */
+  /* The Apna Ranchi redesign, taken from the Figma file. Screens move to these one at a time;
+     the green tokens above go when the last one has. */
+  --brand: 224.7 79.7% 34.7%;  /* #12369F buttons and links */
+  --brand-deep: 221.7 85.7% 24.7%;  /* #092A75 the Apna Ranchi name; hover */
+  --brand-panel: 222.2 84.4% 25.1%;  /* #0A2A76 behind the panel artwork */
+  --brand-ink: 214.5 47.8% 13.5%;  /* #122033 headings and typed text */
+  --brand-label: 230 14.2% 41.6%;  /* #5B6079 labels and help; the design's #8489A3 and #9F9F9F fail 4.5:1 on the surface */
+  --brand-surface: 0 0% 96.9%;  /* #F7F7F7 form side of the card */
+  --brand-field: 228 71.4% 98.6%;  /* #F9FAFE inside a box */
+  --brand-line: 221.5 23.6% 89.2%;  /* #DDE1EA box border */
   /* Radius. Tailwind derives lg = r, md = r - 2px, sm = r - 4px (tailwind.config.ts).
      Design: cards 10px, controls 7px.
        r = 10px -> lg 10px (cards exact), md 8px (+1), sm 6px (-1).

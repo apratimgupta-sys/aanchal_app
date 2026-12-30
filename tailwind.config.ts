@@ -20,6 +20,10 @@ export default {
           "Roboto",
           "sans-serif",
         ],
+        // The redesign's faces. None has Devanagari, so Hindi falls to Plex in every stack.
+        display: ['"Plus Jakarta Sans"', '"IBM Plex Sans Devanagari"', "ui-sans-serif", "system-ui", '"Noto Sans Devanagari"', "sans-serif"],
+        label: ["Inter", '"IBM Plex Sans Devanagari"', "ui-sans-serif", "system-ui", '"Noto Sans Devanagari"', "sans-serif"],
+        action: ["Outfit", '"IBM Plex Sans Devanagari"', "ui-sans-serif", "system-ui", '"Noto Sans Devanagari"', "sans-serif"],
         mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       // Devanagari matras need more room than Latin; the default scale clips them.
@@ -66,6 +70,16 @@ export default {
           1: "hsl(var(--ward-1))",
           2: "hsl(var(--ward-2))",
           3: "hsl(var(--ward-3))",
+        },
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          deep: "hsl(var(--brand-deep))",
+          panel: "hsl(var(--brand-panel))",
+          ink: "hsl(var(--brand-ink))",
+          label: "hsl(var(--brand-label))",
+          surface: "hsl(var(--brand-surface))",
+          field: "hsl(var(--brand-field))",
+          line: "hsl(var(--brand-line))",
         },
         card: {
           DEFAULT: "hsl(var(--card))",

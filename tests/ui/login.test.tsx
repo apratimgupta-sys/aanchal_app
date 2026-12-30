@@ -57,7 +57,7 @@ describe("Login", () => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText("Username"), "  anchal-7 ");
     await user.type(screen.getByLabelText("Password"), "secret");
-    await user.click(screen.getByRole("button", { name: "Sign in →" }));
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
     expect(api).toHaveBeenCalledWith("/login", "POST", { username: "anchal-7", password: "secret" });
     expect(toast.success).toHaveBeenCalledWith("Signed in successfully");
@@ -65,7 +65,7 @@ describe("Login", () => {
 
   it("blocks an empty submit and marks each field invalid with its message", async () => {
     renderLogin();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Sign in →" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Sign in" }));
     const username = await screen.findByLabelText("Username");
     const password = screen.getByLabelText("Password");
     expect(api).not.toHaveBeenCalled();
@@ -83,10 +83,10 @@ describe("Login", () => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText("Username"), "a");
     await user.type(screen.getByLabelText("Password"), "b");
-    await user.click(screen.getByRole("button", { name: "Sign in →" }));
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Invalid credentials");
     expect(toast.error).toHaveBeenCalledWith("Sign in failed");
-    expect((screen.getByRole("button", { name: "Sign in →" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "Sign in" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("disables the submit button and says so while the request is in flight", async () => {
@@ -95,9 +95,32 @@ describe("Login", () => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText("Username"), "a");
     await user.type(screen.getByLabelText("Password"), "b");
-    await user.click(screen.getByRole("button", { name: "Sign in →" }));
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
     const busy = (await screen.findByRole("button", { name: "Signing in…" })) as HTMLButtonElement;
     expect(busy.disabled).toBe(true);
+  });
+
+  it("shows and hides the password, and hides it again before sending", async () => {
+    api.mockRejectedValue(new Error("Invalid credentials"));
+    renderLogin();
+    const user = userEvent.setup();
+    const password = screen.getByLabelText("Password") as HTMLInputElement;
+    const toggle = screen.getByRole("button", { name: "Show password" });
+    await user.type(screen.getByLabelText("Username"), "a");
+    await user.type(password, "secret");
+    await user.click(toggle);
+    expect([password.type, password.value, toggle.getAttribute("aria-pressed")]).toEqual(["text", "secret", "true"]);
+    expect(api).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await screen.findByRole("alert");
+    expect([password.type, password.value]).toEqual(["password", "secret"]);
+  });
+
+  it("names the corporation and the two accounts, and does not call itself a citizen app", () => {
+    renderLogin();
+    expect(screen.getByText("Ranchi Municipal Corporation")).toBeTruthy();
+    expect(screen.getByRole("main").textContent).toContain("Use your Anchal Office or Admin Account.");
+    expect(screen.queryByText(/Citizen/)).toBeNull();
   });
 
   it("hands the language toggle to the caller", async () => {
@@ -113,12 +136,12 @@ describe("Login", () => {
     expect(screen.getByLabelText("उपयोगकर्ता नाम", { exact: true })).toBeTruthy();
     expect(screen.getByLabelText("पासवर्ड", { exact: true })).toBeTruthy();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "लॉगिन →" }));
+    await user.click(screen.getByRole("button", { name: "लॉगिन" }));
     expect(await screen.findByText("उपयोगकर्ता नाम आवश्यक है")).toBeTruthy();
     expect(screen.getByText("पासवर्ड आवश्यक है")).toBeTruthy();
     await user.type(screen.getByLabelText("उपयोगकर्ता नाम"), "a");
     await user.type(screen.getByLabelText("पासवर्ड"), "b");
-    await user.click(screen.getByRole("button", { name: "लॉगिन →" }));
+    await user.click(screen.getByRole("button", { name: "लॉगिन" }));
     await screen.findByRole("alert");
     expect(toast.error).toHaveBeenCalledWith("प्रवेश असफल");
   });

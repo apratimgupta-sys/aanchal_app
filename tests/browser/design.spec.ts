@@ -38,7 +38,7 @@ async function signIn(page: import("@playwright/test").Page, user: string) {
   await page
     .getByLabel("Password", { exact: true })
     .fill(credentialFor(user));
-  await page.getByRole("button", { name: "Sign in →", exact: true }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Sign out", exact: true }),
   ).toBeVisible({ timeout: 30_000 });
@@ -371,7 +371,7 @@ test("an office login without setup redirects to the setup form without crashing
   await expect(page.getByLabel("Username", { exact: true })).toBeVisible();
   await page.getByLabel("Username", { exact: true }).fill("anchal3");
   await page.getByLabel("Password", { exact: true }).fill("test-password");
-  await page.getByRole("button", { name: "Sign in →", exact: true }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/anchal\/office\/setup$/);
   await expect(
     page.getByRole("heading", { name: "Set opening balances", exact: true }),

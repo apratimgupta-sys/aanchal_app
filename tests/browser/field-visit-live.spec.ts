@@ -21,7 +21,7 @@ async function signIn(page: Page, username: string, password: string) {
   await page.goto("/anchal/");
   await expect(page.getByLabel("Username")).toBeVisible();
   await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: /Sign in/ }).click();
   // The app lands the account on its own first screen; navigating before that
   // happens races the session request and bounces back to the sign-in page.
