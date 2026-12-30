@@ -174,6 +174,36 @@ for (const lang of ["en", "hi"]) {
       await accessible(page);
     }
   });
+  test(`field visit register in ${lang}: accessible and within the page at every width`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
+    const visit = (id: string, over = {}) => ({
+      id, visitDate: "2026-11-28", visitTime: "10:59", officeId: 2, ward: 8, serviceId: 10,
+      gps: { latitude: 23.37784, longitude: 85.3237, accuracyMetres: 40, capturedAt: "2026-11-28T05:29:00.000Z" },
+      issueAction: "7 dogs were found unfit to neuter.", details: { street: "Doranda" }, officerId: "o1",
+      officerName: "A. Kumar", officerDesignation: "Junior Engineer", receivedAt: "2026-11-28T05:30:00.000Z",
+      voidedAt: null, voidReason: null, ...over,
+    });
+    await page.route("**/v1/api/anchal/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/session"))
+        return route.fulfill({ json: { userId: "u", username: "commissioner", role: "commissioner", officeId: null, expiresAt: Date.now() + 3_600_000 } });
+      if (path.endsWith("/officers")) return route.fulfill({ json: [] });
+      return route.fulfill({
+        json: { rows: [visit("a"), visit("b", { gps: null, voidedAt: "2026-11-29T05:00:00.000Z", voidReason: "Filed against the wrong ward" })], total: 120 },
+      });
+    });
+    await page.goto("/anchal/commissioner/visits");
+    await page.getByTestId("visit-a").getByRole("button").click();
+    await expect(page.getByRole("dialog")).toBeInViewport();
+    for (const width of [390, 820, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await noPageOverflow(page);
+      await touchTargets(page);
+      await accessible(page);
+      const cut = await page.locator("[data-scroll-x]").evaluate((node) => node.scrollWidth - node.clientWidth);
+      expect(cut, `register table cut off at ${width}`).toBe(0);
+    }
+  });
   test(`daily entry in ${lang}: accessible and within the page at every width`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
     await page.route("**/v1/api/anchal/**", (route) => {

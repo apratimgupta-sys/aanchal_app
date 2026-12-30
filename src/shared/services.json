@@ -66,6 +66,7 @@
   },
   {
     "id": 8,
+    "icon": "truck",
     "name": "घर पर कचरा वाहन की सेवा से संबंधित",
     "en": "Waste vehicle service",
     "category": "Solid Waste",
@@ -75,6 +76,7 @@
   },
   {
     "id": 9,
+    "icon": "fog",
     "name": "Fogging से संबंधित",
     "en": "Fogging",
     "category": "Public Health",
@@ -84,6 +86,7 @@
   },
   {
     "id": 10,
+    "icon": "paw",
     "name": "Street Dog से संबंधित",
     "en": "Street dog service",
     "category": "Public Health",
@@ -111,6 +114,7 @@
   },
   {
     "id": 13,
+    "icon": "lamp",
     "name": "पथ बत्ती",
     "en": "Street lighting",
     "category": "Street Lighting",
@@ -120,6 +124,7 @@
   },
   {
     "id": 14,
+    "icon": "road",
     "name": "सड़क एवं नाली निर्माण से संबंधित",
     "en": "Road and drain construction",
     "category": "Engineering",
@@ -129,6 +134,7 @@
   },
   {
     "id": 15,
+    "icon": "grass",
     "name": "Grass Cutting",
     "en": "Grass cutting",
     "category": "Horticulture",
@@ -138,6 +144,7 @@
   },
   {
     "id": 16,
+    "icon": "tree",
     "name": "Tree Pruning",
     "en": "Tree pruning",
     "category": "Horticulture",
@@ -147,6 +154,7 @@
   },
   {
     "id": 17,
+    "icon": "water",
     "name": "Water Bodies के सफाई से संबंधित",
     "en": "Water body cleaning",
     "category": "Public Health",

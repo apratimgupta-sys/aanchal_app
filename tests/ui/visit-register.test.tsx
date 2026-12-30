@@ -194,6 +194,19 @@ describe("VisitRegister", () => {
   });
 });
 
+describe("VisitRegister — dates", () => {
+  it("names the range it shows, and still stands when a date is emptied", async () => {
+    listVisits.mockResolvedValue({ rows: [visit()], total: 1 });
+    renderRegister();
+    const row = await screen.findByTestId("visit-v1");
+    expect(within(row).getByText("19 Nov 2026")).toBeTruthy();
+    expect(screen.getByText(/ – /)).toBeTruthy();
+    await userEvent.setup().clear(screen.getByLabelText("From"));
+    expect(screen.getByRole("heading", { level: 1, name: "Field visit register" })).toBeTruthy();
+    expect(screen.queryByText(/ – /)).toBeNull();
+  });
+});
+
 describe("VisitRegister — review findings", () => {
   it("pages through a register larger than one server page", async () => {
     const user = userEvent.setup();

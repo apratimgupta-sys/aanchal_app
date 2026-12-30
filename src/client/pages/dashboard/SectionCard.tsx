@@ -10,6 +10,8 @@ export default function SectionCard({
   subtitle,
   range,
   eyebrow,
+  badge,
+  aside,
   filters,
   error,
   children,
@@ -20,7 +22,10 @@ export default function SectionCard({
   range?: { from: string; to: string } | null;
   // Given to the page's opening card, which then wears the tinted heading.
   eyebrow?: string;
-  filters: ReactNode;
+  // Beside the title, and across from it.
+  badge?: ReactNode;
+  aside?: ReactNode;
+  filters?: ReactNode;
   error?: string | null;
   children: ReactNode;
 }) {
@@ -46,6 +51,8 @@ export default function SectionCard({
           >
             {title}
           </h2>
+          {badge && <div className="mr-auto">{badge}</div>}
+          {aside}
           {dates && (
             <p data-section-range className={`m-0 font-label text-[14px] ${leadingHelp} text-brand-muted`}>
               {dates}
@@ -55,7 +62,7 @@ export default function SectionCard({
         {subtitle && <p className={`m-0 mt-1 font-label text-[13.5px] ${leadingHelp} text-brand-muted`}>{subtitle}</p>}
       </div>
       <div className="grid min-w-0 gap-5 px-5 pb-6 pt-4 sm:px-8 sm:pb-7 lg:max-xl:px-5">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">{filters}</div>
+        {filters && <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">{filters}</div>}
         {error && <Notice>{error}</Notice>}
         {children}
       </div>

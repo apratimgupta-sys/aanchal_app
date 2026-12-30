@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import { useText } from "../i18n";
 import { cn } from "../lib/utils";
 import { focusRing, leadingBody } from "../ui";
@@ -49,7 +50,7 @@ export default function VisitLocation({
         {gps.latitude.toFixed(5)}, {gps.longitude.toFixed(5)} · ±{Math.round(gps.accuracyMetres)} m
       </span>
       <a
-        className={cn("inline-flex min-h-[44px] w-fit items-center text-[12.5px] font-medium", leadingBody, "text-primary underline underline-offset-2 hover:text-foreground", focusRing)}
+        className={cn("inline-flex min-h-[44px] w-fit items-center gap-1.5 text-[12.5px] font-medium", leadingBody, "text-primary underline underline-offset-2 hover:text-foreground", focusRing)}
         href={mapUrl(gps)}
         target="_blank"
         rel="noopener noreferrer"
@@ -59,6 +60,7 @@ export default function VisitLocation({
         )}
       >
         {text("Open in Google Maps", "गूगल मैप्स में खोलें")}
+        <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
       </a>
     </>
   );
