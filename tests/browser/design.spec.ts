@@ -544,6 +544,8 @@ test("office routes gate first login on setup and separate today from backdating
   await expect(page).toHaveURL(/\/office\/today$/);
   await page.goForward();
   await expect(page).toHaveURL(/\/office\/backdate$/);
+  // Counted only once nothing is in flight, before and after, or a late read lands on the wrong side.
+  await page.waitForLoadState("networkidle");
   const readsBeforeUnavailableDate = entryReads;
   reportingStartDate = todayIST();
   await page.goto("/anchal/office/backdate");
@@ -553,7 +555,9 @@ test("office routes gate first login on setup and separate today from backdating
     ),
   ).toBeVisible();
   await expect(page.getByLabel("Service date", { exact: true })).toHaveCount(0);
-  expect(entryReads).toBe(readsBeforeUnavailableDate + 1);
+  await page.waitForLoadState("networkidle");
+  // With no day to backdate to, the page asks the server for no entries.
+  expect(entryReads).toBe(readsBeforeUnavailableDate);
 });
 
 test("an office login without setup redirects to the setup form without crashing", async ({
