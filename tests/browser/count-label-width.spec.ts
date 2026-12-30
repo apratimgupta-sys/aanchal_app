@@ -71,3 +71,22 @@ for (const lang of ["en", "hi"] as const)
           expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
         }
       });
+
+// The fault this pins: 12 typed, the page scrolled with the mouse over the box, 11 filed.
+for (const notch of [120, -120])
+  test(`scrolling ${notch > 0 ? "down" : "up"} over a number box scrolls the page and leaves the figure`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await stub(page, "en");
+    await page.goto("/anchal/office/today");
+    const box = page.locator("input[type=number]").first();
+    await box.fill("12");
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await box.focus();
+    await box.hover();
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, notch);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(before);
+    await page.mouse.wheel(0, notch);
+    await page.waitForTimeout(200);
+    await expect(box).toHaveValue("12");
+  });

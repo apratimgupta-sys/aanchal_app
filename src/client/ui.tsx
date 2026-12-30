@@ -55,8 +55,12 @@ const control = cva(
 
 type ControlProps = VariantProps<typeof control>;
 
+// A browser turns a wheel over a focused number box into a step up or down, so scrolling the page would silently
+// change a figure already typed. Letting go of the box first leaves the figure alone and the page scrolls.
+const letGoOnWheel = (e: { currentTarget: HTMLInputElement }) => e.currentTarget.blur();
+
 export function Input({ width, className, ...props }: Omit<ComponentProps<"input">, "width"> & ControlProps) {
-  return <input {...props} className={cn(control({ width }), className)} />;
+  return <input onWheel={props.type === "number" ? letGoOnWheel : undefined} {...props} className={cn(control({ width }), className)} />;
 }
 
 // A native select ignores line-height while it has its own appearance (Chromium
@@ -114,6 +118,7 @@ export function Field({ children, className, label, htmlFor, leading, trailing }
     id,
     // A bare <input>/<select> is styled here; Input/Select style themselves.
     className: raw && el.props.type !== "checkbox" ? cn(control(), el.type === "textarea" && "min-h-24 resize-y", el.type === "select" && selectClass, el.props.className) : el.props.className,
+    ...(el.type === "input" && el.props.type === "number" && !el.props.onWheel ? { onWheel: letGoOnWheel } : {}),
     "aria-invalid": error || undefined,
     "aria-describedby": helpers.length ? [el.props["aria-describedby"], helpId].filter(Boolean).join(" ") : el.props["aria-describedby"],
   });

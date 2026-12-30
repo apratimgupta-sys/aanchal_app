@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Badge, Button, Field, FieldError, Input, Notice, Panel, Select, Table } from "../../src/client/ui";
 
 const classes = (el: Element) => Array.from(el.classList);
@@ -211,4 +211,20 @@ describe("control font size", () => {
     for (const el of [screen.getByLabelText("a"), screen.getByLabelText("b"), screen.getByLabelText("Label")])
       expect(el.className).toMatch(/(^|\s)text-\[16px\](\s|$)/);
   });
+});
+
+it("a number box lets go of focus on a wheel, bare in a Field or as an Input; a text box does not", () => {
+  render(
+    <>
+      <Field>Bare<input type="number" /></Field>
+      <Field>Styled<Input type="number" /></Field>
+      <Field>Words<input type="text" /></Field>
+    </>,
+  );
+  for (const [name, kept] of [["Bare", false], ["Styled", false], ["Words", true]] as const) {
+    const box = screen.getByLabelText(name);
+    box.focus();
+    fireEvent.wheel(box, { deltaY: 100 });
+    expect(document.activeElement === box, name).toBe(kept);
+  }
 });
