@@ -142,6 +142,36 @@ test("login: keyboard access, colour contrast and four responsive modes", async 
     });
   }
 });
+// The daily entry on made-up figures, so it needs no account: contrast, touch targets and fit, in both languages.
+for (const lang of ["en", "hi"])
+  test(`daily entry in ${lang}: accessible and within the page at every width`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
+    await page.route("**/v1/api/anchal/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/session"))
+        return route.fulfill({ json: { userId: "u", username: "anchal1", role: "office", officeId: 1, expiresAt: Date.now() + 3_600_000 } });
+      if (path.endsWith("/office/setup"))
+        return route.fulfill({ json: { officeId: 1, startDate: "2026-10-01", version: 1, balances: [] } });
+      return route.fulfill({ json: { setup: null, entries: [], openings: [{ serviceId: 1, opening: { service: 15, complaints: 0, field: 0 } }] } });
+    });
+    await page.goto("/anchal/office/backdate");
+    const counts = page.locator(".entry-panel input[type=number]");
+    await counts.nth(0).fill("12");
+    await counts.nth(1).fill("9");
+    await expect(page.locator("[data-closing] strong")).toHaveText("18");
+    await counts.nth(1).fill("99");
+    await page.locator(".entry-panel form select").selectOption("Ward 8");
+    await page.locator(".entry-panel input[inputmode=decimal]").fill("0");
+    await page.locator("textarea[name=reason]").fill("late");
+    await page.locator(".entry-panel form button:not([type=button])").click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    for (const width of [390, 820, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await noPageOverflow(page);
+      await touchTargets(page);
+      await accessible(page);
+    }
+  });
 test("dashboard and entry: responsive tables, labelled controls and colour contrast", async ({
   page,
 }) => {

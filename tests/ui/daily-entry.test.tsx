@@ -45,7 +45,7 @@ describe("nothing to report", () => {
   it("is not inferred when the office types zeros into the boxes", async () => {
     const user = userEvent.setup();
     renderForm();
-    await screen.findByText(/daily service entry/i);
+    await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
     await user.selectOptions(screen.getByRole("combobox", { name: /^ward\b/i }), "Ward 24");
     // Service 1 collects two counts and an amount, so the boxes are Received,
     // Disposed and Amount Collected: a typed zero in each is a figure.
@@ -80,7 +80,7 @@ describe("nothing to report", () => {
         : {},
     );
     renderForm();
-    await screen.findByText(/daily service entry/i);
+    await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
     await user.click(screen.getByRole("button", { name: /edit entry/i }));
     const received = screen.getByLabelText(/^applications received/i);
     await user.clear(received);
@@ -104,7 +104,7 @@ describe("the daily entry header", () => {
           preserveDraftSignal={0} onContinueDraftInBackdate={() => {}} />
       </Language.Provider>,
     );
-    await screen.findByText(lang === "en" ? /daily service entry/i : /दैनिक सेवा प्रविष्टि/);
+    await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
     expect(document.body.textContent).not.toMatch(/\/\s*25/);
     expect(screen.queryByText(/services submitted|सेवाएँ जमा/i)).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();

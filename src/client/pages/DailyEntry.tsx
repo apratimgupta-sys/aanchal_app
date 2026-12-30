@@ -1,11 +1,9 @@
 import {
-  Badge,
   Button,
   Field,
   FieldError,
   Input,
   Notice,
-  Panel,
   Select,
   focusRing,
   leadingBody,
@@ -13,8 +11,30 @@ import {
   leadingHelp,
 } from "../ui";
 import { cn } from "../lib/utils";
-import { useContext, useEffect, useId, useState, useRef } from "react";
-import { ChevronDown } from "lucide-react";
+import { useContext, useEffect, useId, useState, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import {
+  Building2,
+  CalendarDays,
+  Calculator,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Droplet,
+  FilePlus2,
+  House,
+  Lock,
+  MapPin,
+  MessageSquareText,
+  ReceiptIndianRupee,
+  Droplets,
+  SquarePen,
+  Store,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
+import { OfficeFrame } from "../components/OfficeShell";
+import { brandBox, brandCard, brandField, brandOutline, brandPrimary, brandSelect } from "../brand";
 import { z } from "zod";
 import { toast } from "sonner";
 import type {
@@ -205,13 +225,49 @@ type Payload = {
   entries: EntryView[];
   openings: { serviceId: number; opening: Balances }[];
 };
+// The design's icon for each item of the clerk's list. Decoration: the number and the name identify the service.
+const SERVICE_ICONS: Record<number, LucideIcon> = {
+  1: House,
+  3: Store,
+  4: Droplet,
+  7: SquarePen,
+  11: FilePlus2,
+  12: MessageSquareText,
+  24: Building2,
+  2: ReceiptIndianRupee,
+  5: Droplets,
+  6: Trash2,
+};
 // Hindi leading rides on the leading constants, not on any element-level rule.
 // `eyebrow` is also a bare hook: tests read the panel's own eyebrow through it.
-const eyebrow = `eyebrow text-[11px] font-medium uppercase tracking-[0.05em] [html[lang=hi]_&]:tracking-normal ${leadingBody} text-muted-foreground`;
-const pageHeading = `text-[23px] font-semibold ${leadingHeading} text-foreground`;
-// A readout sits on the same 44px control line as the inputs beside it, so it
-// aligns with them by height rather than by tuned padding.
-const readout = `flex min-h-[44px] min-w-[72px] items-center justify-end font-mono text-[16px] tabular-nums lg:text-[13.5px] ${leadingBody} text-foreground`;
+const eyebrow = `eyebrow font-label text-[12px] font-semibold uppercase tracking-[0.02em] [html[lang=hi]_&]:tracking-normal ${leadingBody} text-brand`;
+const sectionHeading = `m-0 font-display text-[18px] font-bold ${leadingHeading} text-brand-ink`;
+const bodyText = `m-0 font-label text-[14px] ${leadingBody} text-brand-ink`;
+const signText = `font-label text-[18px] ${leadingBody} text-brand-muted`;
+const figureField = `${brandField} sm:row-span-3 sm:grid-rows-subgrid sm:[&>label]:self-end`;
+const figureBox = `${brandBox} font-semibold tabular-nums [&:not(:read-only)]:bg-card`;
+const pill = `inline-flex items-center gap-2 rounded-full px-3 py-1 font-label text-[12px] font-semibold ${leadingHelp} before:size-[7px] before:rounded-full before:bg-current before:content-['']`;
+
+// The page's heading with the frame's tabs beside it, on every state of the page, so a clerk can always change tab.
+function PageHead({ title }: { title?: string }) {
+  const { tabs } = useContext(OfficeFrame);
+  return (
+    <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <h1 className={`m-0 font-display text-[26px] font-bold ${leadingHeading} text-brand-ink lg:text-[32px]`}>{title}</h1>
+      {tabs}
+    </div>
+  );
+}
+// One line of the balance sum.
+function SumLine({ sign, tone, label, value }: { sign: ReactNode; tone: string; label: string; value: number }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span aria-hidden="true" className={cn(`grid size-6 shrink-0 place-items-center rounded-full font-label text-[16px] font-semibold ${leadingBody}`, tone)}>{sign}</span>
+      <span className="min-w-0 flex-1">{label}</span>
+      <strong className="text-[15px] font-bold tabular-nums">{Number.isFinite(value) ? value : "—"}</strong>
+    </div>
+  );
+}
 const groupLabel = {
   counter: ["Counter work", "काउंटर कार्य"],
   revenue: ["Collections", "संग्रह"],
@@ -379,6 +435,7 @@ export default function DailyEntry({
   // Collapsing a group only hides its rows: selection and the draft live above.
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const groupsId = useId();
+  const { sidebar } = useContext(OfficeFrame);
   const saved = data?.entries.find((e) => e.serviceId === selected);
   // Everything the entry panel shows, validates and submits is keyed to the
   // draft's own service rather than to the selection. The two are kept in step
@@ -426,46 +483,123 @@ export default function DailyEntry({
   }
   if (mode === "backdate" && !backdateAvailable)
     return (
-      <Panel className="grid gap-3">
-        <h1 className={pageHeading}>
-          {t("Backdate Entry", "पिछली तिथि की प्रविष्टि")}
-        </h1>
-        <p className={`text-[13.5px] ${leadingBody}`}>
-          {t(
-            "Backdated entry becomes available the day after the reporting start date.",
-            "रिपोर्टिंग प्रारंभ तिथि के अगले दिन से पिछली तिथि की प्रविष्टि उपलब्ध होगी।",
-          )}
-        </p>
-      </Panel>
+      <div className="grid gap-5">
+        <PageHead title={t("Backdate Entry", "पिछली तिथि की प्रविष्टि")} />
+        <div className={`${brandCard} p-6 sm:p-8`}>
+          <p className={bodyText}>
+            {t(
+              "Backdated entry becomes available the day after the reporting start date.",
+              "रिपोर्टिंग प्रारंभ तिथि के अगले दिन से पिछली तिथि की प्रविष्टि उपलब्ध होगी।",
+            )}
+          </p>
+        </div>
+      </div>
     );
   if (!data)
     return (
-      <Panel className="grid justify-items-start gap-3">
-        <p className={`text-[13.5px] ${leadingBody}`}>
-          {(error && runtimeText(error, lang)) ||
-            t("Loading office report…", "कार्यालय रिपोर्ट लोड हो रही है…")}
-        </p>
-        {error && (
-          <Button variant="outline" onClick={() => void load()}>
-            {t("Retry", "पुनः प्रयास")}
-          </Button>
-        )}
-      </Panel>
+      <div className="grid gap-5">
+        <PageHead />
+        <div className={`${brandCard} grid justify-items-start gap-3 p-6 sm:p-8`}>
+          <p className={bodyText}>
+            {(error && runtimeText(error, lang)) ||
+              t("Loading office report…", "कार्यालय रिपोर्ट लोड हो रही है…")}
+          </p>
+          {error && (
+            <Button variant="outline" className={brandOutline} onClick={() => void load()}>
+              {t("Retry", "पुनः प्रयास")}
+            </Button>
+          )}
+        </div>
+      </div>
     );
   const close = applyActivity(opening, input);
   const service = services.find((s) => s.id === formServiceId)!;
   const shownFields = numericFields(formServiceId);
+  const locked = !!saved && !editingEntry;
+  const hasQueue = movesPendingBalance(formServiceId);
+  // In the frame's sidebar on a desktop, above the form everywhere else. The list is the same either way.
+  const register = (
+    <ul
+      className={cn("m-0 grid list-none content-start gap-3 p-0", !sidebar && "max-h-[17rem] overflow-y-auto p-2")}
+      aria-label={t("Municipal services", "नगर निगम सेवाएँ")}
+    >
+      {GROUPS.map((group) => {
+        const isOpen = !closedGroups[group];
+        const panelId = `${groupsId}-${group}`;
+        const items = OFFERED.filter((s) => groupOf(s.id) === group);
+        return (
+          <li key={group}>
+            <h2 className="m-0">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => setClosedGroups((c) => ({ ...c, [group]: isOpen }))}
+                className={cn(
+                  `flex min-h-[44px] w-full items-center gap-2.5 rounded-[10px] px-3 text-left font-label text-[11.5px] font-semibold uppercase ${leadingBody} text-brand-muted hover:bg-brand-sky`,
+                  focusRing, "focus-visible:outline-brand focus-visible:-outline-offset-2",
+                )}
+              >
+                {t(groupLabel[group][0], groupLabel[group][1])}
+                <span aria-hidden="true" data-group-count="" className={`rounded-[6px] bg-brand-chip px-1.5 text-[11px] ${leadingBody}`}>{items.length}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  focusable="false"
+                  className={cn("ml-auto size-4 shrink-0 transition-transform motion-reduce:transition-none", !isOpen && "-rotate-90")}
+                />
+              </button>
+            </h2>
+            <div id={panelId} hidden={!isOpen}>
+              <ul className="m-0 grid list-none gap-0.5 p-0">
+                {items.map((s) => {
+                  const itemIds = editableIds(s.id);
+                  const filed = data.entries.some((e) => itemIds.includes(e.serviceId));
+                  const current = itemIds.includes(selected);
+                  const Icon = SERVICE_ICONS[s.id];
+                  return (
+                    <li key={s.id}>
+                      <button
+                        className={cn(
+                          `grid min-h-[44px] w-full grid-cols-[1.25rem_1.25rem_minmax(0,1fr)_1.25rem] items-center gap-2 rounded-[10px] border-l-4 border-transparent py-1.5 pl-2 pr-2.5 text-left font-label text-[13.5px] ${leadingHelp} text-brand-ink`,
+                          current
+                            ? "border-brand-mark bg-gradient-to-r from-brand to-brand-bright font-semibold text-white shadow-[0_4px_10px_rgb(18_54_159/0.2)]"
+                            : "hover:bg-brand-sky",
+                          focusRing, "focus-visible:outline-brand focus-visible:-outline-offset-2", current && "focus-visible:outline-white",
+                        )}
+                        aria-current={current ? "true" : undefined}
+                        onClick={() => {
+                          // React owns selection and the draft guard.
+                          switchSelection(() => {
+                            setSelected(current ? selected : itemIds[0]);
+                            setMessage("");
+                            setError("");
+                          });
+                        }}
+                      >
+                        {Icon ? <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} /> : <span />}
+                        <span className={cn("text-[12px] tabular-nums", leadingHelp, !current && "text-brand-muted")}>{displayNumber(s.id)}</span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{lang === "hi" ? s.name : s.en}</span>
+                        <span
+                          role="img"
+                          className={cn("grid size-[18px] place-items-center justify-self-end rounded-full", filed && (current ? "bg-white text-brand-ok" : "bg-brand-ok text-white"))}
+                          aria-label={filed ? t("Submitted", "जमा") : t("Not submitted", "जमा नहीं")}
+                        >
+                          {filed ? <Check aria-hidden="true" className="size-3" strokeWidth={3} /> : current ? <ChevronRight aria-hidden="true" className="size-4" /> : null}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
   return (
     <div className="grid gap-5">
-      <div className="grid gap-1">
-        <div className={eyebrow}>
-          {t("ANCHAL", "अंचल")} {officeId} /{" "}
-          {t("DAILY REPORTING", "दैनिक रिपोर्टिंग")}
-        </div>
-        <h1 className={pageHeading}>
-          {t("Daily service entry", "दैनिक सेवा प्रविष्टि")}
-        </h1>
-      </div>
+      <PageHead title={t("Daily service entry", "दैनिक सेवा प्रविष्टि")} />
       {dayChanged && (
         <Notice className="grid gap-3">
           <p>
@@ -479,6 +613,7 @@ export default function DailyEntry({
               <Button
                 variant="outline"
                 type="button"
+                className={brandOutline}
                 onClick={onContinueDraftInBackdate}
               >
                 {t(
@@ -489,6 +624,7 @@ export default function DailyEntry({
             )}
             <Button
               type="button"
+              className={brandPrimary}
               onClick={() => {
                 setDirty(false);
                 onDirtyChange(false);
@@ -505,134 +641,36 @@ export default function DailyEntry({
           </div>
         </Notice>
       )}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)]">
-        <Panel className="flex flex-col overflow-hidden p-0 sm:p-0 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)]">
-          <div className={`flex justify-between border-b border-border bg-muted px-4 py-3 ${eyebrow}`}>
-            {t("SERVICE REGISTER", "सेवा सूची")} <span>{OFFERED.length}</span>
-          </div>
-          <ul
-            className="m-0 grid max-h-[15rem] list-none gap-3 overflow-y-auto p-2 lg:max-h-none lg:flex-1"
-            aria-label={t("Municipal services", "नगर निगम सेवाएँ")}
-          >
-            {GROUPS.map((group) => {
-              const isOpen = !closedGroups[group];
-              const panelId = `${groupsId}-${group}`;
-              return (
-              <li key={group}>
-                <h2 className="m-0">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => setClosedGroups((c) => ({ ...c, [group]: isOpen }))}
-                    className={cn(
-                      `flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[7px] px-2.5 text-left text-[11px] font-medium ${leadingBody} text-muted-foreground hover:bg-muted`,
-                      focusRing,
-                    )}
-                  >
-                    {t(groupLabel[group][0], groupLabel[group][1])}
-                    <ChevronDown
-                      aria-hidden="true"
-                      focusable="false"
-                      className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none", !isOpen && "-rotate-90")}
-                    />
-                  </button>
-                </h2>
-                <div id={panelId} hidden={!isOpen}>
-                <ul className="m-0 grid list-none gap-0.5 p-0">
-                  {OFFERED
-                    .filter((s) => groupOf(s.id) === group)
-                    .map((s) => {
-                  const itemIds = editableIds(s.id);
-                  const filed = data.entries.some((e) => itemIds.includes(e.serviceId));
-                  return (
-                  <li key={s.id}>
-                    <button
-                      key={s.id}
-                      className={cn(
-                        `grid min-h-[44px] w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-2 rounded-[7px] px-2.5 py-2 text-left text-[13.5px] ${leadingBody} text-foreground hover:bg-muted`,
-                        "aria-[current=true]:bg-accent aria-[current=true]:font-semibold aria-[current=true]:text-accent-foreground",
-                        focusRing,
-                      )}
-                      aria-current={itemIds.includes(selected) ? "true" : undefined}
-                      onClick={() => {
-                        // React owns selection and the draft guard.
-                        switchSelection(() => {
-                          setSelected(itemIds.includes(selected) ? selected : itemIds[0]);
-                          setMessage("");
-                          setError("");
-                        });
-                      }}
-                    >
-                      <span className={`font-mono text-xs ${leadingHelp} tabular-nums text-muted-foreground`}>
-                        {displayNumber(s.id)}
-                      </span>
-                      <span className="min-w-0 [overflow-wrap:anywhere]">{lang === "hi" ? s.name : s.en}</span>
-                      <span
-                        role="img"
-                        className={cn(
-                          `text-center text-base ${leadingBody}`,
-                          filed ? "text-success" : "text-muted-foreground",
-                        )}
-                        aria-label={filed ? "Submitted" : "Not submitted"}
-                      >
-                        {filed ? "✓" : "•"}
-                      </span>
-                    </button>
-                  </li>
-                  );
-                    })}
-                </ul>
-                </div>
-              </li>
-              );
-            })}
-          </ul>
-        </Panel>
+        {sidebar ? createPortal(register, sidebar) : <div className={brandCard}>{register}</div>}
         {/* `entry-panel` carries no style: tests find the panel's own fields by it. */}
-        <Panel className="entry-panel grid gap-5">
-          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-border pb-4">
+        <section className={`entry-panel ${brandCard} overflow-hidden`}>
+          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b border-brand-rule bg-gradient-to-r from-card to-brand-sky px-5 py-5 sm:px-8 sm:py-6">
             <div className="min-w-0">
               <div className={eyebrow}>
                 {t("SERVICE", "सेवा")} {displayNumber(formServiceId)} ·{" "}
                 {service.category}
               </div>
-              <h2 className={`text-[17px] font-semibold ${leadingHeading} text-foreground`}>
+              <h2 className={`m-0 mt-1 font-display text-[21px] font-bold ${leadingHeading} text-brand-ink lg:text-[26px]`}>
                 {lang === "hi" ? service.name : service.en}
               </h2>
-              <p className={`text-xs ${leadingHelp} text-muted-foreground`}>
+              <p className={`m-0 mt-0.5 font-label text-[15px] ${leadingHelp} text-brand-muted`}>
                 {lang === "hi" ? service.en : service.name}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Badge>{t(groupLabel[groupOf(formServiceId)][0], groupLabel[groupOf(formServiceId)][1])}</Badge>
-              <Badge data-status="" tone={saved ? "settled" : "neutral"}>
+            <div className="flex flex-wrap gap-2.5">
+              <span className={`${pill} bg-brand-ok-soft text-brand-ok`}>{t(groupLabel[groupOf(formServiceId)][0], groupLabel[groupOf(formServiceId)][1])}</span>
+              <span data-status="" className={cn(pill, saved ? "bg-brand-ok-soft text-brand-ok" : "bg-brand-wait-soft text-brand-wait")}>
                 {saved ? t("Submitted", "जमा") : t("Not submitted", "जमा नहीं")}
-              </Badge>
+              </span>
             </div>
           </div>
-          {/* Only a service with a queue has a balance to open against, and
-              movesPendingBalance is the question the ledger asks too. Whether it
-              also takes money is a different question and changes nothing
-              here. */}
-          {movesPendingBalance(formServiceId) && (
-            <div data-opening="" className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-[7px] bg-muted px-4 py-3 text-[13.5px] ${leadingBody}`}>
-              <span className="text-muted-foreground">{t("Opening pending", "प्रारंभिक लंबित")}</span>
-              <strong className="font-mono font-semibold tabular-nums">{opening.service}</strong>
-              {opening.service > 0 && (
-                <span className={`basis-full text-xs ${leadingHelp} text-muted-foreground`}>
-                  {t(
-                    "Disposed may include this older work.",
-                    "निस्तारित में यह पुराना कार्य भी शामिल किया जा सकता है।",
-                  )}
-                </span>
-              )}
-            </div>
-          )}
+          {(parentOf(formServiceId) !== undefined || mode === "backdate") && (
+          <div className="grid items-start gap-x-4 gap-y-5 px-5 pt-6 sm:grid-cols-2 sm:px-8">
           {parentOf(formServiceId) !== undefined && (
-            <Field className="sm:max-w-[24rem]">
+            <Field className={brandField}>
               {t(partLabelOf(parentOf(formServiceId)!).en, partLabelOf(parentOf(formServiceId)!).hi)}
               <Select
+                className={brandSelect}
                 value={selected}
                 onChange={(e) =>
                   switchSelection(() => {
@@ -654,10 +692,11 @@ export default function DailyEntry({
             </Field>
           )}
           {mode === "backdate" && (
-            <Field className="sm:max-w-[15rem]">
+            <Field className={brandField} leading={<CalendarDays className="size-[18px] text-brand-muted" />}>
               {t("Service date", "सेवा तिथि")}
               <input
                 type="date"
+                className={`${brandBox} pl-11`}
                 aria-label={t("Service date", "सेवा तिथि")}
                 min={startDate}
                 max={latestBackdate}
@@ -677,8 +716,9 @@ export default function DailyEntry({
               </span>
             </Field>
           )}
+          </div>
+          )}
           <form
-            className="grid gap-5"
             onSubmit={async (e) => {
               e.preventDefault();
               if (saved && !editingEntry) return;
@@ -787,9 +827,15 @@ export default function DailyEntry({
               }
             }}
           >
-            <div className="grid gap-5">
-              <div className="grid items-start gap-x-5 gap-y-4 sm:grid-cols-2">
-                <Field>
+            <div className="grid items-start gap-x-5 gap-y-6 px-5 py-6 sm:px-8 xl:grid-cols-[minmax(0,1fr)_256px] min-[1400px]:grid-cols-[minmax(0,1fr)_304px]">
+            <div className={cn("grid min-w-0 gap-6", !hasQueue && "xl:col-span-2")}>
+              <h3 className={sectionHeading}>{t("Reporting details", "रिपोर्टिंग विवरण")}</h3>
+              <div className="-mt-2 grid items-start gap-x-4 gap-y-5 sm:grid-cols-2">
+                <Field
+                  className={brandField}
+                  leading={<CalendarDays className="size-[18px] text-brand-muted" />}
+                  trailing={<Lock aria-hidden="true" className="mr-3.5 size-4 text-brand-muted" />}
+                >
                   {t(
                     "Reporting / registration date",
                     "रिपोर्टिंग / पंजीकरण तिथि",
@@ -797,6 +843,7 @@ export default function DailyEntry({
                   <input
                     type="date"
                     readOnly
+                    className={`${brandBox} px-11 [&::-webkit-calendar-picker-indicator]:hidden`}
                     aria-label={t(
                       "Reporting / registration date",
                       "रिपोर्टिंग / पंजीकरण तिथि",
@@ -813,10 +860,11 @@ export default function DailyEntry({
                         )}
                   </span>
                 </Field>
-                <Field>
+                <Field className={brandField} leading={<MapPin className="size-[18px] text-brand-muted" />}>
                   {t("Ward", "वार्ड")}
                   <Select
-                    disabled={!!saved && !editingEntry}
+                    className={`${brandSelect} pl-11`}
+                    disabled={locked}
                     required
                     value={input.ward}
                     onChange={(e) => patch("ward", e.target.value)}
@@ -833,15 +881,16 @@ export default function DailyEntry({
                   )}
                 </Field>
               </div>
-              {/* The figures this shape collects, sized to their content, with the
-                  closing balance on the same control line where one exists. */}
-              <div className="flex flex-wrap items-start gap-x-3 gap-y-4">
+              <h3 className={`${sectionHeading} border-t border-brand-rule pt-6`}>{t("Figures for the day", "दिन के आँकड़े")}</h3>
+              {/* The figures this shape collects, in as many columns as there are. Label, box and message
+                  share rows across the columns, so the boxes stay level when one label takes two lines. */}
+              <div className={cn("-mt-2 grid items-start gap-x-4 gap-y-5 sm:grid-cols-2 sm:gap-y-2", shownFields.length + Number(collects(formServiceId, "amountPaise")) > 2 && "md:grid-cols-3")}>
                 {shownFields.map(({ key: k, en, hi }) => (
-                  <Field key={k} className="w-[176px]">
+                  <Field key={k} className={figureField} leading={hasQueue && <span className={signText}>{k === "completed" ? "−" : "+"}</span>}>
                     {t(en, hi)}
                     <Input
-                      width="count"
-                      readOnly={!!saved && !editingEntry}
+                      className={cn(figureBox, hasQueue && "pl-11")}
+                      readOnly={locked}
                       type="number"
                       min="0"
                       max="1000000000"
@@ -865,14 +914,11 @@ export default function DailyEntry({
                     take a fee on an application. Grass cutting takes no
                     payments, and a birth registration has no fee here. */}
                 {collects(formServiceId, "amountPaise") && (
-                  <Field className="max-w-[18rem]">
+                  <Field className={figureField} leading={<span className={signText}>₹</span>}>
                     {t("Amount Collected (₹)", "संग्रहित राशि (₹)")}
-                    {/* 118px is the design width at lg (13.5px type). Below lg the
-                        16px no-zoom type needs 190px for the widest amount the
-                        validation permits (17 digits, measured), so 192px there. */}
                     <Input
-                      width="money"
-                      readOnly={!!saved && !editingEntry}
+                      className={`${figureBox} pl-11`}
+                      readOnly={locked}
                       type="text"
                       inputMode="decimal"
                       required
@@ -888,34 +934,20 @@ export default function DailyEntry({
                     )}
                   </Field>
                 )}
-                {/* Same predicate as the opening strip: a closing balance only
-                    means something where work queues. */}
-                {movesPendingBalance(formServiceId) && (
-                  <div data-closing="" className="grid gap-1.5 self-end">
-                    <span className={`text-[11px] font-medium ${leadingBody} text-muted-foreground`}>
-                      {t("Closing pending", "अंतिम लंबित")}
-                    </span>
-                    {/* self-end on the wrapper aligns the row on its controls, not on the tops
-                        of its labels. The padding and transparent border give the value the
-                        box height of the inputs beside it, so their centres match at both
-                        type sizes; it starts under its label rather than at the far end. */}
-                    <strong className={cn(readout, "justify-start border border-transparent py-[10px] font-semibold")}>
-                      {Number.isFinite(close.service) ? close.service : "—"}
-                    </strong>
-                  </div>
-                )}
               </div>
-              <Field>
+              <Field className={brandField}>
                 {t("Remarks", "टिप्पणियाँ")}
                 <textarea
-                  readOnly={!!saved && !editingEntry}
+                  className={`${brandBox} min-h-[62px]`}
+                  placeholder={locked ? undefined : t("Add a note about this entry", "इस प्रविष्टि के बारे में टिप्पणी लिखें")}
+                  readOnly={locked}
                   maxLength={2000}
                   value={input.remarks}
                   onChange={(e) => patch("remarks", e.target.value)}
                 />
               </Field>
               {((saved && editingEntry) || (!saved && mode === "backdate")) && (
-                <Field>
+                <Field className={brandField}>
                   {saved
                     ? t("Correction reason", "सुधार का कारण")
                     : t(
@@ -924,7 +956,8 @@ export default function DailyEntry({
                       )}
                   <textarea
                     name="reason"
-                    readOnly={!!saved && !editingEntry}
+                    className={`${brandBox} min-h-[62px]`}
+                    readOnly={locked}
                     required
                     maxLength={1000}
                     value={reason}
@@ -936,6 +969,45 @@ export default function DailyEntry({
                 </Field>
               )}
             </div>
+            {/* Only a service with a queue has a balance, and movesPendingBalance is the question the ledger asks
+                too. Whether it also takes money is a different question and changes nothing here. */}
+            {hasQueue && (
+              <section aria-labelledby={`${groupsId}-balance`} className="overflow-hidden rounded-[20px] bg-brand-tint shadow-[0_8px_22px_rgb(37_84_150/0.14)]">
+                <div className={`grid gap-3.5 px-6 pb-5 pt-4 font-label text-[14px] ${leadingBody} text-brand-ink`}>
+                  <h3 id={`${groupsId}-balance`} className={`m-0 flex items-center gap-3 font-display text-[16px] font-bold ${leadingHeading}`}>
+                    <span aria-hidden="true" className="grid size-[30px] place-items-center rounded-[8px] bg-brand-chip text-brand"><Calculator className="size-[18px]" /></span>
+                    {t("Balance calculator", "शेष की गणना")}
+                  </h3>
+                  <div data-opening="">
+                    <SumLine sign="•" tone="bg-brand-chip text-brand-muted" label={t("Opening pending", "प्रारंभिक लंबित")} value={opening.service} />
+                    {opening.service > 0 && (
+                      <p className={`m-0 pl-9 text-[12px] ${leadingHelp} text-brand-muted`}>
+                        {t(
+                          "Disposed may include this older work.",
+                          "निस्तारित में यह पुराना कार्य भी शामिल किया जा सकता है।",
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  <SumLine sign="+" tone="bg-brand-ok-soft text-brand-ok" label={t("Received", "प्राप्त")} value={input.received} />
+                  <div className="border-t border-dashed border-brand-box pt-3.5">
+                    <SumLine sign="−" tone="bg-brand-wait-soft text-brand-wait" label={t("Disposed", "निस्तारित")} value={input.completed} />
+                  </div>
+                </div>
+                <div data-closing="" className="grid bg-gradient-to-br from-brand-night to-brand-tide px-6 py-4 text-white">
+                  <span className={`font-label text-[16px] font-semibold ${leadingBody}`}>{t("Closing pending", "अंतिम लंबित")}</span>
+                  <strong className="font-display text-[52px] font-bold leading-[1.2] [html[lang=hi]_&]:leading-[1.2] [overflow-wrap:anywhere]">
+                    {Number.isFinite(close.service) ? close.service : "—"}
+                  </strong>
+                  <span className={`flex items-center gap-1.5 font-label text-[12px] ${leadingHelp}`}>
+                    <Lock aria-hidden="true" className="size-3" />
+                    {t("Calculated automatically", "स्वतः गणना")}
+                  </span>
+                </div>
+              </section>
+            )}
+            </div>
+            {(error || message) && <div className="grid gap-3 px-5 pb-6 sm:px-8">
             {error && (
               <Notice className="grid gap-3" role="alert">
                 <p>{runtimeText(error, lang)}</p>
@@ -955,7 +1027,7 @@ export default function DailyEntry({
                 {canReload && (
                   <Button
                     variant="outline"
-                    className="justify-self-start"
+                    className={`${brandOutline} justify-self-start`}
                     type="button"
                     onClick={() => {
                       setDirty(false);
@@ -972,21 +1044,14 @@ export default function DailyEntry({
                 ✓ {message}
               </Notice>
             )}
-            {(!saved || editingEntry) && (
-              <div className="grid gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
-                <Button disabled={busy || dayChanged}>
-                  {busy
-                    ? t("Saving…", "सहेजा जा रहा है…")
-                    : saved
-                      ? t("Save correction →", "सुधार सहेजें →")
-                      : t("Submit entry →", "प्रविष्टि जमा करें →")}
-                </Button>
-              </div>
-            )}
-            {saved && !editingEntry && (
-              <div className="flex">
+            </div>}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-brand-rule bg-brand-field px-5 py-5 max-sm:[&>button]:w-full sm:px-8">
+              {locked ? (
                 <Button
+                  // A key of its own: without one React would reuse this button as Submit, under the same click.
+                  key="edit"
                   type="button"
+                  className={`${brandPrimary} ml-auto`}
                   onClick={() => {
                     setEditingEntry(true);
                     setMessage("");
@@ -994,29 +1059,41 @@ export default function DailyEntry({
                 >
                   {t("Edit entry", "प्रविष्टि संपादित करें")}
                 </Button>
-              </div>
-            )}
-            {saved && editingEntry && (
-              <Button
-                variant="outline"
-                type="button"
-                className="justify-self-start"
-                onClick={() => {
-                  setInput(saved);
-                  setMoney((saved.amountPaise / 100).toFixed(2));
-                  setReason("");
-                  setFields({});
-                  setError("");
-                  setDirty(false);
-                  setEditingEntry(false);
-                }}
-              >
-                {t("Cancel editing", "संपादन रद्द करें")}
-              </Button>
-            )}
+              ) : (
+                <>
+                  <p className={`m-0 mr-auto font-label text-[14px] ${leadingBody} text-brand-muted`}>
+                    <span className="text-destructive">*</span> {t("Required fields", "आवश्यक फ़ील्ड")}
+                  </p>
+                  {saved && (
+                    <Button
+                      variant="outline"
+                      type="button"
+                      className={brandOutline}
+                      onClick={() => {
+                        setInput(saved);
+                        setMoney((saved.amountPaise / 100).toFixed(2));
+                        setReason("");
+                        setFields({});
+                        setError("");
+                        setDirty(false);
+                        setEditingEntry(false);
+                      }}
+                    >
+                      {t("Cancel editing", "संपादन रद्द करें")}
+                    </Button>
+                  )}
+                  <Button key="submit" className={brandPrimary} disabled={busy || dayChanged}>
+                    {busy
+                      ? t("Saving…", "सहेजा जा रहा है…")
+                      : saved
+                        ? t("Save correction →", "सुधार सहेजें →")
+                        : t("Submit entry →", "प्रविष्टि जमा करें →")}
+                  </Button>
+                </>
+              )}
+            </div>
           </form>
-        </Panel>
-      </div>
+        </section>
     </div>
   );
 }

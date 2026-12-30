@@ -54,7 +54,7 @@ async function renderForm() {
       />
     </Language.Provider>,
   );
-  await screen.findByText(/daily service entry/i);
+  await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
   return user;
 }
 

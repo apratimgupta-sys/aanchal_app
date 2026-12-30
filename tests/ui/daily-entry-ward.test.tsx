@@ -77,7 +77,7 @@ describe("the ward schema", () => {
 describe("the ward picker", () => {
   it("is a labelled combobox holding the 53 wards in order, behind an empty choice", async () => {
     renderForm();
-    await screen.findByText(/daily service entry/i);
+    await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
     const select = screen.getByRole("combobox", { name: "Ward" }) as HTMLSelectElement;
     const options = Array.from(select.options);
     expect(options[0].value).toBe("");
@@ -94,7 +94,7 @@ describe("the ward picker", () => {
   // A clerk works through 25 services every morning, so the picker must take focus.
   it("is reachable by keyboard", async () => {
     renderForm();
-    await screen.findByText(/daily service entry/i);
+    await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
     const select = screen.getByRole("combobox", { name: "Ward" }) as HTMLSelectElement;
     expect(select.disabled).toBe(false);
     expect(select.tabIndex).toBeGreaterThanOrEqual(0);
@@ -105,7 +105,7 @@ describe("the ward picker", () => {
   it("files the chosen ward in the canonical form", async () => {
     const user = userEvent.setup();
     renderForm();
-    await screen.findByText(/daily service entry/i);
+    await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
     await user.selectOptions(screen.getByRole("combobox", { name: "Ward" }), "Ward 11");
     await fillZeros(user);
     await user.click(screen.getByRole("button", { name: /submit entry/i }));
@@ -119,7 +119,7 @@ describe("the ward picker", () => {
   it("will not file with no ward chosen", async () => {
     const user = userEvent.setup();
     renderForm();
-    await screen.findByText(/daily service entry/i);
+    await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
     const select = screen.getByRole("combobox", { name: "Ward" }) as HTMLSelectElement;
     expect(select.required).toBe(true);
     expect(select.value).toBe("");
@@ -143,7 +143,7 @@ describe("the ward picker", () => {
     });
     await user.selectOptions(select, "Ward 11");
     await fillZeros(user, /^प्राप्त/, /^निस्तारित/);
-    await user.click(screen.getByRole("button", { name: /जमा/ }));
+    await user.click(screen.getByRole("button", { name: /जमा करें/ }));
     expect(await screen.findByText("1 से 53 के बीच वार्ड चुनें")).toBeTruthy();
   });
 });

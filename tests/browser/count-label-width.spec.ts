@@ -29,11 +29,13 @@ async function stub(page: Page, lang: "en" | "hi") {
 const SERVICES = {
   grievance: { en: "Public Grievance Application Reporting", hi: "जन शिकायत आवेदन की रिपोर्टिंग" },
   birthDeath: { en: "Birth and Death Registration Reporting", hi: "जन्म एवं मृत्यु निबंधन की रिपोर्टिंग" },
+  // Three boxes to a row: the narrowest a count gets.
+  holding: { en: "New Holding Application Reporting (SAF)", hi: "नए होल्डिंग आवेदन की रिपोर्टिंग (SAF)" },
 } as const;
 
 for (const lang of ["en", "hi"] as const)
   for (const width of [390, 768, 1280])
-    for (const svc of ["grievance", "birthDeath"] as const)
+    for (const svc of ["grievance", "birthDeath", "holding"] as const)
       test(`count labels stay inside their box: ${svc} ${lang} ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await stub(page, lang);
@@ -63,21 +65,9 @@ for (const lang of ["en", "hi"] as const)
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-        // The row aligns on its controls: the closing-pending value sits level with
-        // the boxes whatever number of lines the labels above them take, and under
-        // its own label rather than floating at the far end of it.
-        const closing = await page.evaluate(() => {
-          const value = document.querySelector("[data-closing] strong")!.getBoundingClientRect();
-          const name = document.querySelector("[data-closing] span")!.getBoundingClientRect();
-          const boxes = [...document.querySelectorAll<HTMLInputElement>("input[type=number]")].map((i) => {
-            const b = i.getBoundingClientRect();
-            return b.top + b.height / 2;
-          });
-          return { valueCentre: value.top + value.height / 2, boxCentres: boxes, valueLeft: value.left, nameLeft: name.left };
-        });
-        // Where the boxes wrap onto separate rows (phone width), the value shares a row
-        // with the nearest one only.
-        const nearest = Math.min(...closing.boxCentres.map((c) => Math.abs(closing.valueCentre - c)));
-        expect(nearest).toBeLessThanOrEqual(1);
-        expect(Math.abs(closing.valueLeft - closing.nameLeft)).toBeLessThanOrEqual(1);
+        // Boxes that share a row sit level, so no label may wrap when its neighbour does not.
+        if (width >= 768) {
+          const tops = await page.evaluate(() => [...document.querySelectorAll("input[type=number]")].map((i) => i.getBoundingClientRect().top));
+          expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+        }
       });

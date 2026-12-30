@@ -42,6 +42,21 @@
   --brand-surface: 0 0% 96.9%;  /* #F7F7F7 form side of the card */
   --brand-field: 228 71.4% 98.6%;  /* #F9FAFE inside a box */
   --brand-line: 221.5 23.6% 89.2%;  /* #DDE1EA box border */
+  --brand-bright: 217.7 77.5% 43.5%;  /* #1959C5 right end of the blue gradient */
+  --brand-night: 219.8 74.8% 21.8%;  /* #0E2A61 closing-balance panel, dark end */
+  --brand-tide: 211.7 67.3% 40.8%;  /* #2264AE closing-balance panel, light end */
+  --brand-muted: 215.1 24.9% 41.8%;  /* #506685 secondary text */
+  --brand-box: 212.4 29.6% 75.5%;  /* #AEBFD3 border of a box to type in */
+  --brand-rule: 216 40% 90.2%;  /* #DCE4F0 dividers */
+  --brand-locked: 217.5 50% 96.9%;  /* #F3F6FB a box that cannot be typed in */
+  --brand-tint: 210 100% 97.3%;  /* #F1F8FF calculator */
+  --brand-sky: 210 92.9% 94.5%;  /* #E4F1FE right end of the service heading */
+  --brand-chip: 216.5 65.7% 93.1%;  /* #E2EBF9 count beside a group */
+  --brand-ok: 171.4 80.2% 25.7%;  /* #0D7667 submitted */
+  --brand-ok-soft: 167.4 51.4% 92.7%;  /* #E3F6F2 */
+  --brand-wait: 31.4 94.3% 27.5%;  /* #884904 not submitted */
+  --brand-wait-soft: 38 100% 92%;  /* #FFF0D6 */
+  --brand-mark: 39.3 100% 60.8%;  /* #FFBA37 edge of the chosen service */
   /* Radius. Tailwind derives lg = r, md = r - 2px, sm = r - 4px (tailwind.config.ts).
      Design: cards 10px, controls 7px.
        r = 10px -> lg 10px (cards exact), md 8px (+1), sm 6px (-1).

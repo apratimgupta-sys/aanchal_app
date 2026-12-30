@@ -94,10 +94,10 @@ const isControl = (c: unknown): c is ReactElement<Record<string, unknown>> =>
  *   <Field>Label text<input /><FieldError>…</FieldError></Field>   (label is the leading children)
  *   <Field label="Label text" htmlFor="id"><Input id="id" /></Field>
  * Anything after the control is help text; a FieldError among it marks the
- * control invalid and is announced through aria-describedby. `trailing` sits over
- * the control's right end (a show-password button); give the control the padding.
+ * control invalid and is announced through aria-describedby. `leading` and `trailing`
+ * sit over the control's ends (a rupee sign, a show-password button); give the control the padding.
  */
-export function Field({ children, className, label, htmlFor, trailing }: { children: ReactNode; className?: string; label?: ReactNode; htmlFor?: string; trailing?: ReactNode }) {
+export function Field({ children, className, label, htmlFor, leading, trailing }: { children: ReactNode; className?: string; label?: ReactNode; htmlFor?: string; leading?: ReactNode; trailing?: ReactNode }) {
   const generatedId = useId();
   const parts = Children.toArray(children).filter((c) => typeof c !== "string" || c.trim());
   const index = parts.findIndex(isControl);
@@ -117,6 +117,7 @@ export function Field({ children, className, label, htmlFor, trailing }: { child
     "aria-invalid": error || undefined,
     "aria-describedby": helpers.length ? [el.props["aria-describedby"], helpId].filter(Boolean).join(" ") : el.props["aria-describedby"],
   });
+  const framed = el.type === "select" ? <SelectFrame>{accessible}</SelectFrame> : accessible;
   if (el.props.type === "checkbox") {
     return (
       <label className={cn(`flex min-h-[44px] cursor-pointer items-start gap-2.5 text-[13.5px] ${leadingBody}`, className)}>
@@ -132,12 +133,13 @@ export function Field({ children, className, label, htmlFor, trailing }: { child
         {Boolean(el.props.required) && <span aria-hidden="true"> *</span>}
       </label>
       {before}
-      {el.type === "select" ? <SelectFrame>{accessible}</SelectFrame> : trailing ? (
+      {leading || trailing ? (
         <div className="relative min-w-0">
-          {accessible}
-          <div className="absolute inset-y-0 right-0 flex items-center">{trailing}</div>
+          {framed}
+          {leading && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center">{leading}</span>}
+          {trailing && <div className="absolute inset-y-0 right-0 flex items-center">{trailing}</div>}
         </div>
-      ) : accessible}
+      ) : framed}
       {helpers.length > 0 && (
         <div id={helpId} className={cn(`text-xs ${leadingHelp}`, error ? "text-destructive" : "text-muted-foreground")}>
           {helpers}

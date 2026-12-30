@@ -69,7 +69,7 @@ async function renderForm(entries: object[] = [], lang: "en" | "hi" = "en") {
       />
     </Language.Provider>,
   );
-  await screen.findByText(lang === "hi" ? /दैनिक सेवा/ : /daily service entry/i);
+  await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
   return user;
 }
 

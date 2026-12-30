@@ -4,6 +4,7 @@ import { api, RequestError, setPasswordChangeRequiredHandler } from "./api";
 import { Language, type Lang } from "./i18n";
 import Login from "./pages/Login";
 import { leadingBody, leadingHelp } from "./ui";
+import { OfficeShell } from "./components/OfficeShell";
 import { AppShell, commissionerNav, mainFrame, officeNav, officerNav, roleManagerNav } from "./components/AppShell";
 import { COMMISSIONER_VISITS_ROUTE, adminLanding } from "./role-routes";
 import { OFFICER_VISITS_ROUTE, OFFICER_VISIT_ROUTE, officerLanding } from "./officer-routes";
@@ -151,6 +152,14 @@ export default function App() {
       if (target) navigate(target, true);
     }
   }, [loading, session, setup, pathname]);
+  const signOut = async () => {
+    if (!mayNavigate("/")) return;
+    await api("/logout", "POST", {});
+    clearSessionCaches(queryClient);
+    setSession(null);
+    setSetup(undefined);
+    navigate("/", true);
+  };
   return (
     <Language.Provider value={lang}>
       <a href="#main-content" className={`fixed left-0 top-0 z-50 -translate-y-[150%] bg-card px-4 py-3 text-sm ${leadingBody} font-medium text-primary underline focus:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring`}>
@@ -177,22 +186,40 @@ export default function App() {
             {text("Loading office setup…", "कार्यालय सेटअप लोड हो रहा है…")}
           </p>
         </main>
+      ) : session.role === "office" && setup ? (
+        <OfficeShell
+          account={`${text("Anchal", "अंचल")} ${session.officeId}`}
+          pathname={pathname}
+          items={officeNav({ today: text("Today’s Entry", "आज की प्रविष्टि"), backdate: text("Backdate Entry", "पिछली तिथि की प्रविष्टि") })}
+          onNavigate={(path) => navigate(path)}
+          onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
+          onSignOut={() => void signOut()}
+          languageLabel={lang === "en" ? "हिन्दी" : "English"}
+          signOutLabel={text("Sign out", "लॉगआउट")}
+        >
+          <Suspense fallback={pageFallback}>
+            <DailyEntry
+              key={entryReset}
+              officeId={session.officeId!}
+              mode={pathname === "/office/backdate" ? "backdate" : "today"}
+              startDate={setup.startDate}
+              onDirtyChange={setEntryDirty}
+              preserveDraftSignal={preserveDraftSignal}
+              onContinueDraftInBackdate={() =>
+                navigate("/office/backdate", false, true)
+              }
+            />
+          </Suspense>
+        </OfficeShell>
       ) : (
         <AppShell
           role={session.role}
           account={session.role === "commissioner" ? text("Commissioner", "आयुक्त") : session.role === "rolemanager" ? text("Role manager", "भूमिका प्रबंधक") : session.role === "officer" ? `${session.officer?.name ?? ""} · ${text("Anchal", "अंचल")} ${session.officer?.homeOfficeId ?? ""}` : `${text("Anchal", "अंचल")} ${session.officeId}`}
           pathname={pathname}
-          items={session.role === "commissioner" ? commissionerNav({ dashboard: text("Commissioner dashboard", "आयुक्त डैशबोर्ड"), visits: text("Field visits", "क्षेत्रीय निरीक्षण") }) : session.role === "rolemanager" ? roleManagerNav({ users: text("User administration", "उपयोगकर्ता प्रबंधन") }) : session.role === "officer" ? officerNav({ visit: text("Record a visit", "निरीक्षण दर्ज करें"), mine: text("My visits", "मेरे निरीक्षण") }) : !setup ? [] : officeNav({ today: text("Today’s Entry", "आज की प्रविष्टि"), backdate: text("Backdate Entry", "पिछली तिथि की प्रविष्टि") })}
+          items={session.role === "commissioner" ? commissionerNav({ dashboard: text("Commissioner dashboard", "आयुक्त डैशबोर्ड"), visits: text("Field visits", "क्षेत्रीय निरीक्षण") }) : session.role === "rolemanager" ? roleManagerNav({ users: text("User administration", "उपयोगकर्ता प्रबंधन") }) : session.role === "officer" ? officerNav({ visit: text("Record a visit", "निरीक्षण दर्ज करें"), mine: text("My visits", "मेरे निरीक्षण") }) : []}
           onNavigate={(path) => navigate(path)}
           onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
-          onSignOut={async () => {
-            if (!mayNavigate("/")) return;
-            await api("/logout", "POST", {});
-            clearSessionCaches(queryClient);
-            setSession(null);
-            setSetup(undefined);
-            navigate("/", true);
-          }}
+          onSignOut={() => void signOut()}
           languageLabel={lang === "en" ? "हिन्दी" : "English"}
           signOutLabel={text("Sign out", "लॉगआउट")}
           footer={<footer className={`flex flex-wrap gap-x-8 gap-y-2 border-t border-border px-4 py-5 text-xs ${leadingHelp} text-muted-foreground sm:px-8`}><span>© {new Date().getFullYear()} {text("Ranchi Municipal Corporation", "रांची नगर निगम")}</span><span>{text("Anchal Office Monitoring", "अंचल कार्यालय निगरानी")}</span></footer>}
@@ -211,19 +238,7 @@ export default function App() {
                   onDirtyChange={setEntryDirty}
                 />
               )
-            ) : (
-              <DailyEntry
-                key={entryReset}
-                officeId={session.officeId!}
-                mode={pathname === "/office/backdate" ? "backdate" : "today"}
-                startDate={setup.startDate}
-                onDirtyChange={setEntryDirty}
-                preserveDraftSignal={preserveDraftSignal}
-                onContinueDraftInBackdate={() =>
-                  navigate("/office/backdate", false, true)
-                }
-              />
-            )}</Suspense>
+            ) : null}</Suspense>
         </AppShell>
       )}
     </Language.Provider>

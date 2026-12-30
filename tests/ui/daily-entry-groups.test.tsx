@@ -35,7 +35,7 @@ async function renderForm() {
       />
     </Language.Provider>,
   );
-  await screen.findByText(/daily service entry/i);
+  await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
   return user;
 }
 
@@ -80,9 +80,9 @@ describe("service numbering", () => {
     }
   });
 
-  it("states the register's size as 10", async () => {
+  it("states each group's size, without adding it to the group's name", async () => {
     await renderForm();
-    expect(screen.getByText("SERVICE REGISTER").textContent).toMatch(/10$/);
+    expect(["Counter work", "Collections"].map((n) => header(n).querySelector("[data-group-count]")!.textContent)).toEqual(["7", "3"]);
   });
 
   it("shows service 2 as 08, with the same number on the form, and still files it as service 2", async () => {

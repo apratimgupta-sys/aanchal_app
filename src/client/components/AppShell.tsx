@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X, Languages, LogOut, LayoutDashboard, ClipboardList, History, Users } from "lucide-react";
+import { Menu, X, Languages, LogOut, LayoutDashboard, ClipboardList, CalendarDays, History, Users } from "lucide-react";
 import { cn } from "../lib/utils";
 import { Button, focusRing, leadingBody, leadingHelp } from "../ui";
 import { useText } from "../i18n";
@@ -188,8 +188,8 @@ export function AppShell({
 }
 
 export const officeNav = (labels: { today: string; backdate: string }): ShellNavItem[] => [
-  { href: "/office/today", label: labels.today, icon: ClipboardList },
-  { href: "/office/backdate", label: labels.backdate, icon: ClipboardList },
+  { href: "/office/today", label: labels.today, icon: CalendarDays },
+  { href: "/office/backdate", label: labels.backdate, icon: History },
 ];
 
 export const officerNav = (labels: { visit: string; mine: string }): ShellNavItem[] => [

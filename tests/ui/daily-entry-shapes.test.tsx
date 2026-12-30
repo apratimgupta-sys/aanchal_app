@@ -56,7 +56,7 @@ async function renderFor(id: number, entries: EntryView[] = [], openings: Openin
       />
     </Language.Provider>,
   );
-  await screen.findByText(lang === "hi" ? /दैनिक सेवा/ : /daily service entry/i);
+  await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
   if (id !== 1) {
     // A part has no item of its own: open its heading's item, then choose the part from the dropdown.
     const heading = parentOf(id);
@@ -660,7 +660,7 @@ describe("the labels the client asked for", () => {
           preserveDraftSignal={0} onContinueDraftInBackdate={() => {}} />
       </Language.Provider>,
     );
-    await screen.findByText(/दैनिक सेवा प्रविष्टि/);
+    await screen.findByRole("list", { name: /^(Municipal services|नगर निगम सेवाएँ)$/ });
     await user.click(screen.getByRole("button", { name: new RegExp(`^${servicePosition(12)}(?!\\d)`) }));
     const text = Array.from(document.querySelectorAll("form label")).map((l) => l.textContent ?? "").join("|");
     expect(text).toMatch(/स्मार्ट राँची/);

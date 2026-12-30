@@ -10,7 +10,7 @@ import { EyeIcon, EyeSlashIcon } from "../components/EyeIcons";
 import rmcLogo from "../assets/rmc-logo.jpg";
 // Both are Figma's own renders. The panel's pleats are a shader in the design, which needs
 // browser features offices do not have, so its picture is used instead.
-import background from "../assets/login-background.webp";
+import background from "../assets/apna-ranchi-background.webp";
 import panel from "../assets/login-panel.webp";
 const loginSchema = z.object({
   username: z.string().trim().min(1, "Username is required"),
