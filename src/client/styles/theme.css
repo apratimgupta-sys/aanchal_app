@@ -6,18 +6,18 @@
   --foreground: 214.3 14.3% 9.6%;  /* #15181C */
   --card: 0 0% 100%;  /* #FFFFFF */
   --card-foreground: 214.3 14.3% 9.6%;  /* #15181C */
-  --primary: 172.4 79.8% 21.4%;  /* #0B6257 */
+  --primary: 224.7 79.7% 34.7%;  /* #12369F the brand blue */
   --primary-foreground: 0 0% 100%;  /* #FFFFFF */
   /* Not in the spec's colour table - deliberately left at the previous values. */
   --secondary: 210 25% 94%;
   --secondary-foreground: 215 28% 16%;
   --muted: 60 16.7% 97.6%;  /* #FAFAF8 */
   --muted-foreground: 218.2 10.9% 39.6%;  /* #5A6270 */
-  --accent: 160 30% 96.1%;  /* #F2F8F6 */
-  --accent-foreground: 172.4 79.8% 21.4%;  /* #0B6257 */
+  --accent: 210 100% 97.3%;  /* #F1F8FF */
+  --accent-foreground: 224.7 79.7% 34.7%;  /* #12369F */
   --border: 220 12.5% 90.6%;  /* #E4E6EA */
   --input: 220 12.7% 86.1%;  /* #D7DAE0 */
-  --ring: 172.4 79.8% 21.4%;  /* #0B6257 */
+  --ring: 224.7 79.7% 34.7%;  /* #12369F */
   --destructive: 0 72% 43%; /* unchanged, per spec */
   --destructive-foreground: 0 0% 100%;
   --success: 145 52% 30%; /* not in the spec table; unchanged */
@@ -32,8 +32,7 @@
   --ward-1: 216 89.7% 92.4%;  /* #DAE8FD */
   --ward-2: 216 78.9% 69.8%;  /* #76A7EF */
   --ward-3: 218.7 72.8% 36.1%;  /* #19489F */
-  /* The Apna Ranchi redesign, taken from the Figma file. Screens move to these one at a time;
-     the green tokens above go when the last one has. */
+  /* The Apna Ranchi redesign, taken from the Figma file. Every screen uses these. */
   --brand: 224.7 79.7% 34.7%;  /* #12369F buttons and links */
   --brand-deep: 221.7 85.7% 24.7%;  /* #092A75 the Apna Ranchi name; hover */
   --brand-panel: 222.2 84.4% 25.1%;  /* #0A2A76 behind the panel artwork */

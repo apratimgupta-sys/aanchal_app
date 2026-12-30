@@ -3,8 +3,8 @@ import { ChevronRight, Languages, LogOut, MapPin, type LucideIcon } from "lucide
 import { cn } from "../lib/utils";
 import { focusRing, leadingBody, leadingHelp } from "../ui";
 import { useText } from "../i18n";
-import type { ShellNavItem } from "./AppShell";
-import rmcLogo from "../assets/rmc-logo.jpg";
+import type { ShellNavItem } from "../shell-nav";
+import Brand from "./Brand";
 import background from "../assets/apna-ranchi-background.webp";
 
 // What the frame hands the page inside it: the sidebar, to put the page's own list in, and the page tabs, to show
@@ -55,17 +55,6 @@ export function PortalShell({ account, accountIcon: AccountIcon = MapPin, crumb,
   const t = useText();
   const desktop = useDesktop();
   const [sidebar, setSidebar] = useState<HTMLElement | null>(null);
-  const brand = (subtitle: string) => (
-    <div className="flex min-w-0 items-center gap-2.5 font-display">
-      <img src={rmcLogo} alt="" width={50} height={50} className="size-11 shrink-0 rounded-full lg:size-[50px]" />
-      <div className="min-w-0">
-        <div className="text-[19px] font-bold leading-[1.25] tracking-[0.02em] text-brand-deep [html[lang=hi]_&]:leading-[1.4] [html[lang=hi]_&]:tracking-normal lg:text-[22px]">
-          {t("Apna Ranchi", "अपना रांची")}
-        </div>
-        <div className={`text-[13px] ${leadingHelp} text-foreground`}>{subtitle}</div>
-      </div>
-    </div>
-  );
   const navLabel = t("Portal navigation", "पोर्टल नेविगेशन");
   const inSidebar = navigation === "sidebar";
   const tabs = (
@@ -94,8 +83,8 @@ export function PortalShell({ account, accountIcon: AccountIcon = MapPin, crumb,
         <img src={background} alt="" className="fixed inset-0 -z-10 size-full object-cover" />
         {desktop && (
           <aside className="sticky top-5 flex h-[calc(100vh-2.5rem)] flex-col gap-4 rounded-[24px] border border-white bg-white/75 py-[18px] shadow-[0_10px_28px_rgb(37_84_150/0.14)]">
-            <div className="px-[18px]">{brand(t("Ranchi Municipal Corporation", "रांची नगर निगम"))}</div>
-            {inSidebar && (
+            <div className="px-[18px]"><Brand subtitle={t("Ranchi Municipal Corporation", "रांची नगर निगम")} /></div>
+            {inSidebar && items.length > 0 && (
               <nav aria-label={navLabel} className="mx-4 grid gap-1 border-y border-brand-rule py-4">
                 {items.map(({ href, label, icon: Icon }) => {
                   const current = pathname === href;
@@ -119,7 +108,7 @@ export function PortalShell({ account, accountIcon: AccountIcon = MapPin, crumb,
         )}
         <div className="flex min-h-screen min-w-0 flex-col lg:min-h-0">
           <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-0 lg:py-0">
-            <div className="lg:hidden">{brand(account)}</div>
+            <div className="lg:hidden"><Brand subtitle={account} /></div>
             <div className={`hidden items-center gap-2.5 font-label text-[14px] ${leadingBody} text-brand-ink lg:flex`}>
               <AccountIcon aria-hidden="true" className="size-[18px]" />
               <strong className="font-semibold">{account}</strong>

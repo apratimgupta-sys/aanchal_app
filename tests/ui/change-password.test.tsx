@@ -28,6 +28,22 @@ beforeEach(() => {
 });
 
 describe("ChangePassword", () => {
+  it("shows what is typed when asked, and hides it again before sending", async () => {
+    const user = userEvent.setup();
+    api.mockImplementation(() => new Promise(() => {}));
+    renderPage();
+    const boxes = [/current password/i, /^new password/i, /confirm/i].map((name) => screen.getByLabelText(name) as HTMLInputElement);
+    expect(boxes.map((box) => box.type)).toEqual(["password", "password", "password"]);
+    await user.click(screen.getByLabelText("Show what I type"));
+    expect(boxes.map((box) => box.type)).toEqual(["text", "text", "text"]);
+    await user.type(boxes[0], "Example-old-1");
+    await user.type(boxes[1], "Example#2026new");
+    await user.type(boxes[2], "Example#2026new");
+    await user.click(screen.getByRole("button", { name: /change password/i }));
+    await waitFor(() => expect(api).toHaveBeenCalled());
+    expect(boxes.map((box) => box.type)).toEqual(["password", "password", "password"]);
+  });
+
   it("does not call the API when the confirmation does not match", async () => {
     const user = userEvent.setup();
     renderPage();

@@ -184,7 +184,7 @@ export function Panel({ children, className, ...props }: HTMLAttributes<HTMLElem
   );
 }
 
-const notice = cva(`rounded-[7px] border border-l-4 px-4 py-3 text-[13.5px] ${leadingBody} text-foreground`, {
+const notice = cva(`rounded-[7px] border border-l-4 px-4 py-3 font-label text-[14px] ${leadingBody} text-foreground`, {
   variants: {
     tone: {
       error: "border-destructive/35 border-l-destructive bg-destructive/[0.07]",

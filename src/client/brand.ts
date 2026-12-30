@@ -1,5 +1,5 @@
-// The Apna Ranchi look for the shared controls in ui.tsx, as class lists to pass to them. Screens take these as they
-// are rebuilt; when the last one has, they become the controls' own styles and this file goes.
+// The Apna Ranchi look for the shared controls in ui.tsx, as class lists to pass to them. Every screen
+// takes its controls' look from here.
 export const brandField =
   "gap-2 font-label [&>label]:text-[14px] [&>label]:font-normal [&>label]:text-brand-ink [&>label>span]:text-destructive";
 export const brandBox =

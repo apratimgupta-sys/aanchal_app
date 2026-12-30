@@ -295,6 +295,47 @@ for (const lang of ["en", "hi"]) {
     await expect(page.getByText("Example-only-1")).toBeInViewport();
     await accessible(page);
   });
+  test(`sign in, password change and opening balances in ${lang}: accessible and within the page at every width`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
+    let state: "out" | "change" | "setup" = "out";
+    await page.route("**/v1/api/anchal/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/session"))
+        return state === "out"
+          ? route.fulfill({ status: 401, json: { code: "UNAUTHENTICATED", message: "Sign in required" } })
+          : route.fulfill({ json: { userId: "u", username: "anchal3", role: "office", officeId: 3, expiresAt: Date.now() + 3_600_000, mustChangePassword: state === "change" } });
+      if (path.endsWith("/office/setup")) return route.fulfill({ json: null });
+      return route.fulfill({ status: 404, json: { code: "NOT_FOUND", message: "unmocked" } });
+    });
+    const every = async () => {
+      for (const width of [390, 820, 1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await noPageOverflow(page);
+        await touchTargets(page);
+        await accessible(page);
+      }
+    };
+    await page.goto("/anchal/");
+    await expect(page.locator("input[type=password]")).toHaveCount(1);
+    await every();
+    state = "change";
+    await page.reload();
+    await expect(page.locator("input[type=password]")).toHaveCount(3);
+    await page.locator("button[type=submit]").click();
+    await expect(page.locator("[data-field-error]").first()).toBeVisible();
+    await every();
+    state = "setup";
+    await page.reload();
+    const boxes = page.getByRole("table").getByRole("textbox");
+    await expect(boxes).toHaveCount(12);
+    await page.locator("button[type=submit]").click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await every();
+    for (const box of await boxes.all()) await box.fill("0");
+    await page.locator("button[type=submit]").click();
+    await expect(page.locator("#opening-review-heading")).toBeVisible();
+    await every();
+  });
   test(`daily entry in ${lang}: accessible and within the page at every width`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
     await page.route("**/v1/api/anchal/**", (route) => {

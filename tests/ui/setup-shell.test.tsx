@@ -75,3 +75,15 @@ it("signs out without asking when nothing is typed", async () => {
   await waitFor(() => expect(calls).toContain("POST /logout"));
   expect(confirm).not.toHaveBeenCalled();
 });
+
+it("marks the step in the sidebar on a desktop, still with nothing to navigate", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+  try {
+    await open();
+    const aside = screen.getByRole("complementary");
+    expect(aside.querySelector("[aria-current=step]")?.textContent).toContain("Enter the numbers");
+    expect(screen.queryByRole("navigation")).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

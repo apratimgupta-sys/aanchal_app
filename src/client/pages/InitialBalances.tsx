@@ -3,7 +3,11 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Button, Field, FieldError, Input, Notice, Panel, Table, Td, Th, cardTable, cardTableWrap, cardTitle, leadingBody, leadingHeading, leadingHelp, useScrollRegion } from "../ui";
+import PageHead from "../components/PageHead";
+import SetupSteps from "../components/SetupSteps";
+import { brandField, brandPrimary, brandSelect, brandTable, brandTableWrap } from "../brand";
+import SectionCard from "./dashboard/SectionCard";
+import { Button, Field, FieldError, Input, Notice, Table, Td, Th, cardTable, cardTableWrap, cardTitle, leadingBody, leadingHelp, useScrollRegion } from "../ui";
 import { mutationIntent, type MutationIntent } from "../mutation";
 import { todayIST } from "../../domain/ledger";
 import { displayNumber } from "../../domain/daily-entry-order";
@@ -141,10 +145,10 @@ export default function InitialBalances({ officeId, onSaved, onDirtyChange }: {
           <Notice role="alert" className="grid justify-items-start gap-3">
             <p className="m-0">{runtimeText(failure.message, lang)}</p>
             {failure.kind === "alreadySaved" && (
-              <Button type="button" onClick={leave}>{t("Continue to Today’s Entry", "आज की प्रविष्टि पर जाएँ")}</Button>
+              <Button type="button" className={brandPrimary} onClick={leave}>{t("Continue to Today’s Entry", "आज की प्रविष्टि पर जाएँ")}</Button>
             )}
             {failure.kind === "signedOut" && (
-              <Button type="button" onClick={leave}>{t("Sign in again", "दोबारा लॉगिन करें")}</Button>
+              <Button type="button" className={brandPrimary} onClick={leave}>{t("Sign in again", "दोबारा लॉगिन करें")}</Button>
             )}
           </Notice>
         )}
@@ -158,46 +162,43 @@ export default function InitialBalances({ officeId, onSaved, onDirtyChange }: {
   ];
   const hService = t("Service", "सेवा"), hPending = t("Pending at start", "आरंभ में लंबित");
   return (
-    <div className="grid min-w-0 max-w-4xl gap-6">
-      <header className="grid gap-1.5">
-        <div className={`text-[11px] font-medium uppercase tracking-[0.05em] [html[lang=hi]_&]:tracking-normal ${leadingBody} text-muted-foreground`}>
-          {t("STEP 1 OF 2", "चरण 1 / 2")}
-        </div>
-        <h1 className={`text-[23px] font-semibold ${leadingHeading} text-foreground`}>
-          {t("Set opening balances", "प्रारंभिक शेष दर्ज करें")}
-        </h1>
-        <p className={`m-0 max-w-3xl text-[13.5px] ${leadingBody} text-muted-foreground`}>
+    <div className="grid min-w-0 max-w-5xl gap-6">
+      <SetupSteps step={1} />
+      <PageHead title={t("Set opening balances", "प्रारंभिक शेष दर्ज करें")} />
+      <div className="rounded-[7px] bg-card">
+        <Notice role="note">
           {t(
-            "For each service, enter the work already pending in your office at the start of the first reporting day. The portal carries it forward from there.",
-            "प्रत्येक सेवा के लिए वह कार्य लिखें जो रिपोर्टिंग के पहले दिन के आरंभ में आपके कार्यालय में पहले से लंबित है। पोर्टल इसे आगे स्वयं जोड़ता जाएगा।",
+            "You can save this only once. It cannot be changed afterwards.",
+            "इसे केवल एक बार सहेजा जा सकता है। बाद में बदला नहीं जा सकता।",
           )}
-        </p>
-      </header>
-      <Notice role="note">
-        {t(
-          "You can save this only once. It cannot be changed afterwards.",
-          "इसे केवल एक बार सहेजा जा सकता है। बाद में बदला नहीं जा सकता।",
+        </Notice>
+      </div>
+      <SectionCard
+        id="opening-balances"
+        eyebrow={t("STEP 1 OF 2", "चरण 1 / 2")}
+        title={t("Work already pending", "पहले से लंबित कार्य")}
+        subtitle={t(
+          "For each service, enter the work already pending in your office at the start of the first reporting day. The portal carries it forward from there.",
+          "प्रत्येक सेवा के लिए वह कार्य लिखें जो रिपोर्टिंग के पहले दिन के आरंभ में आपके कार्यालय में पहले से लंबित है। पोर्टल इसे आगे स्वयं जोड़ता जाएगा।",
         )}
-      </Notice>
+      >
       <form
         className="grid min-w-0 gap-6"
         onSubmit={handleSubmit(toReview, () => setListErrors(true))}
         noValidate
         autoComplete="off"
       >
-        <Panel className="sm:max-w-sm">
-          <Field>
-            {t("First reporting day", "रिपोर्टिंग का पहला दिन")}
-            <input type="date" required max={todayIST()} {...register("date")} />
-            {errors.date
-              ? <FieldError>{runtimeText(errors.date.message ?? "", lang)}</FieldError>
-              : <span>{t("Entries cannot be filed for any day before this.", "इससे पहले के किसी दिन की प्रविष्टि दर्ज नहीं की जा सकती।")}</span>}
-          </Field>
-        </Panel>
+        <Field className={`${brandField} sm:max-w-sm`}>
+          {t("First reporting day", "रिपोर्टिंग का पहला दिन")}
+          <input type="date" className={brandSelect} required max={todayIST()} {...register("date")} />
+          {errors.date
+            ? <FieldError>{runtimeText(errors.date.message ?? "", lang)}</FieldError>
+            : <span className="text-[13px] text-brand-muted">{t("Entries cannot be filed for any day before this.", "इससे पहले के किसी दिन की प्रविष्टि दर्ज नहीं की जा सकती।")}</span>}
+        </Field>
         <Table
           role="table"
-          className={cardTable}
-          containerClassName={cardTableWrap}
+          className={`${cardTable} ${brandTable}`}
+          containerClassName={`${cardTableWrap} ${brandTableWrap}`}
           containerProps={scrollRegion(t("Opening balances table", "प्रारंभिक शेष तालिका"))}
         >
           <thead role="rowgroup">
@@ -212,7 +213,7 @@ export default function InitialBalances({ officeId, onSaved, onDirtyChange }: {
                 <tr role="row" key={s.id}>
                   <Td label={hService} className={`${cardTitle} lg:align-middle`}>
                     <span className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline lg:min-h-[44px] lg:items-center">
-                      <span className={`font-mono text-xs ${leadingHelp} tabular-nums text-muted-foreground`}>{displayNumber(s.id)}</span>
+                      <span className={`text-[13px] ${leadingHelp} tabular-nums text-brand-muted`}>{displayNumber(s.id)}</span>
                       <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
                     </span>
                   </Td>
@@ -220,6 +221,7 @@ export default function InitialBalances({ officeId, onSaved, onDirtyChange }: {
                     <div className="grid min-w-0 justify-items-end gap-1">
                       <Input
                         width="count"
+                        className="rounded-[10px] border-brand-box font-label text-brand-ink focus-visible:outline-brand lg:text-[15px]"
                         type="text"
                         inputMode="numeric"
                         autoComplete="off"
@@ -247,7 +249,7 @@ export default function InitialBalances({ officeId, onSaved, onDirtyChange }: {
             <ul className="m-0 grid list-none gap-1 p-0">
               {wrong.map(({ target, name }) => (
                 <li key={target}>
-                  <button type="button" className="min-h-[32px] cursor-pointer text-left underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => setFocus(target)}>
+                  <button type="button" className="min-h-[44px] cursor-pointer text-left underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => setFocus(target)}>
                     {name}
                   </button>
                 </li>
@@ -255,13 +257,14 @@ export default function InitialBalances({ officeId, onSaved, onDirtyChange }: {
             </ul>
           </Notice>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3 max-sm:[&>button]:w-full">
-          <p role="status" className={`m-0 text-[13.5px] ${leadingBody} text-muted-foreground`}>
+        <div className="-mx-5 -mb-6 flex flex-wrap items-center justify-between gap-3 border-t border-brand-rule bg-brand-field px-5 py-4 sm:-mx-8 sm:-mb-7 sm:px-8 lg:max-xl:-mx-5 lg:max-xl:px-5 max-sm:[&>button]:w-full">
+          <p role="status" className={`m-0 font-label text-[14px] ${leadingBody} text-brand-muted`}>
             {t(`${filled} of ${OPENING_SERVICES.length} filled`, `${OPENING_SERVICES.length} में से ${filled} भरे गए`)}
           </p>
-          <Button ref={reviewButton} type="submit">{t("Review numbers", "संख्याएँ जाँचें")}</Button>
+          <Button ref={reviewButton} type="submit" className={brandPrimary}>{t("Review numbers", "संख्याएँ जाँचें")}</Button>
         </div>
       </form>
+      </SectionCard>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commissionerNav, officerNav, roleManagerNav } from "../../src/client/components/AppShell";
+import { commissionerNav, officerNav, roleManagerNav } from "../../src/client/shell-nav";
 import { adminLanding } from "../../src/client/role-routes";
 import type { UserSession } from "../../src/shared/types";
 import {

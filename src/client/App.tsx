@@ -3,10 +3,11 @@ import type { OfficerProfile, Setup, UserSession } from "../shared/types";
 import { api, RequestError, setPasswordChangeRequiredHandler } from "./api";
 import { Language, type Lang } from "./i18n";
 import Login from "./pages/Login";
-import { leadingBody, leadingHelp } from "./ui";
+import { leadingBody } from "./ui";
 import { Building2, ShieldCheck } from "lucide-react";
 import { PortalShell } from "./components/PortalShell";
-import { AppShell, commissionerNav, mainFrame, officeNav, officerNav, roleManagerNav } from "./components/AppShell";
+import LoadingPage from "./components/LoadingPage";
+import { commissionerNav, officeNav, officerNav, roleManagerNav } from "./shell-nav";
 import { COMMISSIONER_VISITS_ROUTE, adminLanding } from "./role-routes";
 import { OFFICER_VISITS_ROUTE, OFFICER_VISIT_ROUTE, officerLanding } from "./officer-routes";
 import { indiaToday } from "./lib/dates";
@@ -34,10 +35,10 @@ export default function App() {
     [preserveDraftSignal, setPreserveDraftSignal] = useState(0);
   const text = (en: string, hi: string) => (lang === "hi" ? hi : en);
   const loadingText = text("Loading page…", "पृष्ठ लोड हो रहा है…");
-  // Inside the shell the shell's own <main> is the landmark, so the fallback is a
-  // plain block; with no shell (the forced password change) it is the page's <main>.
+  // Inside the frame its own <main> is the landmark, so the fallback is a plain
+  // block; with no frame (the forced password change) it is the page's <main>.
   const pageFallback = <div className={`grid min-h-48 place-content-center ${leadingBody} text-muted-foreground`}><p>{loadingText}</p></div>;
-  const barePageFallback = <main id="main-content" tabIndex={-1} className={`${mainFrame} grid min-h-48 place-content-center ${leadingBody} text-muted-foreground`}><p>{loadingText}</p></main>;
+  const barePageFallback = <LoadingPage>{loadingText}</LoadingPage>;
   function mayNavigate(path: string, preserveDraft = false) {
     if (
       path !== pathname &&
@@ -167,9 +168,7 @@ export default function App() {
         {text("Skip to main content", "मुख्य सामग्री पर जाएँ")}
       </a>
       {loading ? (
-        <main id="main-content" tabIndex={-1} className={mainFrame}>
-          <p>{text("Loading portal…", "पोर्टल लोड हो रहा है…")}</p>
-        </main>
+        <LoadingPage>{text("Loading portal…", "पोर्टल लोड हो रहा है…")}</LoadingPage>
       ) : !session ? (
         <Login
           onLogin={() => void refresh()}
@@ -179,14 +178,14 @@ export default function App() {
         />
       ) : session.mustChangePassword ? (
         <Suspense fallback={barePageFallback}>
-          <ChangePassword office={session.role !== "officer"} onChanged={() => { setPasswordChanged(true); void refresh(); }} />
+          <ChangePassword
+            office={session.role !== "officer"}
+            onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
+            languageLabel={lang === "en" ? "हिन्दी" : "English"}
+            onChanged={() => { setPasswordChanged(true); void refresh(); }} />
         </Suspense>
       ) : session.role === "office" && setup === undefined ? (
-        <main id="main-content" tabIndex={-1} className={mainFrame}>
-          <p>
-            {text("Loading office setup…", "कार्यालय सेटअप लोड हो रहा है…")}
-          </p>
-        </main>
+        <LoadingPage>{text("Loading office setup…", "कार्यालय सेटअप लोड हो रहा है…")}</LoadingPage>
       ) : session.role === "office" && setup ? (
         <PortalShell
           account={`${text("Anchal", "अंचल")} ${session.officeId}`}
@@ -262,9 +261,11 @@ export default function App() {
           <Suspense fallback={pageFallback}><Officers /></Suspense>
         </PortalShell>
       ) : (
-        <AppShell
-          role={session.role}
+        // An office with no opening balances yet: the one page it can reach, so there is nothing to navigate.
+        <PortalShell
           account={`${text("Anchal", "अंचल")} ${session.officeId}`}
+          crumb={text("Opening balances", "प्रारंभिक शेष")}
+          navigation="sidebar"
           pathname={pathname}
           items={[]}
           onNavigate={(path) => navigate(path)}
@@ -272,18 +273,13 @@ export default function App() {
           onSignOut={() => void signOut()}
           languageLabel={lang === "en" ? "हिन्दी" : "English"}
           signOutLabel={text("Sign out", "लॉगआउट")}
-          footer={<footer className={`flex flex-wrap gap-x-8 gap-y-2 border-t border-border px-4 py-5 text-xs ${leadingHelp} text-muted-foreground sm:px-8`}><span>© {new Date().getFullYear()} {text("Ranchi Municipal Corporation", "रांची नगर निगम")}</span><span>{text("Anchal Office Monitoring", "अंचल कार्यालय निगरानी")}</span></footer>}
         >
-            <Suspense fallback={pageFallback}>{!setup ? (
-              pathname === "/office/setup" && (
-                <InitialBalances
-                  officeId={session.officeId!}
-                  onSaved={() => void refresh()}
-                  onDirtyChange={setEntryDirty}
-                />
-              )
-            ) : null}</Suspense>
-        </AppShell>
+          <Suspense fallback={pageFallback}>
+            {pathname === "/office/setup" && (
+              <InitialBalances officeId={session.officeId!} onSaved={() => void refresh()} onDirtyChange={setEntryDirty} />
+            )}
+          </Suspense>
+        </PortalShell>
       )}
     </Language.Provider>
   );
