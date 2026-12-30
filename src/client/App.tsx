@@ -8,7 +8,7 @@ import { Building2, ShieldCheck } from "lucide-react";
 import { PortalShell } from "./components/PortalShell";
 import LoadingPage from "./components/LoadingPage";
 import { commissionerNav, officeNav, officerNav, roleManagerNav } from "./shell-nav";
-import { COMMISSIONER_VISITS_ROUTE, adminLanding } from "./role-routes";
+import { COMMISSIONER_ENGINEERING_ROUTE, COMMISSIONER_VISITS_ROUTE, adminLanding } from "./role-routes";
 import { OFFICER_VISITS_ROUTE, OFFICER_VISIT_ROUTE, officerLanding } from "./officer-routes";
 import { indiaToday } from "./lib/dates";
 import { clearSessionCaches } from "./session-caches";
@@ -17,6 +17,7 @@ import { portalPath, portalRoute } from "./portal-path";
 const DailyEntry = lazy(() => import("./pages/DailyEntry"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const VisitRegister = lazy(() => import("./pages/VisitRegister"));
+const Engineering = lazy(() => import("./pages/Engineering"));
 const Officers = lazy(() => import("./pages/Officers"));
 const InitialBalances = lazy(() => import("./pages/InitialBalances"));
 const ChangePassword = lazy(() => import("./pages/ChangePassword"));
@@ -217,17 +218,17 @@ export default function App() {
         <PortalShell
           account={text("Commissioner", "आयुक्त")}
           accountIcon={Building2}
-          crumb={pathname === COMMISSIONER_VISITS_ROUTE ? text("Field visits", "क्षेत्रीय निरीक्षण") : text("Office monitoring", "कार्यालय निगरानी")}
+          crumb={pathname === COMMISSIONER_ENGINEERING_ROUTE ? text("Engineering works", "अभियंत्रण कार्य") : pathname === COMMISSIONER_VISITS_ROUTE ? text("Field visits", "क्षेत्रीय निरीक्षण") : text("Office monitoring", "कार्यालय निगरानी")}
           navigation="sidebar"
           pathname={pathname}
-          items={commissionerNav({ dashboard: text("Commissioner dashboard", "आयुक्त डैशबोर्ड"), visits: text("Field visits", "क्षेत्रीय निरीक्षण") })}
+          items={commissionerNav({ dashboard: text("Commissioner dashboard", "आयुक्त डैशबोर्ड"), visits: text("Field visits", "क्षेत्रीय निरीक्षण"), engineering: text("Engineering works", "अभियंत्रण कार्य") })}
           onNavigate={(path) => navigate(path)}
           onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
           onSignOut={() => void signOut()}
           languageLabel={lang === "en" ? "हिन्दी" : "English"}
           signOutLabel={text("Sign out", "लॉगआउट")}
         >
-          <Suspense fallback={pageFallback}>{pathname === COMMISSIONER_VISITS_ROUTE ? <VisitRegister /> : <Dashboard />}</Suspense>
+          <Suspense fallback={pageFallback}>{pathname === COMMISSIONER_ENGINEERING_ROUTE ? <Engineering /> : pathname === COMMISSIONER_VISITS_ROUTE ? <VisitRegister /> : <Dashboard />}</Suspense>
         </PortalShell>
       ) : session.role === "officer" ? (
         <PortalShell

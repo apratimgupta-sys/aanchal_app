@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardList, History, LayoutDashboard, MapPin, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, ClipboardList, HardHat, History, LayoutDashboard, MapPin, Users, type LucideIcon } from "lucide-react";
 import { ROLE_MANAGER_USERS_ROUTE } from "./role-routes";
 
 // The pages each role can go to, for the frame's navigation.
@@ -21,9 +21,11 @@ export const officerNav = (labels: { visit: string; mine: string }): ShellNavIte
 export const commissionerNav = (labels: {
   dashboard: string;
   visits: string;
+  engineering: string;
 }): ShellNavItem[] => [
   { href: "/commissioner/dashboard", label: labels.dashboard, icon: LayoutDashboard },
   { href: "/commissioner/visits", label: labels.visits, icon: MapPin },
+  { href: "/commissioner/engineering", label: labels.engineering, icon: HardHat },
 ];
 
 export const roleManagerNav = (labels: { users: string }): ShellNavItem[] => [

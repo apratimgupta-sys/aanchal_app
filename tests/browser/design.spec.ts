@@ -204,6 +204,33 @@ for (const lang of ["en", "hi"]) {
       expect(cut, `register table cut off at ${width}`).toBe(0);
     }
   });
+  test(`engineering works in ${lang}: accessible and within the page at every width`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
+    const work = (no: number, over: object = {}) => ({
+      no, name: `Construction of paver block road and RCC drain in ward ${no}`, contractor: "Asha Construction and Research Pvt. Ltd.", head: "15TH FC",
+      wards: [50, 51, 53], cityWide: false, stage: "progress", remark: "60% Work Completed. Rest work in progress.", physical: 60, approvalNo: "239",
+      approvalDates: ["2024-03-16"], approved: 22_662_220, agreementDate: "2025-01-15", agreement: 10_840_890, duration: "270 Days", due: "2025-10-14",
+      spent: 11_655_533.94, ...over,
+    });
+    await page.route("**/v1/api/anchal/**", (route) =>
+      route.fulfill({
+        json: new URL(route.request().url()).pathname.endsWith("/session")
+          ? { userId: "u", username: "commissioner", role: "commissioner", officeId: null, expiresAt: Date.now() + 3_600_000 }
+          : [work(1), work(2, { stage: "completed" }), work(3, { stage: "held" }), work(4, { stage: "cancelled" }), work(5, { stage: "tender", contractor: null, agreement: null, due: null, spent: 0 }), ...Array.from({ length: 50 }, (_, i) => work(i + 6))],
+      }),
+    );
+    await page.goto("/anchal/commissioner/engineering");
+    await page.getByTestId("work-3").getByRole("button").click();
+    await expect(page.locator("#work-3-details")).toBeVisible();
+    for (const width of [390, 820, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await noPageOverflow(page);
+      await touchTargets(page);
+      await accessible(page);
+      const cut = await page.locator("[data-scroll-x]").evaluate((node) => node.scrollWidth - node.clientWidth);
+      expect(cut, `works table cut off at ${width}`).toBe(0);
+    }
+  });
   test(`record a visit in ${lang}: accessible and within the page at every width`, async ({ page, context }) => {
     await context.grantPermissions(["geolocation"]);
     await context.setGeolocation({ latitude: 23.3441, longitude: 85.3096 });

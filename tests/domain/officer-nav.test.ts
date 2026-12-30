@@ -25,19 +25,21 @@ describe("officerNav", () => {
 });
 
 describe("commissionerNav", () => {
-  it("offers the dashboard and the field visit register, in that order", () => {
+  it("offers the dashboard, the field visit register and the engineering works, in that order", () => {
     const items = commissionerNav({
       dashboard: "Dashboard",
       visits: "Field visits",
+      engineering: "Engineering works",
     });
     expect(items.map((item) => item.href)).toEqual([
       "/commissioner/dashboard",
       "/commissioner/visits",
+      "/commissioner/engineering",
     ]);
   });
 
   it("has no entry for user administration", () => {
-    const items = commissionerNav({ dashboard: "a", visits: "b" });
+    const items = commissionerNav({ dashboard: "a", visits: "b", engineering: "c" });
     expect(items.some((item) => /officers|rolemanager|users/.test(item.href))).toBe(false);
   });
 });
