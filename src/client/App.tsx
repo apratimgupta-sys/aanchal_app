@@ -230,12 +230,27 @@ export default function App() {
         >
           <Suspense fallback={pageFallback}>{pathname === COMMISSIONER_VISITS_ROUTE ? <VisitRegister /> : <Dashboard />}</Suspense>
         </PortalShell>
+      ) : session.role === "officer" ? (
+        <PortalShell
+          account={`${session.officer?.name ?? ""} · ${text("Anchal", "अंचल")} ${session.officer?.homeOfficeId ?? ""}`}
+          crumb={text("Field visits", "क्षेत्रीय निरीक्षण")}
+          navigation="sidebar"
+          pathname={pathname}
+          items={officerNav({ visit: text("Record a visit", "निरीक्षण दर्ज करें"), mine: text("My visits", "मेरे निरीक्षण") })}
+          onNavigate={(path) => navigate(path)}
+          onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
+          onSignOut={() => void signOut()}
+          languageLabel={lang === "en" ? "हिन्दी" : "English"}
+          signOutLabel={text("Sign out", "लॉगआउट")}
+        >
+          <Suspense fallback={pageFallback}><OfficerPages pathname={pathname} officer={session.officer!} /></Suspense>
+        </PortalShell>
       ) : (
         <AppShell
           role={session.role}
-          account={session.role === "rolemanager" ? text("Role manager", "भूमिका प्रबंधक") : session.role === "officer" ? `${session.officer?.name ?? ""} · ${text("Anchal", "अंचल")} ${session.officer?.homeOfficeId ?? ""}` : `${text("Anchal", "अंचल")} ${session.officeId}`}
+          account={session.role === "rolemanager" ? text("Role manager", "भूमिका प्रबंधक") : `${text("Anchal", "अंचल")} ${session.officeId}`}
           pathname={pathname}
-          items={session.role === "rolemanager" ? roleManagerNav({ users: text("User administration", "उपयोगकर्ता प्रबंधन") }) : session.role === "officer" ? officerNav({ visit: text("Record a visit", "निरीक्षण दर्ज करें"), mine: text("My visits", "मेरे निरीक्षण") }) : []}
+          items={session.role === "rolemanager" ? roleManagerNav({ users: text("User administration", "उपयोगकर्ता प्रबंधन") }) : []}
           onNavigate={(path) => navigate(path)}
           onLanguageToggle={() => setLang(lang === "en" ? "hi" : "en")}
           onSignOut={() => void signOut()}
@@ -245,8 +260,6 @@ export default function App() {
         >
             <Suspense fallback={pageFallback}>{session.role === "rolemanager" ? (
               <Officers />
-            ) : session.role === "officer" ? (
-              <OfficerPages pathname={pathname} officer={session.officer!} />
             ) : !setup ? (
               pathname === "/office/setup" && (
                 <InitialBalances

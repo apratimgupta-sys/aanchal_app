@@ -31,8 +31,10 @@ export default function SectionCard({
 }) {
   const lang = useContext(Language);
   const dates = rangeLabel(range ?? null, lang);
+  // Clipped, not hidden: a hidden overflow would make the card the scroller, and a bar pinned to the bottom of the
+  // screen from inside it would no longer be pinned.
   return (
-    <section aria-labelledby={`${id}-heading`} className={`${brandCard} min-w-0 scroll-mt-5 overflow-hidden`}>
+    <section aria-labelledby={`${id}-heading`} className={`${brandCard} min-w-0 scroll-mt-5 overflow-clip`}>
       <div
         className={
           eyebrow

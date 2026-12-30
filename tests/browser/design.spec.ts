@@ -204,6 +204,38 @@ for (const lang of ["en", "hi"]) {
       expect(cut, `register table cut off at ${width}`).toBe(0);
     }
   });
+  test(`record a visit in ${lang}: accessible and within the page at every width`, async ({ page, context }) => {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 23.3441, longitude: 85.3096 });
+    await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
+    const officer = { id: "o1", username: "je.kadru", name: "A. Kumar", designation: "Junior Engineer", homeOfficeId: 3, active: true };
+    await page.route("**/v1/api/anchal/**", (route) =>
+      route.fulfill({ json: { userId: "o1", username: "je.kadru", role: "officer", officeId: null, expiresAt: Date.now() + 3_600_000, officer } }),
+    );
+    await page.goto("/anchal/officer/visit");
+    const submit = page.locator("form button:not([type=button])");
+    await expect(submit).toBeDisabled();
+    await page.locator("form select").nth(2).selectOption("8");
+    const every = async () => {
+      for (const width of [390, 820, 1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await noPageOverflow(page);
+        await touchTargets(page);
+        await accessible(page);
+      }
+    };
+    await every();
+    // On a phone the submit button stays on screen from the top of the form.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator("#visit-location-heading").scrollIntoViewIfNeeded();
+    await expect(submit).toBeInViewport({ ratio: 1 });
+    await page.locator("section[aria-labelledby=visit-location-heading] button").click();
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(page.locator("[data-field-error]").first()).toBeVisible();
+    await every();
+  });
   test(`daily entry in ${lang}: accessible and within the page at every width`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
     await page.route("**/v1/api/anchal/**", (route) => {

@@ -72,7 +72,8 @@ test.describe("field visit module", () => {
     await page.getByLabel("Ward").selectOption("24");
     await page.getByLabel("Activity").selectOption("9");
     await page
-      .getByLabel("Issue / Action")
+      // What fogging calls its description, once it is the activity chosen.
+      .getByLabel("Work description")
       .fill("Fogging done along the main lane; two bylanes still pending.");
     await page.getByRole("button", { name: "Capture location" }).click();
     await expect(page.getByText(/±\s*\d+\s*m/)).toBeVisible();

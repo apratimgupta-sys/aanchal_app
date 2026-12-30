@@ -377,7 +377,7 @@ describe("FieldVisit — each service's own details", () => {
     renderForm();
     await pick(user, id);
     expect(screen.getByText(date)).toBeTruthy();
-    expect(screen.getByText("2026-11-19", { selector: "[data-visit-date]" })).toBeTruthy();
+    expect(screen.getByText("19 Nov 2026", { selector: "[data-visit-date]" })).toBeTruthy();
     const box = screen.getByLabelText(new RegExp(`^${description}`)) as HTMLTextAreaElement;
     expect(box.tagName).toBe("TEXTAREA");
     expect(box.required).toBe(true);
@@ -512,7 +512,7 @@ describe("FieldVisit — a server error on a details field", () => {
     renderForm(lang);
     await user.selectOptions(screen.getByLabelText(lang === "hi" ? /^वार्ड/ : /^ward/i), "24");
     await user.selectOptions(screen.getByLabelText(lang === "hi" ? /^गतिविधि/ : /^activity/i), String(id));
-    await user.type(screen.getByLabelText(/description|विवरण/i), "Dogs picked up near the market gate.");
+    await user.type(screen.getByRole("textbox", { name: /description|विवरण/i }), "Dogs picked up near the market gate.");
     await user.click(screen.getByRole("button", { name: /capture location|स्थान कैप्चर/i }));
     await user.click(await screen.findByRole("button", { name: /submit|जमा करें/i }));
   }
@@ -615,7 +615,7 @@ describe("FieldVisit — phone-width controls", () => {
     await pick(user, 8);
     for (const label of ["Vehicle & labour", "Street / lane", "Waste type", "Quantity (kg)"]) {
       const el = screen.getByLabelText(label);
-      expect(el.className).toMatch(/min-h-\[44px\]/);
+      expect(el.className).toMatch(/min-h-\[48px\]/);
       expect(el.className).toMatch(/text-\[16px\]/);
       expect(el.className).toMatch(/focus-visible:outline/);
       expect(el.tabIndex).toBe(0);
@@ -667,7 +667,7 @@ describe("FieldVisit — a visit stored without the details that were sent", () 
     await user.selectOptions(screen.getByLabelText(lang === "hi" ? /^गतिविधि/ : /^activity/i), "10");
     await user.type(screen.getByLabelText(lang === "hi" ? "पकड़े गए कुत्ते" : "Dogs picked"), "4");
     await user.type(screen.getByLabelText(lang === "hi" ? "कार्रवाई का स्थान" : "Location of action"), "Market gate");
-    await user.type(screen.getByLabelText(/description|विवरण/i), "Dogs picked up near the market gate.");
+    await user.type(screen.getByRole("textbox", { name: /description|विवरण/i }), "Dogs picked up near the market gate.");
     await user.click(screen.getByRole("button", { name: /capture location|स्थान कैप्चर/i }));
     await user.click(await screen.findByRole("button", { name: /submit|जमा करें/i }));
     return user;
@@ -808,7 +808,7 @@ describe("FieldVisit — the visit date is taken when the visit is submitted", (
     now = new Date("2026-11-20T00:03:00+05:30");
     await user.click(submit);
     await screen.findByText(/could not record the visit/i);
-    expect(screen.getByText("2026-11-20", { selector: "[data-visit-date]" })).toBeTruthy();
+    expect(screen.getByText("20 Nov 2026", { selector: "[data-visit-date]" })).toBeTruthy();
   });
 });
 
