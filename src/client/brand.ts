@@ -26,3 +26,5 @@ export const brandTable = [
   "lg:[&_tfoot_td]:border-t-0 lg:[&_tfoot_td]:bg-brand-tint lg:[&_tfoot_td]:font-bold lg:[&_tfoot_td:first-child]:rounded-l-[10px] lg:[&_tfoot_td:last-child]:rounded-r-[10px]",
 ].join(" ");
 export const brandTableWrap = "rounded-none border-0 bg-transparent focus-visible:outline-brand";
+// Over confirmBar.
+export const brandConfirm = "rounded-[18px] border-brand p-5";

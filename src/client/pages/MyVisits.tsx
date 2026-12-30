@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { CalendarDays, MapPin, Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import services from "../../shared/services.json";
@@ -10,7 +10,8 @@ import { Language, useText } from "../i18n";
 import { activityIcon } from "../activity-icon";
 import { brandPrimary } from "../brand";
 import PageHead from "../components/PageHead";
-import PageSections from "../components/PageSections";
+import PageSections, { goTo } from "../components/PageSections";
+import Pager, { VISITS_PER_PAGE } from "../components/Pager";
 import SectionCard from "./dashboard/SectionCard";
 import { rangeLabel } from "./dashboard/format";
 import VisitLocation from "../components/VisitLocation";
@@ -41,9 +42,10 @@ export default function MyVisits({ officerId, onRecord }: { officerId: string; o
   const lang = useContext(Language);
   const to = indiaToday();
   const from = daysBefore(to, DAYS_SHOWN);
+  const [page, setPage] = useState(1);
   const { data, isPending, isError } = useQuery({
-    queryKey: myVisitsQueryKey(officerId, from, to),
-    queryFn: () => listVisits({ from, to }),
+    queryKey: [...myVisitsQueryKey(officerId, from, to), String(page)],
+    queryFn: () => listVisits({ from, to, page }),
   });
 
   const serviceName = (id: number) => {
@@ -51,6 +53,7 @@ export default function MyVisits({ officerId, onRecord }: { officerId: string; o
     return service ? text(service.en, service.name) : String(id);
   };
 
+  const first = (page - 1) * VISITS_PER_PAGE + 1;
   const days = byDay(data?.rows ?? []);
   const dayName = (day: string) => rangeLabel({ from: day, to: day }, lang);
   const visitCount = (count: number) => text(`${count} ${count === 1 ? "visit" : "visits"}`, `${count} निरीक्षण`);
@@ -72,7 +75,7 @@ export default function MyVisits({ officerId, onRecord }: { officerId: string; o
       </PageHead>
       <SectionCard
         id="visit-history"
-        eyebrow={text("FIELD OFFICER", "क्षेत्र अधिकारी")}
+        eyebrow={text("FIELD OFFICER", "क्षेत्रीय अधिकारी")}
         title={text("Visit history", "निरीक्षण का इतिहास")}
         range={{ from, to }}
         badge={
@@ -92,7 +95,10 @@ export default function MyVisits({ officerId, onRecord }: { officerId: string; o
         {/* The server sends one page of visits; when there are more, the list must not pass for all of them. */}
         {data && data.rows.length > 0 && data.total > data.rows.length && (
           <p className={note}>
-            {text(`Showing ${data.rows.length} of ${data.total} visits.`, `${data.total} में से ${data.rows.length} निरीक्षण दिखाए जा रहे हैं।`)}
+            {text(
+              `Showing visits ${first} to ${first + data.rows.length - 1} of ${data.total}.`,
+              `${data.total} में से निरीक्षण ${first} से ${first + data.rows.length - 1} दिखाए जा रहे हैं।`,
+            )}
           </p>
         )}
         {days.map(([day, rows]) => (
@@ -150,6 +156,19 @@ export default function MyVisits({ officerId, onRecord }: { officerId: string; o
             </ul>
           </section>
         ))}
+        {data && data.total > VISITS_PER_PAGE && (
+          <div className="border-t border-brand-rule pt-4">
+            {/* The pager is at the foot of a long list, so the next page starts back at the list's heading. */}
+            <Pager
+              page={page}
+              total={data.total}
+              onPage={(next) => {
+                setPage(next);
+                goTo("visit-history");
+              }}
+            />
+          </div>
+        )}
       </SectionCard>
     </div>
   );

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Language } from "../../src/client/i18n";
 import MyVisits from "../../src/client/pages/MyVisits";
@@ -178,10 +179,17 @@ describe("MyVisits — days", () => {
     expect(screen.queryByText(/^Showing/)).toBeNull();
   });
 
-  it("says so when the server holds more visits than it sent", async () => {
-    listVisits.mockResolvedValue({ rows: [visit()], total: 73 });
+  it("pages through more visits than the server sends at once, and says which are shown", async () => {
+    listVisits.mockImplementation(async ({ page }) => ({ rows: page === 2 ? [visit({ id: "v51" })] : Array.from({ length: 50 }, (_, i) => visit({ id: `v${i + 1}` })), total: 51 }));
     renderList();
-    expect(await screen.findByText("Showing 1 of 73 visits.")).toBeTruthy();
+    expect(await screen.findByText("Showing visits 1 to 50 of 51.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Previous" }) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByTestId("visit-v51")).toBeTruthy();
+    expect(screen.getByText("Showing visits 51 to 51 of 51.")).toBeTruthy();
+    expect(screen.queryByTestId("visit-v1")).toBeNull();
+    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(document.activeElement?.textContent).toBe("Visit history");
   });
 });
 

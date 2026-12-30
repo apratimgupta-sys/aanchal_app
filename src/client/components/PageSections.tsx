@@ -8,9 +8,9 @@ import { PortalFrame, sidebarRow } from "./PortalShell";
 export type PageSection = { id: string; label: string; icon: LucideIcon; count?: number };
 
 // Focus goes with the page, so the keyboard carries on from the section that was asked for.
-function goTo(id: string) {
+export function goTo(id: string) {
   const heading = document.getElementById(`${id}-heading`);
-  heading?.closest("section")?.scrollIntoView({ block: "start" });
+  heading?.closest("section")?.scrollIntoView?.({ block: "start" });
   heading?.focus({ preventScroll: true });
 }
 

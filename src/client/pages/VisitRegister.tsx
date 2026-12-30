@@ -13,9 +13,10 @@ import { indiaToday } from "../lib/dates";
 import { Language, runtimeText, useText } from "../i18n";
 import VisitLocation from "../components/VisitLocation";
 import VisitDetails from "../components/VisitDetails";
+import Pager from "../components/Pager";
 import PageHead from "../components/PageHead";
 import PageSections from "../components/PageSections";
-import { brandField, brandOutline, brandPrimary, brandSelect, brandTable, brandTableWrap } from "../brand";
+import { brandConfirm, brandField, brandOutline, brandPrimary, brandSelect, brandTable, brandTableWrap } from "../brand";
 import { cn } from "../lib/utils";
 import SectionCard from "./dashboard/SectionCard";
 import { rangeLabel } from "./dashboard/format";
@@ -28,7 +29,6 @@ const VISIT_SERVICES = services.filter((s) => reportedAsVisit(s.id));
 const ANCHALS = [1, 2, 3, 4, 5, 6];
 const WARDS = Array.from({ length: WARD_MAX - WARD_MIN + 1 }, (_, i) => WARD_MIN + i);
 const DEFAULT_DAYS = 30;
-const PAGE_SIZE = 50;
 
 function daysBefore(date: string, days: number): string {
   const start = new Date(`${date}T00:00:00.000Z`);
@@ -112,14 +112,12 @@ export default function VisitRegister() {
     text("Location", "स्थान"),
     text("Status", "स्थिति"),
   ];
-  const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   const day = (date: string) => rangeLabel({ from: date, to: date }, lang);
   // A date box can be emptied, and then there is no range to name.
   const range = filters.from && filters.to ? rangeLabel({ from: filters.from, to: filters.to }, lang) : "";
   const icon = (Icon: LucideIcon) => <Icon className="size-[18px] text-brand-muted" strokeWidth={1.75} />;
   const picker = `${brandSelect} pl-11`;
   const note = `m-0 font-label text-[14px] ${leadingBody} text-brand-muted`;
-  const pager = `${brandOutline} min-h-[44px] px-4 text-[14px] text-brand`;
   return (
     <div className="grid min-w-0 gap-6">
       <PageSections
@@ -221,19 +219,7 @@ export default function VisitRegister() {
         }
         aside={
           data && data.rows.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className={note}>{text(`Page ${page} of ${pages}`, `पृष्ठ ${page} / ${pages}`)}</span>
-              {data.total > PAGE_SIZE && (
-                <>
-                  <Button type="button" variant="outline" className={pager} onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>
-                    {text("Previous", "पिछला")}
-                  </Button>
-                  <Button type="button" variant="outline" className={pager} onClick={() => setPage((current) => current + 1)} disabled={page >= pages}>
-                    {text("Next", "अगला")}
-                  </Button>
-                </>
-              )}
-            </div>
+            <Pager page={page} total={data.total} onPage={setPage} />
           )
         }
         error={isError ? text("Could not load the register. Try again.", "रजिस्टर लोड नहीं हो सका। पुनः प्रयास करें।") : null}
@@ -329,7 +315,7 @@ export default function VisitRegister() {
       </SectionCard>
 
       {voiding && (
-        <div className={cn(confirmBar, "rounded-[18px] border-brand p-5")} role="dialog" aria-label={text("Void visit", "निरीक्षण निरस्त करें")}>
+        <div className={cn(confirmBar, brandConfirm)} role="dialog" aria-label={text("Void visit", "निरीक्षण निरस्त करें")}>
           <p className={`m-0 font-label text-[14px] ${leadingBody} text-brand-ink`}>
             {text("Voiding keeps the record and marks it struck through.", "निरस्त करने पर अभिलेख बना रहता है और काटकर दिखाया जाता है।")}
           </p>
