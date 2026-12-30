@@ -94,9 +94,7 @@ export default function Engineering() {
 
   return (
     <div className="grid min-w-0 gap-6">
-      <PageHead title={t("Engineering works", "अभियंत्रण कार्य")}>
-        <p className={note}>{t("From the Engineering Section report, which carries no date", "अभियंत्रण शाखा के प्रतिवेदन से, जिस पर तिथि अंकित नहीं है")}</p>
-      </PageHead>
+      <PageHead title={t("Engineering works", "अभियंत्रण कार्य")} />
 
       {isPending && <p className={note}>{t("Loading…", "लोड हो रहा है…")}</p>}
       {data && (
