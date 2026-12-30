@@ -8,10 +8,10 @@ import SectionCard from "./SectionCard";
 import { useSection } from "./useSection";
 
 const SHADE = [
-  "border border-border bg-card text-muted-foreground",
-  "bg-ward-1 text-foreground",
-  "bg-ward-2 text-foreground",
-  "bg-ward-3 text-primary-foreground",
+  "border border-brand-box bg-card text-brand-muted",
+  "bg-ward-1 text-brand-ink",
+  "bg-ward-2 text-brand-ink",
+  "bg-ward-3 text-white",
 ] as const;
 const shade = (visits: number) => SHADE[Math.min(visits, 3)];
 
@@ -47,9 +47,9 @@ export default function WardSection() {
       filters={
         <>
           <PeriodPicker name="wards" value={period} onChange={setPeriod} />
-          <ul data-ward-legend className="ml-auto flex flex-wrap self-center items-center gap-x-3 gap-y-1.5 text-[13px]">
+          <ul data-ward-legend className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0 font-label text-[13.5px]">
             {legend.map(([label, classes]) => (
-              <li key={label} className="flex items-center gap-1.5 text-muted-foreground">
+              <li key={label} className="flex items-center gap-2 text-brand-muted">
                 <span aria-hidden className={`inline-block size-3.5 rounded-sm ${classes}`} />
                 {label}
               </li>
@@ -60,14 +60,14 @@ export default function WardSection() {
       error={error}
     >
       {data && (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(2rem,1fr))] gap-1.5 lg:grid-cols-[repeat(24,minmax(0,1fr))]">
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-2 p-0 lg:grid-cols-[repeat(14,minmax(0,1fr))]">
           {numbers.map((n) => {
             const visits = counts.get(n) ?? 0;
             return (
               <li
                 key={n}
                 data-ward={n}
-                className={`grid h-7 place-items-center rounded-md font-mono tabular-nums ${shade(visits)}`}
+                className={`grid h-9 place-items-center rounded-[9px] font-label tabular-nums ${shade(visits)}`}
               >
                 <span className="sr-only">
                   {t(
@@ -75,7 +75,7 @@ export default function WardSection() {
                     `वार्ड ${n}, ${visits === 0 ? "कोई निरीक्षण नहीं" : `${visits} निरीक्षण`}`,
                   )}
                 </span>
-                <span aria-hidden="true" data-ward-number className="text-xs leading-[1] [html[lang=hi]_&]:leading-[1]">
+                <span aria-hidden="true" data-ward-number className="text-[13.5px] leading-[1] [html[lang=hi]_&]:leading-[1]">
                   {n}
                 </span>
               </li>

@@ -1,4 +1,5 @@
 import { Button, Field } from "../../ui";
+import { brandFilter, brandFilterBox } from "../../brand";
 import { useText } from "../../i18n";
 import { todayIST } from "../../../domain/ledger";
 import type { PeriodKind, PeriodValue } from "../../../domain/period";
@@ -26,12 +27,13 @@ export default function PeriodPicker({
   };
   return (
     <>
-      <div role="group" aria-label={t("Period", "अवधि")} className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label={t("Period", "अवधि")} className="flex flex-wrap items-center gap-1 rounded-[12px] bg-brand-chip/70 p-1">
         {kinds.map((kind) => (
           <Button
             key={kind}
             type="button"
-            variant={value.kind === kind ? undefined : "outline"}
+            variant="outline"
+            className="rounded-[9px] border-transparent bg-transparent px-3.5 py-2 font-label text-[13.5px] font-normal text-brand-muted focus-visible:outline-brand enabled:hover:bg-white/70 aria-pressed:bg-card aria-pressed:font-semibold aria-pressed:text-brand aria-pressed:shadow-[0_1px_4px_rgb(37_84_150/0.18)] min-w-[44px] max-sm:px-1.5 max-sm:text-[13px]"
             aria-pressed={value.kind === kind}
             onClick={() => onChange({ ...value, kind })}
           >
@@ -41,21 +43,23 @@ export default function PeriodPicker({
       </div>
       {value.kind === "custom" && (
         <>
-          <Field>
+          <Field className={brandFilter}>
             {t("From date", "प्रारंभ तिथि")}
             <input
               id={`${name}-from`}
               type="date"
+              className={brandFilterBox}
               max={todayIST()}
               value={value.from}
               onChange={(e) => onChange({ ...value, from: e.target.value })}
             />
           </Field>
-          <Field>
+          <Field className={brandFilter}>
             {t("To date", "अंतिम तिथि")}
             <input
               id={`${name}-to`}
               type="date"
+              className={brandFilterBox}
               max={todayIST()}
               value={value.to}
               onChange={(e) => onChange({ ...value, to: e.target.value })}

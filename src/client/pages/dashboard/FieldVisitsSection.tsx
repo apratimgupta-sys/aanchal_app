@@ -1,4 +1,5 @@
 import { useContext, useState } from "react";
+import { MapPin } from "lucide-react";
 import { Language, useText } from "../../i18n";
 import type { PeriodValue } from "../../../domain/period";
 import { formatCount, visitCard } from "../../../domain/visit-cards";
@@ -37,13 +38,14 @@ export default function FieldVisitsSection() {
       error={error}
     >
       {data && data.visits === 0 && (
-        <p data-no-visits className={`${leadingBody} text-muted-foreground`}>
+        <p data-no-visits className={`m-0 flex items-center gap-3 rounded-[12px] bg-brand-tint px-5 py-4 font-label text-[14px] ${leadingBody} text-brand-ink`}>
+          <MapPin aria-hidden="true" className="size-[18px] shrink-0 text-brand" />
           {t("No visits in this period.", "इस अवधि में कोई निरीक्षण नहीं।")}
         </p>
       )}
       {data && data.visits > 0 && (
         <>
-          <p data-visit-count className={`${leadingBody} text-muted-foreground`}>
+          <p data-visit-count className={`m-0 font-label text-[14px] ${leadingBody} text-brand-muted`}>
             {t(
               `${data.visits} ${data.visits === 1 ? "visit" : "visits"} by ${data.officers} ${data.officers === 1 ? "officer" : "officers"}. Each service counts its own thing, so there is no single total.`,
               `${data.officers} ${data.officers === 1 ? "अधिकारी" : "अधिकारियों"} द्वारा ${data.visits} निरीक्षण। हर सेवा अपनी ही चीज़ गिनती है, इसलिए कोई एक योग नहीं है।`,
@@ -56,17 +58,17 @@ export default function FieldVisitsSection() {
                 <article
                   key={card.serviceId}
                   data-visit-card={card.serviceId}
-                  className="grid min-w-0 content-start gap-1.5 rounded-lg border border-border bg-card p-4"
+                  className="grid min-w-0 content-start gap-1.5 rounded-[16px] bg-brand-tint p-4 font-label text-brand-ink [&>*]:m-0"
                 >
-                  <h3 className={`text-[13.5px] font-semibold ${leadingBody} text-foreground`}>{nameOf(card.serviceId)}</h3>
-                  <p className={`text-[12.5px] ${leadingHelp} text-muted-foreground`}>
+                  <h3 className={`text-[13.5px] font-semibold ${leadingBody} text-brand-ink`}>{nameOf(card.serviceId)}</h3>
+                  <p className={`text-[12.5px] ${leadingHelp} text-brand-muted`}>
                     {t(`${card.visits} ${card.visits === 1 ? "visit" : "visits"}`, `${card.visits} निरीक्षण`)}
                   </p>
-                  <p className={`${leadingBody} text-foreground`}>
-                    <span className="font-mono text-[22px] font-semibold tabular-nums">{formatCount(card.headline.value)}</span>{" "}
-                    <span className="text-[13px] text-muted-foreground">{t(card.headline.en, card.headline.hi)}</span>
+                  <p className={`${leadingBody} text-brand-ink`}>
+                    <span className="font-display text-[24px] font-bold">{formatCount(card.headline.value)}</span>{" "}
+                    <span className="text-[13px] text-brand-muted">{t(card.headline.en, card.headline.hi)}</span>
                   </p>
-                  <p className={`text-[13px] ${leadingHelp} text-muted-foreground`}>{t(card.sub.en, card.sub.hi)}</p>
+                  <p className={`text-[13px] ${leadingHelp} text-brand-muted`}>{t(card.sub.en, card.sub.hi)}</p>
                   {card.missing > 0 && (
                     <p className={`text-[13px] ${leadingHelp} text-warning`}>
                       {t(`${card.missing} without a figure`, `${card.missing} में आंकड़ा नहीं`)}

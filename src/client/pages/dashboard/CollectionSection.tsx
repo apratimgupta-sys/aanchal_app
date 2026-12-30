@@ -5,7 +5,7 @@ import { DAILY_SERVICES } from "../../../domain/daily-entry-order";
 import type { PeriodValue } from "../../../domain/period";
 import { getDayRows } from "../../dashboard-data";
 import PeriodPicker, { CHART_PERIODS } from "./PeriodPicker";
-import { AnchalFilter, ServiceFilter } from "./Filters";
+import { AnchalFilter, ServiceFilter, chartFilters } from "./Filters";
 import SectionCard from "./SectionCard";
 import DayChart from "./charts/DayChart";
 import { useSection } from "./useSection";
@@ -36,7 +36,7 @@ export default function CollectionSection() {
       filters={
         <>
           <PeriodPicker name="collection" value={period} onChange={setPeriod} kinds={CHART_PERIODS} />
-          <AnchalFilter id="collection-anchal" value={officeId} onChange={setOfficeId} />
+          <div className={chartFilters}>
           <ServiceFilter
             id="collection-service"
             value={serviceId}
@@ -44,23 +44,21 @@ export default function CollectionSection() {
             services={COLLECTING}
             allLabel={t(`All ${COLLECTING.length} that collect`, `राशि लेने वाली सभी ${COLLECTING.length} सेवाएँ`)}
           />
-        </>
-      }
-      aside={
-        data && (
-          <div data-collection-total className="grid gap-0.5 sm:text-right">
-            <span className={`text-xs ${leadingHelp} text-muted-foreground`}>
-              {t("Collected in this period", "इस अवधि में संग्रहित")}
-            </span>
-            <span className={`font-mono text-lg font-semibold ${leadingHeading} tabular-nums`}>{currency(total)}</span>
+          <AnchalFilter id="collection-anchal" value={officeId} onChange={setOfficeId} />
           </div>
-        )
+        </>
       }
       error={error}
     >
       {data && range && (
         <DayChart
           kind="bars"
+          lead={
+            <div data-collection-total className="grid">
+              <span className={`font-label text-[13.5px] ${leadingHelp} text-brand-muted`}>{t("Collected in this period", "इस अवधि में संग्रहित")}</span>
+              <span className={`font-display text-[22px] font-bold ${leadingHeading} text-brand-ink`}>{currency(total)}</span>
+            </div>
+          }
           series={[{ label: t("Collected", "संग्रहित"), colour: 1 }]}
           days={rows.map((r) => ({ date: r.date, values: [r.amountPaise] }))}
           format={currency}

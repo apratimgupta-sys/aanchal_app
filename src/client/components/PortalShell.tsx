@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from "react";
-import { ChevronRight, Languages, LogOut, MapPin } from "lucide-react";
+import { ChevronRight, Languages, LogOut, MapPin, type LucideIcon } from "lucide-react";
 import { cn } from "../lib/utils";
 import { focusRing, leadingBody, leadingHelp } from "../ui";
 import { useText } from "../i18n";
@@ -9,8 +9,18 @@ import background from "../assets/apna-ranchi-background.webp";
 
 // What the frame hands the page inside it: the sidebar, to put the page's own list in, and the page tabs, to show
 // beside its heading. The slot is null below the desktop breakpoint, where there is no sidebar and the page shows its
-// list itself. A page rendered with no frame gets neither.
-export const OfficeFrame = createContext<{ sidebar: HTMLElement | null; tabs: ReactNode }>({ sidebar: null, tabs: null });
+// list itself. The tabs are null where the frame shows the navigation. A page rendered with no frame gets neither.
+export const PortalFrame = createContext<{ sidebar: HTMLElement | null; tabs: ReactNode }>({ sidebar: null, tabs: null });
+
+// A row of the sidebar's navigation: icon, name, and a mark at the end.
+export const sidebarRow = (current: boolean) =>
+  cn(
+    `grid min-h-[44px] w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[10px] border-l-4 border-transparent py-1.5 pl-2 pr-2.5 text-left font-label text-[14px] ${leadingHelp} text-brand-ink`,
+    current
+      ? "border-brand-mark bg-gradient-to-r from-brand to-brand-bright font-semibold text-white shadow-[0_4px_10px_rgb(18_54_159/0.2)]"
+      : "hover:bg-brand-sky",
+    focusRing, "focus-visible:outline-brand focus-visible:-outline-offset-2", current && "focus-visible:outline-white",
+  );
 
 const DESKTOP = "(min-width: 1024px)";
 function useDesktop() {
@@ -25,8 +35,14 @@ function useDesktop() {
   return desktop;
 }
 
-export function OfficeShell({ account, items, pathname, onNavigate, onLanguageToggle, onSignOut, languageLabel, signOutLabel, children }: {
+export function PortalShell({ account, accountIcon: AccountIcon = MapPin, crumb, navigation, items, pathname, onNavigate, onLanguageToggle, onSignOut, languageLabel, signOutLabel, children }: {
   account: string;
+  accountIcon?: LucideIcon;
+  // What this part of the portal is, after the account in the breadcrumb.
+  crumb: string;
+  // "page": the page shows the tabs beside its heading, because the sidebar holds its own list. "sidebar": the pages
+  // are listed in the sidebar, and as tabs above the page where there is no sidebar.
+  navigation: "page" | "sidebar";
   items: ShellNavItem[];
   pathname: string;
   onNavigate: (href: string) => void;
@@ -50,8 +66,10 @@ export function OfficeShell({ account, items, pathname, onNavigate, onLanguageTo
       </div>
     </div>
   );
+  const navLabel = t("Portal navigation", "पोर्टल नेविगेशन");
+  const inSidebar = navigation === "sidebar";
   const tabs = (
-    <nav aria-label={t("Portal navigation", "पोर्टल नेविगेशन")} className="flex gap-1 rounded-[14px] border-2 border-white bg-brand-sky/80 p-1 max-sm:w-full">
+    <nav aria-label={navLabel} className="flex gap-1 rounded-[14px] border-2 border-white bg-brand-sky/80 p-1 max-sm:w-full">
       {items.map(({ href, label, icon: Icon }) => (
         <button
           key={href}
@@ -71,12 +89,31 @@ export function OfficeShell({ account, items, pathname, onNavigate, onLanguageTo
   );
   const action = cn(`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[10px] px-2.5 font-label text-[14px] ${leadingBody} text-brand-ink hover:bg-white/60`, focusRing, "focus-visible:outline-brand");
   return (
-    <OfficeFrame.Provider value={{ sidebar: desktop ? sidebar : null, tabs }}>
+    <PortalFrame.Provider value={{ sidebar: desktop ? sidebar : null, tabs: inSidebar ? null : tabs }}>
       <div className="relative isolate min-h-screen min-w-0 lg:grid lg:grid-cols-[304px_minmax(0,1fr)] lg:gap-x-[34px] lg:p-5 lg:pr-8">
         <img src={background} alt="" className="fixed inset-0 -z-10 size-full object-cover" />
         {desktop && (
           <aside className="sticky top-5 flex h-[calc(100vh-2.5rem)] flex-col gap-4 rounded-[24px] border border-white bg-white/75 py-[18px] shadow-[0_10px_28px_rgb(37_84_150/0.14)]">
             <div className="px-[18px]">{brand(t("Ranchi Municipal Corporation", "रांची नगर निगम"))}</div>
+            {inSidebar && (
+              <nav aria-label={navLabel} className="mx-4 grid gap-1 border-y border-brand-rule py-4">
+                {items.map(({ href, label, icon: Icon }) => {
+                  const current = pathname === href;
+                  return (
+                    <button
+                      key={href}
+                      aria-current={current ? "page" : undefined}
+                      onClick={() => onNavigate(href)}
+                      className={sidebarRow(current)}
+                    >
+                      <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+                      {current && <ChevronRight aria-hidden="true" className="size-4" />}
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
             <div ref={setSidebar} className="min-h-0 flex-1 overflow-y-auto px-4" />
           </aside>
         )}
@@ -84,10 +121,10 @@ export function OfficeShell({ account, items, pathname, onNavigate, onLanguageTo
           <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-0 lg:py-0">
             <div className="lg:hidden">{brand(account)}</div>
             <div className={`hidden items-center gap-2.5 font-label text-[14px] ${leadingBody} text-brand-ink lg:flex`}>
-              <MapPin aria-hidden="true" className="size-[18px]" />
+              <AccountIcon aria-hidden="true" className="size-[18px]" />
               <strong className="font-semibold">{account}</strong>
               <ChevronRight aria-hidden="true" className="size-3.5 text-brand-muted" />
-              <span className="text-brand-muted">{t("Daily reporting", "दैनिक रिपोर्टिंग")}</span>
+              <span className="text-brand-muted">{crumb}</span>
             </div>
             <div className="flex shrink-0 items-center">
               <button type="button" onClick={onLanguageToggle} className={action}>
@@ -102,6 +139,7 @@ export function OfficeShell({ account, items, pathname, onNavigate, onLanguageTo
             </div>
           </header>
           <main id="main-content" tabIndex={-1} className="flex-1 px-4 pb-6 pt-3 focus:outline-none sm:px-8 lg:px-0 lg:pt-5">
+            {inSidebar && !desktop && <div className="mb-4 sm:w-fit">{tabs}</div>}
             {children}
           </main>
           <footer className={`flex flex-wrap justify-between gap-x-8 gap-y-1 px-4 pb-5 font-label text-[12.5px] ${leadingHelp} text-brand-muted sm:px-8 lg:px-0 lg:pb-0`}>
@@ -110,6 +148,6 @@ export function OfficeShell({ account, items, pathname, onNavigate, onLanguageTo
           </footer>
         </div>
       </div>
-    </OfficeFrame.Provider>
+    </PortalFrame.Provider>
   );
 }

@@ -33,7 +33,8 @@ import {
   Trash2,
   type LucideIcon,
 } from "lucide-react";
-import { OfficeFrame } from "../components/OfficeShell";
+import { PortalFrame } from "../components/PortalShell";
+import PageHead from "../components/PageHead";
 import { brandBox, brandCard, brandField, brandOutline, brandPrimary, brandSelect } from "../brand";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -248,15 +249,9 @@ const figureField = `${brandField} sm:row-span-3 sm:grid-rows-subgrid sm:[&>labe
 const figureBox = `${brandBox} font-semibold tabular-nums [&:not(:read-only)]:bg-card`;
 const pill = `inline-flex items-center gap-2 rounded-full px-3 py-1 font-label text-[12px] font-semibold ${leadingHelp} before:size-[7px] before:rounded-full before:bg-current before:content-['']`;
 
-// The page's heading with the frame's tabs beside it, on every state of the page, so a clerk can always change tab.
-function PageHead({ title }: { title?: string }) {
-  const { tabs } = useContext(OfficeFrame);
-  return (
-    <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-6 gap-y-3">
-      <h1 className={`m-0 font-display text-[26px] font-bold ${leadingHeading} text-brand-ink lg:text-[32px]`}>{title}</h1>
-      {tabs}
-    </div>
-  );
+// The heading with the frame's tabs beside it, on every state of the page, so a clerk can always change tab.
+function EntryHead({ title }: { title?: string }) {
+  return <PageHead title={title}>{useContext(PortalFrame).tabs}</PageHead>;
 }
 // One line of the balance sum.
 function SumLine({ sign, tone, label, value }: { sign: ReactNode; tone: string; label: string; value: number }) {
@@ -435,7 +430,7 @@ export default function DailyEntry({
   // Collapsing a group only hides its rows: selection and the draft live above.
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const groupsId = useId();
-  const { sidebar } = useContext(OfficeFrame);
+  const { sidebar } = useContext(PortalFrame);
   const saved = data?.entries.find((e) => e.serviceId === selected);
   // Everything the entry panel shows, validates and submits is keyed to the
   // draft's own service rather than to the selection. The two are kept in step
@@ -484,7 +479,7 @@ export default function DailyEntry({
   if (mode === "backdate" && !backdateAvailable)
     return (
       <div className="grid gap-5">
-        <PageHead title={t("Backdate Entry", "पिछली तिथि की प्रविष्टि")} />
+        <EntryHead title={t("Backdate Entry", "पिछली तिथि की प्रविष्टि")} />
         <div className={`${brandCard} p-6 sm:p-8`}>
           <p className={bodyText}>
             {t(
@@ -498,7 +493,7 @@ export default function DailyEntry({
   if (!data)
     return (
       <div className="grid gap-5">
-        <PageHead />
+        <EntryHead />
         <div className={`${brandCard} grid justify-items-start gap-3 p-6 sm:p-8`}>
           <p className={bodyText}>
             {(error && runtimeText(error, lang)) ||
@@ -599,7 +594,7 @@ export default function DailyEntry({
   );
   return (
     <div className="grid gap-5">
-      <PageHead title={t("Daily service entry", "दैनिक सेवा प्रविष्टि")} />
+      <EntryHead title={t("Daily service entry", "दैनिक सेवा प्रविष्टि")} />
       {dayChanged && (
         <Notice className="grid gap-3">
           <p>

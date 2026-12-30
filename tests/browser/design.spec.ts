@@ -143,7 +143,37 @@ test("login: keyboard access, colour contrast and four responsive modes", async 
   }
 });
 // The daily entry on made-up figures, so it needs no account: contrast, touch targets and fit, in both languages.
-for (const lang of ["en", "hi"])
+for (const lang of ["en", "hi"]) {
+  test(`commissioner dashboard in ${lang}: accessible and within the page at every width`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
+    await page.route("**/v1/api/anchal/**", (route) => {
+      const url = new URL(route.request().url());
+      const day = todayIST();
+      if (url.pathname.endsWith("/session"))
+        return route.fulfill({ json: { userId: "u", username: "commissioner", role: "commissioner", officeId: null, expiresAt: Date.now() + 3_600_000 } });
+      if (url.pathname.endsWith("/field-visits/summary"))
+        return route.fulfill({ json: { visits: 6, officers: 2, services: [], wards: [{ ward: 1, visits: 1 }, { ward: 2, visits: 2 }, { ward: 3, visits: 3 }] } });
+      if (url.pathname.endsWith("/dashboard/services"))
+        return route.fulfill({ json: { rows: [{ serviceId: 1, received: 1240, completed: 980, pending: 412, disposalPct: 79, amountPaise: 1_28_00_000 }] } });
+      if (url.pathname.endsWith("/dashboard/days"))
+        return route.fulfill({ json: { rows: [{ date: day, received: 40, completed: 31, amountPaise: 1_28_00_000 }] } });
+      return route.fulfill({
+        json: {
+          rows: [{ officeId: 1, received: 1240, completed: 980, slaWithinTime: 0, pending: 412, disposalPct: 79, slaPct: null, amountPaise: 1_28_00_000, complaintsPending: 0, fieldPending: 0, workDone: 0, submitted: 1, expected: 1, configured: true, reviewReasons: [] }],
+          updatedAt: new Date().toISOString(),
+        },
+      });
+    });
+    await page.goto("/anchal/");
+    await expect(page.locator('[data-ward="3"]')).toBeVisible();
+    await expect(page.locator("[data-pending-bar]").first()).toBeVisible();
+    for (const width of [390, 820, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await noPageOverflow(page);
+      await touchTargets(page);
+      await accessible(page);
+    }
+  });
   test(`daily entry in ${lang}: accessible and within the page at every width`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem("rmc-language", l), lang);
     await page.route("**/v1/api/anchal/**", (route) => {
@@ -172,6 +202,7 @@ for (const lang of ["en", "hi"])
       await accessible(page);
     }
   });
+}
 test("dashboard and entry: responsive tables, labelled controls and colour contrast", async ({
   page,
 }) => {

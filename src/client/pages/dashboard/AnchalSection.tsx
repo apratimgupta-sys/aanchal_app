@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Building2 } from "lucide-react";
 import { Table, Td, Th, cardTable, cardTableWrap, cardTitle, useScrollRegion } from "../../ui";
+import { brandTable, brandTableWrap } from "../../brand";
 import { useText } from "../../i18n";
 import { collects, movesPendingBalance } from "../../../domain/service-kind";
 import { DAILY_SERVICES } from "../../../domain/daily-entry-order";
@@ -44,7 +46,7 @@ export default function AnchalSection({ onStamp }: { onStamp?: (stamp: string) =
   const queueCell = gate(movesPendingBalance);
   const amountCell = gate((id) => collects(id, "amountPaise"));
 
-  const figure = "lg:text-right font-mono tabular-nums max-lg:empty:hidden";
+  const figure = "lg:text-right tabular-nums max-lg:empty:hidden";
   const hAnchal = t("Anchal", "अंचल");
   const hReceived = t("Received", "प्राप्त");
   const hDisposed = t("Disposed", "निस्तारित");
@@ -63,6 +65,7 @@ export default function AnchalSection({ onStamp }: { onStamp?: (stamp: string) =
   return (
     <SectionCard
       id="anchals"
+      eyebrow={t("COMMISSIONER REVIEW", "आयुक्त समीक्षा")}
       range={range}
       title={t("Anchal-wise performance", "अंचलवार प्रदर्शन")}
       subtitle={t(
@@ -86,8 +89,8 @@ export default function AnchalSection({ onStamp }: { onStamp?: (stamp: string) =
       {data && (
       <Table
         role="table"
-        className={cardTable}
-        containerClassName={cardTableWrap}
+        className={`${cardTable} ${brandTable}`}
+        containerClassName={`${cardTableWrap} ${brandTableWrap}`}
         containerProps={scrollRegion(t("Anchal-wise performance table", "अंचलवार प्रदर्शन तालिका"))}
       >
         <thead role="rowgroup">
@@ -102,12 +105,19 @@ export default function AnchalSection({ onStamp }: { onStamp?: (stamp: string) =
         <tbody role="rowgroup">
           {rows.map((r) => (
             <tr role="row" key={r.officeId}>
-              <Td label={hAnchal} className={cardTitle}>
+              <Td label={hAnchal} className={`${cardTitle} lg:whitespace-nowrap lg:font-semibold`}>
+                <Building2 aria-hidden="true" className="mr-2.5 inline size-4 align-[-2px] text-brand" strokeWidth={1.75} />
                 {hAnchal} {r.officeId}
               </Td>
               <Td label={hReceived} className={figure}>{queueCell(formatCount(r.received))}</Td>
               <Td label={hDisposed} className={figure}>{queueCell(formatCount(r.completed))}</Td>
-              <Td label={hPending} className={figure}>{queueCell(formatCount(r.pending))}</Td>
+              <Td label={hPending} className={figure}>
+                {r.pending > 0 && queueCell("shown") ? (
+                  <span className="rounded-[8px] bg-brand-wait-soft px-2.5 py-1 font-semibold text-brand-wait lg:-mr-2.5">{formatCount(r.pending)}</span>
+                ) : (
+                  queueCell(formatCount(r.pending))
+                )}
+              </Td>
               <Td label={hDisposal} className={figure}>{queueCell(percent(r.disposalPct))}</Td>
               <Td label={hCollected} className={`${figure} lg:whitespace-nowrap`}>{amountCell(currency(r.amountPaise))}</Td>
             </tr>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X, Languages, LogOut, LayoutDashboard, ClipboardList, CalendarDays, History, Users } from "lucide-react";
+import { Menu, X, Languages, LogOut, LayoutDashboard, MapPin, ClipboardList, CalendarDays, History, Users } from "lucide-react";
 import { cn } from "../lib/utils";
 import { Button, focusRing, leadingBody, leadingHelp } from "../ui";
 import { useText } from "../i18n";
@@ -202,7 +202,7 @@ export const commissionerNav = (labels: {
   visits: string;
 }): ShellNavItem[] => [
   { href: "/commissioner/dashboard", label: labels.dashboard, icon: LayoutDashboard },
-  { href: "/commissioner/visits", label: labels.visits, icon: History },
+  { href: "/commissioner/visits", label: labels.visits, icon: MapPin },
 ];
 
 export const roleManagerNav = (labels: { users: string }): ShellNavItem[] => [

@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "../../src/client/App";
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -80,4 +81,31 @@ it("signs out", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
   await waitFor(() => expect(calls).toContain("POST /logout"));
   expect(await screen.findByRole("heading", { name: "Office sign in" })).toBeTruthy();
+});
+
+it("gives the commissioner the pages and the page's sections in the sidebar", async () => {
+  desktop(true);
+  const office = globalThis.fetch;
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/session")) return json({ userId: "u", username: "commissioner", role: "commissioner", officeId: null, expiresAt: 0 });
+    if (url.includes("/field-visits/summary")) return json({ visits: 0, officers: 0, services: [], wards: [] });
+    if (url.includes("/field-visits")) return json({ visits: [], total: 0 });
+    if (url.includes("/dashboard")) return json({ rows: [], updatedAt: "2026-11-20T05:00:00.000Z" });
+    return office(input, init);
+  });
+  render(<QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider>);
+  const nav = await screen.findByRole("navigation", { name: "Portal navigation" });
+  expect(within(nav).getByRole("button", { name: "Commissioner dashboard" }).getAttribute("aria-current")).toBe("page");
+
+  // A section link moves the keyboard to that section, not only the page.
+  Element.prototype.scrollIntoView = vi.fn();
+  const sections = await screen.findByRole("navigation", { name: "On this page" });
+  expect(within(sections).getAllByRole("button")).toHaveLength(6);
+  await userEvent.click(within(sections).getByRole("button", { name: "Service-wise progress" }));
+  expect(document.activeElement).toBe(screen.getByRole("heading", { level: 2, name: "Service-wise progress" }));
+
+  await userEvent.click(within(nav).getByRole("button", { name: "Field visits" }));
+  expect(window.location.pathname).toMatch(/visits/);
+  await waitFor(() => expect(screen.queryByRole("navigation", { name: "On this page" })).toBeNull());
 });

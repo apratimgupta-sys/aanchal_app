@@ -1,4 +1,6 @@
-import { useContext, useState } from "react";
+import { useContext, useState, type ReactNode } from "react";
+import { ChartColumn, Table2 } from "lucide-react";
+import { brandOutline, brandTable, brandTableWrap } from "../../../brand";
 import {
   Button,
   Table,
@@ -35,10 +37,11 @@ const COLOURS = {
 } as const;
 
 // Geometry, in viewBox units: the SVG scales through its viewBox, nothing is measured.
-const WIDTH = 1170;
+// Sized for the half-width card the chart sits in on a desktop, so its text is drawn about as large as it is set.
+const WIDTH = 520;
 const HEIGHT = 240;
 const LEFT = 56;
-const RIGHT = 1110;
+const RIGHT = 464;
 const TOP = 16;
 const BOTTOM = 200;
 const TIP_PAD = 8;
@@ -47,6 +50,8 @@ const LABEL_GAP = 14;
 const DOT_RADIUS = 4;
 
 type Props = {
+  // Shown beside the table button, where a chart of several series has its legend.
+  lead?: ReactNode;
   kind: "bars" | "lines";
   title: string;
   days: { date: string; values: number[] }[];
@@ -62,6 +67,7 @@ export default function DayChart({
   series,
   format,
   formatAxis,
+  lead,
 }: Props) {
   const t = useText();
   const lang = useContext(Language);
@@ -88,8 +94,10 @@ export default function DayChart({
     <Button
       type="button"
       variant="outline"
+      className={`${brandOutline} min-h-[44px] px-4 text-[14px] text-brand`}
       onClick={() => setAsTable((v) => !v)}
     >
+      {asTable ? <ChartColumn aria-hidden="true" className="size-4" /> : <Table2 aria-hidden="true" className="size-4" />}
       {asTable
         ? t("View as chart", "चार्ट के रूप में देखें")
         : t("View as table", "तालिका के रूप में देखें")}
@@ -99,6 +107,8 @@ export default function DayChart({
   const table = (
     <Table
       role="table"
+      className={brandTable}
+      containerClassName={brandTableWrap}
       containerProps={{ role: "group", ...scrollRegion(title), "aria-label": title }}
     >
       <thead role="rowgroup">
@@ -119,7 +129,7 @@ export default function DayChart({
               <Td
                 key={s.label}
                 label={s.label}
-                className="text-right font-mono tabular-nums"
+                className="text-right tabular-nums"
               >
                 {format(d.values[i] ?? 0)}
               </Td>
@@ -174,25 +184,29 @@ export default function DayChart({
   const tipY = TOP + 4;
 
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="grid gap-3 border-t border-brand-rule pt-4">
+      <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-3">
         {!asTable && series.length >= 2 ? (
           <div
             data-legend
-            className={`flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground ${leadingHelp}`}
+            className={`flex flex-wrap gap-x-4 gap-y-1 font-label text-[13.5px] text-brand-muted ${leadingHelp}`}
           >
-            {series.map((s) => (
+            {series.map((s, si) => (
               <span key={s.label} className="inline-flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className={`inline-block h-2.5 w-2.5 rounded-sm ${COLOURS[s.colour].swatch}`}
-                />
+                  className="inline-flex w-6 justify-between"
+                >
+                  {(si > 0 ? ["w-1.5", "w-1.5", "w-1.5"] : ["w-6"]).map((w, i) => (
+                    <span key={i} className={`h-[3px] ${w} ${COLOURS[s.colour].swatch}`} />
+                  ))}
+                </span>
                 {s.label}
               </span>
             ))}
           </div>
         ) : (
-          <span />
+          lead ?? <span />
         )}
         {toggle}
       </div>
@@ -204,7 +218,7 @@ export default function DayChart({
             role="img"
             aria-label={title}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            className="block h-auto w-full min-w-[960px]"
+            className="block h-auto w-full min-w-[460px] max-w-[760px]"
           >
             {ticks.map((tick) => (
               <g key={tick}>
@@ -213,27 +227,27 @@ export default function DayChart({
                   x2={RIGHT}
                   y1={yAt(tick)}
                   y2={yAt(tick)}
-                  className="stroke-border"
+                  className="stroke-brand-rule"
                   strokeWidth={1}
                 />
                 <text
                   x={LEFT - 8}
                   y={yAt(tick) + 4}
                   textAnchor="end"
-                  className="fill-muted-foreground font-mono text-[11px]"
+                  className="fill-brand-muted font-label text-[11px] tabular-nums"
                 >
                   {axisText(tick)}
                 </text>
               </g>
             ))}
-            {labelIndexes(count).map((i) => (
+            {labelIndexes(count, 6).map((i) => (
               <text
                 key={days[i].date}
                 data-x-label
                 x={centre(i)}
                 y={BOTTOM + 22}
                 textAnchor="middle"
-                className="fill-muted-foreground font-mono text-[11px]"
+                className="fill-brand-muted font-label text-[11px] tabular-nums"
               >
                 {dayLabel(days[i].date, lang)}
               </text>
@@ -257,6 +271,7 @@ export default function DayChart({
                       data-line
                       fill="none"
                       strokeWidth={2}
+                      strokeDasharray={si > 0 ? "5 4" : undefined}
                       strokeLinejoin="round"
                       strokeLinecap="round"
                       className={c.stroke}
@@ -277,7 +292,7 @@ export default function DayChart({
                           data-end-label
                           x={centre(last) + 10}
                           y={labelYs[si]}
-                          className="fill-foreground font-mono text-[11px]"
+                          className="fill-brand-ink font-label text-[11px] tabular-nums"
                         >
                           {axisText(days[last].values[si] ?? 0)}
                         </text>
@@ -292,6 +307,7 @@ export default function DayChart({
                 <rect
                   key={d.date}
                   data-day
+                  role="img"
                   x={x}
                   y={TOP}
                   width={w}
@@ -314,12 +330,12 @@ export default function DayChart({
                   width={tipW}
                   height={tipHeight}
                   rx={4}
-                  className="fill-card stroke-border"
+                  className="fill-card stroke-brand-rule"
                 />
                 <text
                   x={tipX + TIP_PAD}
                   y={tipY + TIP_PAD + 11}
-                  className="fill-foreground text-[11px] font-medium"
+                  className="fill-brand-ink text-[11px] font-medium"
                 >
                   {dayLabel(tip.date, lang)}
                 </text>
@@ -328,7 +344,7 @@ export default function DayChart({
                     key={s.label}
                     x={tipX + TIP_PAD}
                     y={tipY + TIP_PAD + 11 + TIP_LINE * (si + 1)}
-                    className="fill-muted-foreground font-mono text-[11px]"
+                    className="fill-brand-muted font-label text-[11px] tabular-nums"
                   >
                     {`${s.label} ${format(tip.values[si] ?? 0)}`}
                   </text>

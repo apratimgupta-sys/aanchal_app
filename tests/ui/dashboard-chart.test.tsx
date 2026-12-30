@@ -148,7 +148,7 @@ describe("the day chart", () => {
     ).toEqual(["5 Nov", "404", "364"]);
 
     await user.click(screen.getByRole("button", { name: "View as chart" }));
-    expect(screen.getByRole("img")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Received and disposed per day" })).toBeTruthy();
   });
 
   it.each([
@@ -161,7 +161,7 @@ describe("the day chart", () => {
   ])("draws its frame for %s, with no NaN anywhere", (_, days) => {
     show({ days: days as Day[] });
 
-    expect(screen.getByRole("img")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Received and disposed per day" })).toBeTruthy();
     expect(document.body.innerHTML).not.toContain("NaN");
     expect(document.body.innerHTML).not.toContain("Infinity");
   });
@@ -221,7 +221,7 @@ describe("the day chart's usability", () => {
             ),
           ).toBeLessThan(0.01);
         const last = rects[n - 1];
-        expect(num(last, "x") + num(last, "width")).toBeCloseTo(1110, 2);
+        expect(num(last, "x") + num(last, "width")).toBeCloseTo(464, 2);
       }
     },
   );
@@ -281,13 +281,13 @@ describe("the day chart's usability", () => {
     fireEvent.mouseEnter(days[0]);
     expect(num(box(), "x")).toBeGreaterThan(points[0]);
     expect(num(box(), "x")).toBeGreaterThanOrEqual(56);
-    expect(num(box(), "x") + num(box(), "width")).toBeLessThanOrEqual(1110);
+    expect(num(box(), "x") + num(box(), "width")).toBeLessThanOrEqual(464);
     fireEvent.mouseLeave(days[0]);
 
     fireEvent.mouseEnter(days[27]);
     expect(num(box(), "x") + num(box(), "width")).toBeLessThan(points[27]);
     expect(num(box(), "x")).toBeGreaterThanOrEqual(56);
-    expect(num(box(), "x") + num(box(), "width")).toBeLessThanOrEqual(1110);
+    expect(num(box(), "x") + num(box(), "width")).toBeLessThanOrEqual(464);
   });
 
   it("keeps keyboard focus on the toggle", async () => {

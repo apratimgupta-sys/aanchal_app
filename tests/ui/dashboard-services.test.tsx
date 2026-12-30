@@ -41,7 +41,7 @@ describe("the service-wise progress section", () => {
     await shown();
 
     expect(screen.getByRole("heading", { level: 2, name: "Service-wise progress" })).toBeTruthy();
-    expect(head()).toEqual(["No.", "Service", "Received", "Disposed", "Disposal %", "Pending", "Collected (₹)"]);
+    expect(head()).toEqual(["No.", "Service", "Received", "Disposed", "Pending", "Disposal %", "Collected (₹)"]);
     expect(bodyRows().map((row) => cells(row)[0])).toEqual(DASHBOARD_IDS.map(servicePosition));
     expect(cells(rowOf(1))[1]).toBe(name(1));
   });
@@ -49,8 +49,8 @@ describe("the service-wise progress section", () => {
   it("shows a queue-and-fee service in full, and a queue-only service with its collection blank", async () => {
     await shown();
 
-    expect(cells(rowOf(1)).slice(2)).toEqual(["64", "52", "81.3%", "412", "₹1,28,000.00"]);
-    expect(cells(rowOf(11)).slice(2)).toEqual(["121", "118", "97.5%", "206", ""]);
+    expect(cells(rowOf(1)).slice(2)).toEqual(["64", "52", "412", "81.3%", "₹1,28,000.00"]);
+    expect(cells(rowOf(11)).slice(2)).toEqual(["121", "118", "206", "97.5%", ""]);
   });
 
   it("shows a collection as its payments and its amount, with every queue figure blank", async () => {
@@ -66,13 +66,13 @@ describe("the service-wise progress section", () => {
     await shown();
 
     // Service 3 keeps a queue and takes a fee; nothing was filed for it.
-    expect(cells(rowOf(3)).slice(2)).toEqual(["0", "0", "—", "0", "₹0.00"]);
+    expect(cells(rowOf(3)).slice(2)).toEqual(["0", "0", "0", "—", "₹0.00"]);
   });
 
   it("totals the queue figures over the services that keep a queue, and the collection over all", async () => {
     await shown();
 
-    expect(cells(totalRow())).toEqual(["", "TOTAL", "185", "170", "91.9%", "618", "₹8,92,300.00"]);
+    expect(cells(totalRow())).toEqual(["", "TOTAL", "185", "170", "618", "91.9%", "₹8,92,300.00"]);
   });
 
   it("draws each pending bar against the largest pending", async () => {
@@ -98,7 +98,7 @@ describe("the service-wise progress section", () => {
     await shown("hi");
 
     expect(screen.getByRole("heading", { level: 2, name: "सेवावार प्रगति" })).toBeTruthy();
-    expect(head()).toEqual(["क्र.", "सेवा", "प्राप्त", "निस्तारित", "निस्तारण %", "लंबित", "संग्रहित (₹)"]);
+    expect(head()).toEqual(["क्र.", "सेवा", "प्राप्त", "निस्तारित", "लंबित", "निस्तारण %", "संग्रहित (₹)"]);
     expect(cells(rowOf(2))[1]).toContain(name(2, "hi"));
     expect(cells(rowOf(2))[1]).toContain("212 भुगतान");
     expect(cells(totalRow())[1]).toBe("कुल");
@@ -109,7 +109,7 @@ describe("the service-wise progress section", () => {
     renderWithin(<ServiceSection />);
 
     await waitFor(() => expect(bodyRows().length).toBe(15));
-    expect(cells(rowOf(1)).slice(2)).toEqual(["0", "0", "—", "0", "₹0.00"]);
+    expect(cells(rowOf(1)).slice(2)).toEqual(["0", "0", "0", "—", "₹0.00"]);
   });
 
   it("shows no table while the custom period cannot be asked for", async () => {

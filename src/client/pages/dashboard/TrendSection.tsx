@@ -6,7 +6,7 @@ import { formatCount } from "../../../domain/visit-cards";
 import type { PeriodValue } from "../../../domain/period";
 import { getDayRows } from "../../dashboard-data";
 import PeriodPicker, { CHART_PERIODS } from "./PeriodPicker";
-import { AnchalFilter, ServiceFilter } from "./Filters";
+import { AnchalFilter, ServiceFilter, chartFilters } from "./Filters";
 import SectionCard from "./SectionCard";
 import DayChart from "./charts/DayChart";
 import { useSection } from "./useSection";
@@ -30,6 +30,7 @@ export default function TrendSection() {
       filters={
         <>
           <PeriodPicker name="trend" value={period} onChange={setPeriod} kinds={CHART_PERIODS} />
+          <div className={chartFilters}>
           <ServiceFilter
             id="trend-service"
             value={serviceId}
@@ -38,6 +39,7 @@ export default function TrendSection() {
             allLabel={t(`All ${QUEUED.length} with applications`, `आवेदन वाली सभी ${QUEUED.length} सेवाएँ`)}
           />
           <AnchalFilter id="trend-anchal" value={officeId} onChange={setOfficeId} />
+          </div>
         </>
       }
       error={error}
