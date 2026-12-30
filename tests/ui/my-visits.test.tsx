@@ -165,6 +165,26 @@ describe("MyVisits", () => {
   });
 });
 
+describe("MyVisits — days", () => {
+  it("puts each visit under its own day, with that day's count", async () => {
+    listVisits.mockResolvedValue({ rows: [visit(), visit({ id: "v2" }), visit({ id: "v3", visitDate: "2026-11-12" })], total: 3 });
+    renderList();
+    const first = await screen.findByRole("region", { name: "19 Nov 2026" });
+    const second = screen.getByRole("region", { name: "12 Nov 2026" });
+    expect(within(first).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(first).getByText("2 visits")).toBeTruthy();
+    expect(within(second).getByTestId("visit-v3")).toBeTruthy();
+    expect(within(second).getByText("1 visit")).toBeTruthy();
+    expect(screen.queryByText(/^Showing/)).toBeNull();
+  });
+
+  it("says so when the server holds more visits than it sent", async () => {
+    listVisits.mockResolvedValue({ rows: [visit()], total: 73 });
+    renderList();
+    expect(await screen.findByText("Showing 1 of 73 visits.")).toBeTruthy();
+  });
+});
+
 describe("MyVisits — review findings", () => {
   it("caches under the signed-in officer, so another officer's session cannot read it", async () => {
     listVisits.mockResolvedValue({ rows: [visit()], total: 1 });

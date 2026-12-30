@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Brush, Building2, CalendarDays, ClipboardList, CloudFog, Construction, Lamp, ListFilter, MapPin, PawPrint, Table2, TreeDeciduous, Truck, UserRound, Waves, type LucideIcon } from "lucide-react";
+import { Building2, CalendarDays, ClipboardList, ListFilter, MapPin, Table2, UserRound, type LucideIcon } from "lucide-react";
+import { activityIcon } from "../activity-icon";
 import services from "../../shared/services.json";
 import { reportedAsVisit } from "../../domain/service-kind";
 import type { FieldVisitView } from "../../shared/types";
@@ -23,13 +24,6 @@ import { Button, Field, FieldError, Notice, Table, Td, Th, cardStacked, cardTabl
 // Only field work is filed as a visit. In list order; the number shown is the
 // place in this list, not the service id, which is what is stored and sent.
 const VISIT_SERVICES = services.filter((s) => reportedAsVisit(s.id));
-
-// The picture beside an activity's name, by the `icon` its service carries. Anything else, such as a visit filed for a
-// service the form no longer offers, takes the plain one.
-const ICONS: Record<string, LucideIcon> = {
-  truck: Truck, fog: CloudFog, paw: PawPrint, lamp: Lamp, road: Construction, grass: Brush, tree: TreeDeciduous, water: Waves,
-};
-const activityIcon = (id: number) => ICONS[services.find((s) => s.id === id)?.icon ?? ""] ?? ClipboardList;
 
 const ANCHALS = [1, 2, 3, 4, 5, 6];
 const WARDS = Array.from({ length: WARD_MAX - WARD_MIN + 1 }, (_, i) => WARD_MIN + i);
@@ -295,12 +289,12 @@ export default function VisitRegister() {
                       <VisitDetails
                         serviceId={row.serviceId}
                         details={row.details}
-                        className="mt-2.5 rounded-[8px] bg-brand-tint px-3.5 py-2.5 [&_dd]:font-semibold [&_dt]:text-brand-muted sm:max-lg:[&_dd]:text-right lg:max-xl:block xl:[&_dd]:text-right"
+                        className="mt-2.5 rounded-[8px] bg-brand-tint px-3.5 py-2.5 sm:max-lg:[&_dd]:text-right lg:max-xl:block xl:[&_dd]:text-right"
                       />
                     </Td>
                     <Td
                       label={heads[3]}
-                      className={`${cardStacked} [&>a]:font-semibold [&>a]:text-brand [&>a]:no-underline [&>a:hover]:underline [&>a]:outline-brand [&>span]:font-label [&>span]:text-[13px] [&>span]:text-brand-muted lg:[&>span]:whitespace-normal`}
+                      className={`${cardStacked} lg:[&>span]:whitespace-normal`}
                     >
                       <VisitLocation gps={row.gps} ward={row.ward} visitDate={row.visitDate} visitTime={row.visitTime} />
                     </Td>

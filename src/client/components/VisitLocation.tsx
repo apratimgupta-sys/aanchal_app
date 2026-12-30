@@ -42,15 +42,15 @@ export default function VisitLocation({
   const text = useText();
   if (!hasPosition(gps))
     return (
-      <span className={`text-[12.5px] ${leadingBody} text-muted-foreground`}>{text("No location recorded", "कोई स्थान दर्ज नहीं")}</span>
+      <span className={`font-label text-[13px] ${leadingBody} text-brand-muted`}>{text("No location recorded", "कोई स्थान दर्ज नहीं")}</span>
     );
   return (
     <>
-      <span className={`font-mono text-[12.5px] tabular-nums whitespace-nowrap ${leadingBody} text-muted-foreground`}>
+      <span className={`font-label text-[13px] tabular-nums whitespace-nowrap ${leadingBody} text-brand-muted`}>
         {gps.latitude.toFixed(5)}, {gps.longitude.toFixed(5)} · ±{Math.round(gps.accuracyMetres)} m
       </span>
       <a
-        className={cn("inline-flex min-h-[44px] w-fit items-center gap-1.5 text-[12.5px] font-medium", leadingBody, "text-primary underline underline-offset-2 hover:text-foreground", focusRing)}
+        className={cn("inline-flex min-h-[44px] w-fit items-center gap-1.5 font-label text-[13px] font-semibold", leadingBody, "text-brand underline-offset-2 hover:underline", focusRing, "focus-visible:outline-brand")}
         href={mapUrl(gps)}
         target="_blank"
         rel="noopener noreferrer"

@@ -243,7 +243,7 @@ export default function App() {
           languageLabel={lang === "en" ? "हिन्दी" : "English"}
           signOutLabel={text("Sign out", "लॉगआउट")}
         >
-          <Suspense fallback={pageFallback}><OfficerPages pathname={pathname} officer={session.officer!} /></Suspense>
+          <Suspense fallback={pageFallback}><OfficerPages pathname={pathname} officer={session.officer!} onRecord={() => navigate(OFFICER_VISIT_ROUTE)} /></Suspense>
         </PortalShell>
       ) : (
         <AppShell
@@ -278,11 +278,13 @@ export default function App() {
 function OfficerPages({
   pathname,
   officer,
+  onRecord,
 }: {
   pathname: string;
   officer: OfficerProfile;
+  onRecord: () => void;
 }) {
-  if (pathname === OFFICER_VISITS_ROUTE) return <MyVisits officerId={officer.id} />;
+  if (pathname === OFFICER_VISITS_ROUTE) return <MyVisits officerId={officer.id} onRecord={onRecord} />;
   if (pathname === OFFICER_VISIT_ROUTE)
     return <FieldVisit officer={officer} today={indiaToday()} />;
   // An unknown officer route renders nothing; the shell's own <main> is already there.

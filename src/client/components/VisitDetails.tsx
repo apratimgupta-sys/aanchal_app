@@ -45,8 +45,8 @@ export default function VisitDetails({
     <dl data-testid="visit-details" className={`m-0 grid min-w-0 gap-x-3 gap-y-0.5 text-[13px] [overflow-wrap:anywhere] sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)] ${className}`}>
       {rows.map((row) => (
         <div key={row.key} className="grid min-w-0 grid-cols-subgrid sm:col-span-2">
-          <dt className="text-muted-foreground">{row.label}</dt>
-          <dd className="m-0 min-w-0">{row.value}</dd>
+          <dt className="text-brand-muted">{row.label}</dt>
+          <dd className="m-0 min-w-0 font-semibold">{row.value}</dd>
         </div>
       ))}
     </dl>
